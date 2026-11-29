@@ -84,10 +84,12 @@ on(document, 'click', event => {
   const item = link && get(link.dataset.ref);
   if (!item || !OPENABLE.has(item.kind)) return;
   event.preventDefault();
-  if (isOpen()) { openPage(item.kind, item.id, link); return; }
+  const heading = link.dataset.heading || null;   // [[article:id#heading]]: open the page scrolled to that heading
+  const mention = link.closest('.consume-detail')?.dataset.page || null;   // from a Consume page: open the essay where that item is mentioned
+  if (isOpen()) { openPage(item.kind, item.id, link, null, heading, mention); return; }
 
   openFromOutside(
-    () => openPage(item.kind, item.id, link),
+    () => openPage(item.kind, item.id, link, null, heading, mention),
     () => (item.kind === 'definition' ? $('.car', readerContent) : closeButton)?.focus({ preventScroll: true })
   );
 });
@@ -115,18 +117,18 @@ on(document, 'mode:changed', () => setKnowledge(false));
 on(document, 'knowledge:return', async ({ detail: { hash, scroll } }) => {
   const match = KNOWLEDGE_HASH.exec(hash);
   if (!match) return;
-  const [, kind, rawId] = match;
+  const [, kind, rawId, rawHeading] = match;
   const id = rawId && decodeURIComponent(rawId);
   await questionsReady;
   nav.current = null;
   nav.trail = [];
-  if (!(kind && openPage(kind, id, null, { kind, id, scroll }))) setUrl('#mymind', { replace: true });
+  if (!(kind && openPage(kind, id, null, { kind, id, scroll, heading: rawHeading ? decodeURIComponent(rawHeading) : null }))) setUrl('#mymind', { replace: true });
   setKnowledge(true);
 });
 
 // ---- Deep links ---------------------------------------------------
 // Runs on page load (a pasted link) and on Back / Forward.
-const KNOWLEDGE_HASH = /^#mymind(?:\/(article|experiment|question|definition)\/([^/]+))?$/;
+const KNOWLEDGE_HASH = /^#mymind(?:\/(article|experiment|question|definition)\/([^/]+)(?:\/([^/]+))?)?$/;   // #mymind, #mymind/<kind>/<id>, #mymind/<kind>/<id>/<heading>
 
 async function routeFromHash() {
   const match = KNOWLEDGE_HASH.exec(location.hash);
@@ -134,8 +136,9 @@ async function routeFromHash() {
   // Not a Knowledge URL: make sure Knowledge is closed
   if (!match) { if (isOpen()) setKnowledge(false); return; }
 
-  const [, kind, rawId] = match;
+  const [, kind, rawId, rawHeading] = match;
   const id = rawId && decodeURIComponent(rawId);
+  const heading = rawHeading ? decodeURIComponent(rawHeading) : null;
 
   await questionsReady;                      // questions come from Supabase
 
@@ -153,7 +156,7 @@ async function routeFromHash() {
     return;
   }
 
-  openPage(kind, id, null);
+  openPage(kind, id, null, null, heading);
   setKnowledge(true);
 }
 

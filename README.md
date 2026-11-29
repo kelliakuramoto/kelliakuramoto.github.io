@@ -65,6 +65,7 @@ After changing content, run `node scripts/check-content.mjs`.
 ## Linking (declare once, both sides know)
 
 In any text: `[[free-bread]]`, `[[id|custom words]]`, `[[media:the-score]]` (add the prefix only if ids clash).
+To open an essay or experiment at one of its headings: `[[article:life-is-a-sprint#INVEST in your life|these words]]` (the heading is written as it reads; `node scripts/check-content.mjs` reports a heading that doesn't exist).
 On any item: `links: ['definition:operating-system', 'article:no-advice']`.
 Every link carries `data-ref="kind:id"`, so one click handler opens every kind of page and one hover handler shows every preview.
 

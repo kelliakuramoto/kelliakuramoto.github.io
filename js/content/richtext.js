@@ -1,5 +1,5 @@
 import { esc } from '../dom.js';
-import { TOKEN, resolve, refKey } from './graph.js';
+import { TOKEN, anchorOf, resolve, refKey } from './graph.js';
 import { PROJECTS } from '../project-data.js';
 
 // =====================================================
@@ -9,6 +9,8 @@ import { PROJECTS } from '../project-data.js';
 //   [[definition:free-bread]]                  link to that item; shows its default words
 //   [[book:letters-to-a-young-poet]]           media items are written by their `type` in library.js
 //   [[definition:free-bread|the free bread]]   same, but you choose the words
+//   [[article:life-is-a-sprint#INVEST in your life|the words]]   opens an essay or experiment scrolled to one of its headings (a `heading` or `subheading` block;
+//                                              the heading is written as it reads, capitals and punctuation don't matter; the words after | are optional)
 // The kind is always written (definition, article, experiment, or a media type: book, podcast, poem, quote), the same 'kind:id' as `parent` and `links`.
 // A link without a kind, like [[free-bread]], is not turned into a link: it stays as typed and check-content.mjs reports it.
 //   [[url:https://example.com|the words]]      a link to any web page, opens in a new tab (http and https only)
@@ -50,8 +52,9 @@ export const wordsFor = item => (DEFAULT_WORDS[item.kind] || (i => i.id))(item);
 //   words    the link text, ALREADY escaped (defaults to the item's own name)
 // Destination by kind:
 //   media    its external url, in a new tab (or a plain span if it has no url, like a quote)
-//   others   #mymind/<kind>/<id>, which the Knowledge reader opens in place
-export function refAnchor(item, words = esc(wordsFor(item))) {
+//   others   #mymind/<kind>/<id>, which the Knowledge reader opens in place (with /<heading> added when the link names a heading)
+//   heading  the heading the link scrolls to, as written (essays and experiments only)
+export function refAnchor(item, words = esc(wordsFor(item)), heading = '') {
   const ref = refKey(item.kind, item.id);
   const cls = `ref-link ${LINK_CLASS[item.kind] || 'essay-link'}`;
   if (item.kind === 'media') {
@@ -59,7 +62,8 @@ export function refAnchor(item, words = esc(wordsFor(item))) {
       ? `<a href="${esc(item.url)}" class="${cls}" data-ref="${ref}" target="_blank" rel="noopener noreferrer">${words}</a>`
       : `<span class="${cls}" data-ref="${ref}" tabindex="0">${words}</span>`;
   }
-  return `<a href="#mymind/${item.kind}/${encodeURIComponent(item.id)}" class="${cls}" data-ref="${ref}">${words}</a>`;
+  const anchor = heading && anchorOf(heading);
+  return `<a href="#mymind/${item.kind}/${encodeURIComponent(item.id)}${anchor ? `/${encodeURIComponent(anchor)}` : ''}" class="${cls}" data-ref="${ref}"${anchor ? ` data-heading="${esc(anchor)}"` : ''}>${words}</a>`;
 }
 
 // [[url:https://example.com|words]]. The text is escaped before this runs, so `href` and `label` are safe to use as is.
@@ -85,8 +89,8 @@ const projectAnchor = (match, id, label) => {
 };
 
 export const richText = text =>
-  emphasis(esc(text)).replace(PROJECT_TOKEN, projectAnchor).replace(URL_TOKEN, (match, href, label) => urlAnchor(href, label)).replace(TOKEN, (match, kind, id, label) => {
+  emphasis(esc(text)).replace(PROJECT_TOKEN, projectAnchor).replace(URL_TOKEN, (match, href, label) => urlAnchor(href, label)).replace(TOKEN, (match, kind, id, heading, label) => {
     // `label` was escaped along with the rest of the text, so it is safe to use as is
     const hit = resolve(kind, id);
-    return hit ? refAnchor(hit.item, label || esc(wordsFor(hit.item))) : match;
+    return hit ? refAnchor(hit.item, label || esc(wordsFor(hit.item)), heading) : match;
   });

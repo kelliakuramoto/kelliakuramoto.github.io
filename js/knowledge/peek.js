@@ -24,6 +24,7 @@ const peekCard = link => {
 };
 
 function showPeek(link) {
+  if (isMobile.matches && link.closest('#knowledgeReaderContent')) return;   // small screens: no preview on an essay or experiment, a tap just follows the link
   const peek = peekColumn(link);
   const card = peek && peekCard(link);
   if (!card) return;                                       // not an essay page, or an unknown id

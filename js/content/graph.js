@@ -50,10 +50,20 @@ export function parseRef(ref) {
 
 // The pattern for an inline link inside text. The kind is always written, like `parent` and `links`:
 //   [[kind:id]]   [[kind:id|words]]
-// Capture groups: 1 = kind, 2 = id, 3 = custom link words (optional).
+// A link to one heading of an essay or experiment adds #heading after the id: [[article:life-is-a-sprint#INVEST in your life|words]]
+// Capture groups: 1 = kind, 2 = id, 3 = heading (optional), 4 = custom link words (optional).
 // A bracket pair without a kind, like [[id]], does not match: it stays as typed on the page and validate() reports it.
-export const TOKEN = /\[\[([a-z]+):([\w-]+)(?:\|([^\]]+))?\]\]/g;
+export const TOKEN = /\[\[([a-z]+):([\w-]+)(?:#([^\]|]+))?(?:\|([^\]]+))?\]\]/g;
 const NO_KIND = /\[\[(?![a-z]+:)([^\]|]*)(?:\|[^\]]*)?\]\]/g;   // [[id]] or [[id|words]]: written without a kind
+
+// The address-safe name of a heading, used to match a link's #heading to a heading on the page and as the last part of the URL:
+//   anchorOf('INVEST in your life') -> "invest-in-your-life"     (apostrophes are dropped, so "don't" and "dont" match)
+export const anchorOf = text => String(text)
+  .replace(/&#39;|&apos;|[’'‘]/g, '').replace(/&(?:amp|lt|gt|quot);/g, ' ')
+  .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+// The headings (`heading` and `subheading` blocks) an essay or experiment has, as anchors.
+export const headingsOf = item => (item.blocks || []).filter(b => b.type === 'heading' || b.type === 'subheading').map(b => anchorOf(b.text || ''));
 
 // Turns any text into a short, URL-safe id: "Letters to a Young Poet" -> "letters-to-a-young-poet".
 // Only used as a fallback when an item has no `id` of its own (first six words, apostrophes dropped).
@@ -170,6 +180,11 @@ function build() {
           const hit = resolve(m[1], m[2]);
           if (!hit) { note(`[[${m[1] ? m[1] + ':' : ''}${m[2]}]] does not exist${missing(m[1], m[2])}`); continue; }
           if (hit.ambiguous) note(`[[${m[2]}]] matches several kinds, write kind:id`);
+          if (m[3]) {   // a link to one heading: the page has to have it
+            const headings = headingsOf(hit.item);
+            if (!headings.length) note(`[[${m[1]}:${m[2]}#${m[3]}]]: ${m[1]}:${m[2]} has no headings to link to`);
+            else if (!headings.includes(anchorOf(m[3]))) note(`[[${m[1]}:${m[2]}#${m[3]}]]: no such heading (it has: ${headings.join(', ')})`);
+          }
           addEdge(from, nodeKey(hit.item), 'inline');
         }
         for (const m of String(text || '').matchAll(NO_KIND)) {

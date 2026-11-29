@@ -63,6 +63,42 @@ const stopScroll = () => cancelAnimationFrame(scrollFrame);
 );
 on(scrollArea, 'wheel', stopScroll, { passive: true });
 
+// [ BACK TO THE TOP ] at the end of a long page: an essay, experiment or question in Knowledge, a Consume detail page, a case study.
+//   scroller  the element that scrolls (Knowledge view, or the detail page itself), or a function that returns it (a case study scrolls the page on mobile and the right panel on desktop)
+//   host      the page's content element; the button goes at the end of it, and only shows while the page is taller than the screen
+// Safe to call every time the page's content is replaced (it clears the old button first).
+const watched = new WeakSet();
+export function backToTop(scroller, host) {
+  host.querySelector(':scope > .back-to-top')?.remove();
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'close-btn back-to-top';
+  button.textContent = '[ BACK TO THE TOP ]';
+  button.hidden = true;
+  const area = () => (typeof scroller === 'function' ? scroller() : scroller);
+  button.addEventListener('click', () => animateScrollTo(area(), 0));
+  host.append(button);
+  const update = () => {
+    const button = host.querySelector(':scope > .back-to-top');
+    if (!button) return;
+    const el = area() === window ? document.scrollingElement : area();
+    const top = el === document.scrollingElement ? 0 : el.getBoundingClientRect().top;
+    button.hidden = true;   // measured without the button, so it can't cause its own appearance
+    // Where the content itself ends, not the empty padding under it (which can make a short page scroll a little): taller than the screen?
+    const bottom = host.getBoundingClientRect().bottom - parseFloat(getComputedStyle(host).paddingBottom) - top + el.scrollTop;
+    button.hidden = bottom <= el.clientHeight;
+  };
+  update();
+  if (!watched.has(host)) {   // content (images, balancing, fonts) and the window change the height after the page is drawn
+    watched.add(host);
+    const observer = new ResizeObserver(update);
+    observer.observe(host);
+    observer.observe(typeof scroller === 'function' ? document.documentElement : scroller);
+    if (typeof scroller === 'function') observer.observe(scrollArea);
+    host.addEventListener('backtotop:update', update);
+  }
+}
+
 // Animate `container` (the window, or the scrollable right panel) to `top`
 export function animateScrollTo(container, top) {
   const isWindow = container === window;
@@ -118,6 +154,7 @@ function showDetail(id) {
   if (!target || !views.includes(target)) return;
   navLinks.forEach(link => link.classList.toggle('active', link.getAttribute('href') === `#${id}`));
   showView(target);
+  target.dispatchEvent(new Event('backtotop:update'));
   scrollToStart(target);
   setHash(id);
 }
@@ -161,6 +198,9 @@ on(document, 'click', event => {
     showDetail(link.getAttribute('href').slice(1));
   });
 });
+
+// [ BACK TO THE TOP ] at the end of every case study that is taller than the screen
+projects.forEach(project => backToTop(() => (isMobile.matches ? window : scrollArea), project));
 
 // [ CLOSE ] returns to the overview grid, or to the Knowledge page the case study was opened from (js/knowledge/index.js reopens it)
 closeBtns.forEach(btn => btn.addEventListener('click', () => {

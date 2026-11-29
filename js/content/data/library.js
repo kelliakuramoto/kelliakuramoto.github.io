@@ -14,7 +14,7 @@
 // WHAT CONNECTIONS DO ON THE CONSUME BOARD
 //   An item with anything attached (quotes, definitions, thoughts, questions, essays, experiments) gets:
 //     - HOVER: small sticky notes slide out from behind the cover on the top, right and left edges, one per attached item
-//              (six at most), coloured by kind: quote yellow, definition blue, thought pink, question orange, essay green, a book/podcast/poem purple.
+//              coloured by kind: quote yellow, definition blue, thought pink, question orange, essay green, a book/podcast/poem purple.
 //     - CLICK: a Consume detail page (header CONSUME) with everything attached, in random order, on the 4-column board.
 //              Definitions, questions and essays on that page open their Knowledge page.
 //              [ VIEW ] next to the title opens the item's own `url`.
@@ -58,15 +58,15 @@ export const LIBRARY = [
     image: 'images/Consume/what-now.png',
     url: 'https://www.youtube.com/watch?v=xHZmw3JhT48',
   },
-  {
-    type: 'book',
-    id: 'these-impossible-things',
-    title: 'These Impossible Things',
-    by: 'Salma El-Wardany',
-    color: '#7a2a33',
-    image: 'images/Consume/these-impossible-things.jpg',
-    url: 'https://www.goodreads.com/book/show/59228196-these-impossible-things'
-  },
+  // {
+  //   type: 'book',
+  //   id: 'these-impossible-things',
+  //   title: 'These Impossible Things',
+  //   by: 'Salma El-Wardany',
+  //   color: '#7a2a33',
+  //   image: 'images/Consume/these-impossible-things.jpg',
+  //   url: 'https://www.goodreads.com/book/show/59228196-these-impossible-things'
+  // },
   {
     type: 'book',
     id: 'everything-is-tuberculosis',
@@ -100,6 +100,7 @@ export const LIBRARY = [
     by: 'Mary Oliver',
     image: 'images/Consume/the-gardener.png',
     url: 'https://www.instagram.com/p/DNnpayAODMo/',
+    links: ['quote:life-feels-unbearable'],
   },
   {
     type: 'quote',

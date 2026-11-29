@@ -1,6 +1,7 @@
 import { esc, formatDate } from './dom.js';
 import { wrap } from './cards.js';
 import { thoughtBlocks } from './content/data/thoughts.js';
+import { anchorOf } from './content/graph.js';
 
 // =====================================================
 // BLOCKS: how every block type of an essay, experiment or thought is drawn, in ONE place.
@@ -40,13 +41,14 @@ const marked = (words, phrase, text) => {
   return i === -1 ? text(words) : `${text(words.slice(0, i))}<mark>${text(phrase)}</mark>${text(words.slice(i + phrase.length))}`;
 };
 
-// width: 'half' (default, one Consume column) or 'full' (the whole text) on an image or thought block
-const fullWidth = block => (block.width === 'full' ? ' is-full' : '');
+// width: 'half' (default, one Consume column), 'three-quarters' (three quarters of the text) or 'full' (the whole text) on an image or thought block
+const fullWidth = block => (block.width === 'full' ? ' is-full' : block.width === 'three-quarters' ? ' is-three-quarters' : '');
 
 const BLOCKS = {
   paragraph: { page: pageParagraph, card: cardParagraph },
-  heading: { page: (block, text) => `<h2>${text(block.text || '')}</h2>` },
-  subheading: { page: (block, text) => `<h3>${text(block.text || '')}</h3>` },
+  // data-heading is what a [[article:id#heading]] link scrolls to (js/knowledge/reader.js)
+  heading: { page: (block, text) => `<h2 data-heading="${anchorOf(block.text || '')}">${text(block.text || '')}</h2>` },
+  subheading: { page: (block, text) => `<h3 data-heading="${anchorOf(block.text || '')}">${text(block.text || '')}</h3>` },
   underline: { page: (block, text) => `<p><span class="knowledge-underline">${text(block.text || '')}</span></p>` },
   divider: { page: () => '<hr class="knowledge-divider">' },
   image: {

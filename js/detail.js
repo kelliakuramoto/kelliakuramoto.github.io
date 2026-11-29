@@ -1,4 +1,5 @@
 import { $, on, setHash } from './dom.js';
+import { backToTop } from './navigation.js';
 import { get, refKey } from './content/index.js';
 import { detailHTML, detailTarget, hasDetail } from './content/kinds.js';
 
@@ -31,6 +32,72 @@ const hashFor = ref => `#consume/${ref.replace(':', '/')}`;
 // ---- URLs ---------------------------------------------------------
 const DETAIL_HASH = /^#consume\/media\/([^/]+)$/;
 
+// ---- Balanced columns ---------------------------------------------
+// The cards on a page are different heights (a long thought next to a short quote), and CSS columns only fill them in order,
+// which can leave one column far taller than the other. So once the page is drawn, each run of cards (a full-width card
+// ends a run) is split between the two columns so they come out as even as possible. The cards keep their shuffled order in
+// the markup; in one column they read in that order. It runs again when the page's width changes and when the fonts load.
+const FULL = 'c-card--full';
+
+// The cards of a run as [left, right]: the split with the smallest height difference, the first card always at the top left.
+function splitRun(run, height) {
+  if (run.length === 1) return [run, []];
+  const total = run.reduce((sum, card) => sum + height.get(card), 0);
+  let best = 0, bestGap = Infinity;
+  if (run.length <= 16) {
+    for (let mask = 1; mask < (1 << run.length); mask += 2) {   // odd masks: the first card is in the left column
+      const left = run.reduce((sum, card, i) => sum + (mask >> i & 1 ? height.get(card) : 0), 0);
+      if (Math.abs(total - 2 * left) < bestGap) { bestGap = Math.abs(total - 2 * left); best = mask; }
+    }
+  } else {   // a very long run: tallest first, each into the shorter column
+    let left = 0, right = 0;
+    [...run].sort((a, b) => height.get(b) - height.get(a)).forEach(card => {
+      if (left <= right) { left += height.get(card); best |= 1 << run.indexOf(card); } else right += height.get(card);
+    });
+    if (!(best & 1)) best = ~best & ((1 << run.length) - 1);
+  }
+  return [run.filter((card, i) => best >> i & 1), run.filter((card, i) => !(best >> i & 1))];
+}
+
+function balance(boardEl) {
+  const cards = boardEl.cards ||= [...boardEl.children];   // in the shuffled order they were written
+  cards.forEach((card, i) => card.style.setProperty('--i', i));   // one column reads in this order (see .is-balanced in styles.css)
+  const height = new Map(cards.map(card => [card, card.getBoundingClientRect().height]));
+  const page = document.createDocumentFragment();
+  let run = [];
+  const endRun = () => {
+    if (!run.length) return;
+    const group = document.createElement('div');
+    group.className = 'consume-detail-run';
+    splitRun(run, height).forEach(column => {
+      const el = document.createElement('div');
+      el.className = 'consume-detail-column';
+      el.append(...column);
+      group.append(el);
+    });
+    page.append(group);
+    run = [];
+  };
+  cards.forEach(card => (card.classList.contains(FULL) ? (endRun(), page.append(card)) : run.push(card)));
+  endRun();
+  boardEl.classList.add('is-balanced');
+  boardEl.replaceChildren(page);
+}
+
+function keepBalanced(el) {
+  const area = el.querySelector('.consume-detail-cards');
+  const boardEl = area?.querySelector('.consume-detail-board');
+  if (!boardEl) return;
+  balance(boardEl);
+  let width = area.clientWidth;
+  new ResizeObserver(() => {
+    if (area.clientWidth === width) return;   // only a change of width (not the height the balancing itself changes)
+    width = area.clientWidth;
+    balance(boardEl);
+  }).observe(area);
+  document.fonts?.ready.then(() => { if (area.isConnected) balance(boardEl); });
+}
+
 // The page for the next layer: the one in index.html first, then copies of it (without the ids, which must stay unique).
 function newLayerElement() {
   if (!isOpen()) return base;
@@ -57,6 +124,9 @@ function open(ref, trigger, { updateUrl = true, over = false } = {}) {
   const el = newLayerElement();
   const layer = { ref, el, over, returnFocus: trigger };
   contentOf(el).innerHTML = detailHTML(item);
+  el.dataset.page = ref;   // which item this page is about: an essay opened from it scrolls to where the essay mentions the item (js/knowledge/index.js)
+  keepBalanced(el);
+  backToTop(el, contentOf(el));   // [ BACK TO THE TOP ] when the page is taller than the screen
   el.scrollTop = 0;
   layers.forEach(other => { other.el.inert = true; });   // only the page on top can be tabbed to or clicked
   layers.push(layer);

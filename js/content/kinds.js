@@ -20,7 +20,7 @@ import { thoughtBlocks } from './data/thoughts.js';
 //   plain('I love [[free-bread|bread]] and [[operating-system]]') -> 'I love bread and operating-system'
 const plain = text => text
   .replace(URL_TOKEN, (m, address, label) => urlWords(address, label))
-  .replace(/\[\[(?:[a-z]+:)?([\w-]+)(?:\|([^\]]+))?\]\]/g, (m, id, label) => label || id)
+  .replace(/\[\[(?:[a-z]+:)?([\w-]+)(?:#[^\]|]+)?(?:\|([^\]]+))?\]\]/g, (m, id, label) => label || id)
   .replace(/\*{1,3}(\S(?:.*?\S)?)\*{1,3}/g, '$1');   // **bold** and *italic* show as plain words
 
 // The attributes that make a card clickable, the same for EVERY kind:
@@ -61,7 +61,7 @@ const CARDS = {
     blocks: thoughtBlocks(item), date: item.date, dateLabel: item.date && formatDate(item.date, 'short'),
     attrs: open ? thoughtAttrs(item) : '',
     format: richText,   // [[links]] in a thought work on a detail page too
-    className: item.width === 'full' ? 'c-card--full' : '',   // width: 'full' in thoughts.js spans both columns on a detail page
+    className: item.width === 'full' ? 'c-card--full' : item.width === 'three-quarters' ? 'c-card--full c-card--three-quarters' : '',   // 'full' in thoughts.js spans both columns on a detail page; 'three-quarters' spans them at three quarters of the width
   }),
   definition: (item, open) => articleCard({ title: item.word, sub: plain(item.text.split('\n')[0]), attrs: open ? refAttrs(item) : '' }),
   question: (item, open) => textCard({ text: plain(item.text), attrs: open ? refAttrs(item) : '' }),   // a question may hold [[links]]: cards show just the words

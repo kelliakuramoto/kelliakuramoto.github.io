@@ -1,7 +1,7 @@
 import { $, $$, esc, formatDate, on, showOnly } from '../dom.js';
 import { flashCard } from '../cards.js';
 import { pageBlocks } from '../blocks.js';
-import { animateScrollTo } from '../navigation.js';
+import { animateScrollTo, backToTop } from '../navigation.js';
 import { get } from '../content/index.js';
 import { richText } from '../content/richtext.js';
 import { connectionsHTML } from '../content/kinds.js';
@@ -32,17 +32,42 @@ const linked = richText;
 
 // Swaps the overview for the reader and focuses [ CLOSE ].
 // Scroll: animated to the top when coming from the overview, otherwise set at once (the old page is already hidden)
-// or restored to `top` when returning to a page.
-function showReader(label, wide = false, top = 0) {
+// or restored to `top` when returning to a page, or set to a heading (a [[article:id#heading]] link), or to the first place the page
+// links to `mention` (opened from a Consume page: see scrollToMention).
+function showReader(label, wide = false, top = 0, heading = null, mention = null) {
   const fromOverview = isOpen() && !reader.classList.contains('is-open');
   readerType.textContent = `[ ${label} ]`;
   readerContent.classList.toggle('is-wide', wide);
   const show = () => showOnly([overview, reader], reader);
   if (isOpen()) show(); else instant(show);          // the layer is hidden (opened from Consume): it only fades in
-  if (fromOverview && !top) animateScrollTo(view, 0);
-  else view.scrollTop = top;
+  const aimed = !top && ((heading && scrollToHeading(heading)) || (mention && scrollToMention(mention)));
+  if (!aimed) {
+    if (fromOverview && !top) animateScrollTo(view, 0);
+    else view.scrollTop = top;
+  }
   closeButton.focus({ preventScroll: true });
 }
+
+// Scrolls the page so `target` sits `gap` pixels below the top. Images above it can still be loading and would push it down,
+// so it is lined up again as each one loads (unless the reader has been scrolled since). Returns false when there is no target.
+function scrollToElement(target, gap) {
+  if (!target) return false;
+  const align = () => { view.scrollTop += target.getBoundingClientRect().top - view.getBoundingClientRect().top - gap; };
+  align();
+  let at = view.scrollTop;
+  $$('img', readerContent).filter(img => !img.complete).forEach(img =>
+    img.addEventListener('load', () => { if (view.scrollTop === at) { align(); at = view.scrollTop; } }, { once: true }));
+  return true;
+}
+
+// The heading whose data-heading is `anchor` (see blocks.js), with a little room above it.
+const scrollToHeading = anchor =>
+  scrollToElement($$('[data-heading]', readerContent).find(el => el.dataset.heading === anchor), 2 * parseFloat(getComputedStyle(document.documentElement).fontSize));
+
+// The first link in the text to `ref` ("media:the-score"), a third of the way down so the words around it show. Opened from a Consume page,
+// the essay lands where that item is mentioned. An essay that only lists the item (links: / parent:) has no such link and opens at the top.
+const scrollToMention = ref =>
+  scrollToElement($$('.knowledge-prose .ref-link[data-ref]', readerContent).find(el => el.dataset.ref === ref), view.clientHeight / 3);
 
 // ---- Going back ---------------------------------------------------
 // Opening something from a page that is already open (an article from the definitions, a definition from an
@@ -73,23 +98,25 @@ export function goBack() {
 
 // THE way to open any page in the reader, whatever its kind:
 //   openPage('article', 'no-advice', triggerElement)
+//   openPage('article', 'life-is-a-sprint', triggerElement, null, 'invest-in-your-life')   opens it scrolled to that heading
+//   openPage('article', 'no-advice', triggerElement, null, null, 'media:the-score')   opens it where it first links to that item
 // It picks the right screen (the definitions deck for definitions, the reader for the rest),
 // and refuses (returns false) when the item does not exist, has no page of its own (media),
 // `back` is only used by [ CLOSE ] to return to a page.
 // Opens any page by kind + id. Returns false when there is nothing to open.
-export function openPage(kind, id, trigger, back = null) {
+export function openPage(kind, id, trigger, back = null, heading = back?.heading || null, mention = null) {
   const item = get(kind, id);
   if (!item || !OPENABLE.has(kind)) return false;
   if (item.locked && !unlock()) return false;   // locked: true on an essay or experiment asks for the password (js/knowledge/access.js)
   if (kind === 'definition') openDefinitions(id, trigger, back);
-  else openReader(kind, id, trigger, back);
+  else openReader(kind, id, trigger, back, heading, mention);
   return true;
 }
 
-function openReader(kind, id, trigger, back = null) {
+function openReader(kind, id, trigger, back = null, heading = null, mention = null) {
   const item = get(kind, id);
   if (!item) return;
-  enter({ kind, id }, trigger, back);
+  enter({ kind, id, heading }, trigger, back);
   present(() => {
 
     // Articles and questions have a date; experiments get no byline
@@ -115,7 +142,8 @@ function openReader(kind, id, trigger, back = null) {
         </div>`
       : header + prose;
 
-    showReader(READER_LABELS[kind], essay, back?.scroll);
+    backToTop(view, readerContent);   // [ BACK TO THE TOP ] when the page is taller than the screen
+    showReader(READER_LABELS[kind], essay, back?.scroll, back ? null : heading, back || !essay ? null : mention);   // going back returns to the scroll position, not the heading or the mention
     nav.currentQuestionId = kind === 'question' ? item.id : null;
     if (kind === 'question') loadResponses(item.id);
   });

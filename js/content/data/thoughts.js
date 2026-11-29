@@ -12,7 +12,7 @@
 //           [[kind:id|words]] links work in a thought written inside an essay or experiment (they connect it like any other link).
 //           They work on a Consume detail page too, where a thought's [[links]] open their pages.
 //   date    ISO date (YYYY-MM-DD)
-//   width   optional, 'half' (default) or 'full': on a Consume detail page 'full' spans both columns instead of one (for a long thought).
+//   width   optional, 'half' (default), 'three-quarters' or 'full': on a Consume detail page 'full' spans both columns instead of one (for a long thought) and 'three-quarters' spans them at three quarters of the width, centered.
 //           Written inside an essay or experiment, 'half' is one Consume column and 'full' fills the text; the block takes `width` too (see essays.js)
 //   parent  the media this thought belongs to, e.g. 'book:letters-to-a-young-poet' (media is written by its `type`). A book / podcast / poem with a
 //           thought attached to it opens a detail page on the Consume board. Add `id` only if you link to it by hand.
@@ -72,11 +72,8 @@ export const THOUGHTS = [
         type: 'quote', text: '[[url:https://letters.stevejobsarchive.com/volume-1/ed-catmull|Ed Catmull]]\n\nI learned two great lessons while in school. [...] The second was that the culture I was in was extraordinarily supportive, and this was the kind of culture I wanted to experience for the rest of my life. [...] a magical mix of supportive and selfless collaborators.', 
         highlight: 'a magical mix of supportive and selfless collaborators', 
       },
-      { type: 'paragraph', text: 'I really enjoyed Ed’s letter and this only reinforced one of my strongly held beliefs that people are essential in this life. Whenever anyone asks me about my time at CMU, I always tell them that it was a privellege to be surrounded by so many people, across so many disciplines, who truly believe "my heart is in the work". I’m lucky to have built a community of those like-minded people in San Francisco (and in my life in general), I hope that I never stop meeting them.\n\nThey’re like infinity stones, I just want to keep collecting them all hehe.' },
-        { 
-        type: 'quote', text: 'Creativity doesn’t emerge from any one of us. It’s built upon the foundations laid by countless others before you and around you, nurtured by your interactions with peers and mentors, and shaped by the wealth of human knowledge and experiences at your disposal. Your unique contribution comes from how you assimilate these influences and combine them with your personal experiences and intuitions while at the same time helping others make their unique additions', 
+      { type: 'paragraph', text: 'I really enjoyed Ed’s letter and this only reinforced one of my strongly held beliefs that people are essential in this life. Whenever anyone asks me about my time at CMU, I always tell them that it was a privellege to be surrounded by so many people, across so many disciplines, who truly believed in the saying "my heart is in the work". I’m lucky to have built a community of like-minded people in San Francisco (and in my life in general), I hope that I never stop meeting them.\n\nThey’re like infinity stones, I just want to keep collecting them all hehe.' 
       },
-      { type: 'paragraph', text: 'This also reinforces one of my other strongly held beliefes that there are no original thoughts. There are simply translations of ideas in different languages with assumptions and insights woven into the words we choose based on everything we’ve ever expreienced and that can be understood by a varying number of people, from a single soul to the whole world.\n\n I don’t know that I would recommended seeking to be understood by everyone, I’ve found that life is lived much smoother when you find people who speak your language.' },
     ],
     parent: 'poem:letters-to-a-young-creator',
     width: 'half',
@@ -84,10 +81,54 @@ export const THOUGHTS = [
   {
     blocks: [
       { 
-        type: 'quote', text: '[[url:https://letters.stevejobsarchive.com/volume-1/tim-cook|Tim Cook]]\n\nI And so when you imagine your future, and the winding path that is laid before you, remember the question you should ask is not “What will happen?” but “Who will I be when it does?".', 
-        highlight: '“Who will I be when it does?', 
+        type: 'quote', text: '[[url:https://letters.stevejobsarchive.com/volume-1/tim-cook|Tim Cook]]\n\nAnd so when you imagine your future, and the winding path that is laid before you, remember the question you should ask is not “What will happen?” but “Who will I be when it does?".', 
+        highlight: 'Who will I be when it does?', 
       },
-      { type: 'paragraph', text: 'I heard a quote once that said "I don’t know where I’m going, but I know how to get there". Tim’s quote reminded me of this and my intention to define my life by a set of processes to help me become the type of person I want to be. I’m not really sure about the specifics, but I know that as long as I stick to the frameworks of my life there will be no wrong decisions. Sometimes you win, sometimes you learn. ' },
+      { type: 'paragraph', text: 'I referenced this quote in an another [[article:life-is-a-sprint|essay]] once, it says "I don’t know where I’m going, but I know how to get there". Tim’s quote reminded me of this and my intention to define my life by a [[article:my-meaning-in-life|set of frameworks to help me become the type of person I want to be]].\n\nI’m not really sure I believe in setting external, tangible measures of success anymore, at least not for myself. I feel like they’re more like by products in life, produced in my pursuit of becoming who I hope to be.' },
+    ],
+    parent: 'poem:letters-to-a-young-creator',
+    width: 'half',
+  },
+  {
+    blocks: [
+      { 
+        type: 'quote', text: '[[url:https://letters.stevejobsarchive.com/volume-1/peter-docter|Peter Docter]]\n\nI’m trying to find ideas from beneath— or beyond, or wherever they come from— so that when I’m done with what I’m making I have found something greater than what I already knew.', 
+        highlight: 'find ideas from beneath— or beyond, or wherever they come from', 
+      },
+      { type: 'paragraph', text: 'Peter’s letter reinforces one of my other strongly held beliefs that there are no original thoughts. There are simply translations of ideas in different languages with assumptions and insights woven into the words we choose, all based on everything we’ve ever experienced. And that seemingly random string of words can be understood by a range of people, from a single soul to the whole world.\n\nI’m no longer convinced that original thougths are neccessary, I think, like Peter said, what’s important is finding something greater than what you already knew.' },
+    ],
+    parent: 'poem:letters-to-a-young-creator',
+    width: 'half',
+  },
+  {
+    blocks: [
+      { 
+        type: 'quote', text: '[[url:https://letters.stevejobsarchive.com/volume-1/jony-ive|Jony Ive]]\n\nOur curiosity begs that we learn. And for Steve, wanting to learn was far more important than wanting to be right.', 
+        highlight: 'wanting to learn was far more important than wanting to be right', 
+      },
+      { type: 'paragraph', text: 'One of my friends told me once that they admire how often I respond to questions with "I don’t know". At first I gave her a funny face because I didn’t understand what she was admiring. I thought to myself "Why would give I give someone an answer if I truly didn’t know?". We continued talking and through this conversation I realized that some people are more afraid of seeming dumb than being wrong, but this also never made any sense to me because even if you dont know the answer, are you not simply someone who doesnt know, why do you have to be dumb? In fact, this is an easy problem to solve, you can just learn what you don’t know. I think it’s much worse to be ignorantly wrong than currently unknowing, but maybe that’s just me.\n\n I hope everyone learns to love learning as much as I do, life is way more fun this way.' },
+    ],
+    parent: 'poem:letters-to-a-young-creator',
+    width: 'half',
+  },
+  {
+    blocks: [
+      { 
+        type: 'quote', text: '[[url:https://letters.stevejobsarchive.com/volume-2/jon-m-chu|Jon Chu]]\n\nDon’t be me. I am still working on me. Just be you. You’ll be the best version of that. And it might just work. Maybe. Who knows.', 
+        highlight: 'Don’t be me. I am still working on me', 
+      },
+      { type: 'paragraph', text: 'I was quite struck by the tone of Jon’s letter, most of the other letters held a sense of expertise and mentorship, which is definetly justified but it’s also comforting to know that even someone as successful as Jon Chu (who I admire grately, partly because he’s from my hometown) is unsure of himself somedays and just wants to be a dad and play robots with his kids. Maybe work isn’t everything, maybe you don’t need to be like your heros, maybe it’s okay to just be me.' },
+    ],
+    parent: 'poem:letters-to-a-young-creator',
+    width: 'half',
+  },
+  {
+    blocks: [
+      { 
+        type: 'quote', text: '[[url:https://letters.stevejobsarchive.com/volume-2/es-devlin|Es Devlin]]\n\nAnd, in a collaboration, I recognise that my self is continuous with my collaborators and everything around them. As Jorge Luis Borges said, “I am not sure that I exist, actually. I am all the writers that I have read, all the people that I have met, all the women that I have loved; all the cities I have visited.”', 
+        highlight: 'I am not sure that I exist, actually', 
+      },
+      { type: 'paragraph', text: 'I really resonate with Borges’ sentiment about existence. I really do believe that [[project:photobook|you are the average of the five people you spend the most time with]]. I think it’s uneccessary to try and tease out who you are apart from them, why wouldn’t I want to be like the people I love?' },
     ],
     parent: 'poem:letters-to-a-young-creator',
     width: 'half',

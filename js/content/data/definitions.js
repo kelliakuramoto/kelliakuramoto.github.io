@@ -10,7 +10,7 @@ export const DEFINITIONS = [
   { 
     id: 'operating-system', 
     word: 'Operating system', 
-    text: 'Decision making process that determines how you think, how you act.'
+    text: 'Continuous feedback loop that evaluates external information against your internal values and decision-making frameworks to produce thoughts and actions, ultimately shaping who you are.'
   },
   { 
     id: 'cost-of-translation', 

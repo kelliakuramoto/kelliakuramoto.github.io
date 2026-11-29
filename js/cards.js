@@ -110,10 +110,9 @@ export const peekFrame = (card, links = []) => {
 
 const between = (random, min, max) => min + random() * (max - min);
 const NOTE_EDGES = ['top', 'right', 'left'];
-const MAX_NOTES = 6;
 
 // Wraps a Consume card that has things attached with small sticky notes tucked behind its cover. On hover or focus they slide out a
-// little from the top, right and left edges, as a hint that the card opens. There is one note per attached item (at most six),
+// little from the top, right and left edges, as a hint that the card opens. There is one note per attached item,
 // coloured by kind (see the .c-note--* colours in styles.css). Edges, positions and tilt come from `seed` (the item's id), so a card
 // always looks the same.
 //   kinds  one name per attached item, e.g. ['quote', 'definition', 'thought'] (see attachedKinds() in js/content/kinds.js)
@@ -123,15 +122,24 @@ export const deskFrame = (card, seed, kinds = []) => {
   const root = template.content.firstElementChild;
   if (!root || !kinds.length) return card;
   const random = seededRandom(seed);
-  // up to six notes, dealt out to the three edges in turn, starting from a seeded edge
+  // one note per attached item, dealt out to the three edges in turn, starting from a seeded edge
   const first = Math.floor(random() * NOTE_EDGES.length);
-  const notes = kinds.slice(0, MAX_NOTES).map((kind, i) => ({ kind, edge: NOTE_EDGES[(first + i) % NOTE_EDGES.length] }));
+  const notes = kinds.map((kind, i) => ({ kind, edge: NOTE_EDGES[(first + i) % NOTE_EDGES.length] }));
+  const onEdge = {};
+  notes.forEach(({ edge }) => { onEdge[edge] = (onEdge[edge] || 0) + 1; });
   const count = {};
   const html = notes.map(({ kind, edge }) => {
-    const n = count[edge] = (count[edge] || 0) + 1;                       // 1st or 2nd note on this edge
+    const n = count[edge] = (count[edge] || 0) + 1;                       // 1st, 2nd... note on this edge
+    const k = onEdge[edge];
+    // Up to two notes on an edge sit at fixed distances; more are spread evenly along the whole edge so they never run off the card
+    const spread = (n - 1) / (k - 1);
     const along = edge === 'top'
-      ? `left:${Math.round(10 + (n - 1) * 42 + between(random, 0, 22))}%`
-      : `top:${(1.25 + (n - 1) * 3.6 + between(random, 0, 1.6)).toFixed(2)}rem`;
+      ? (k <= 2
+        ? `left:${Math.round(10 + (n - 1) * 42 + between(random, 0, 22))}%`
+        : `left:calc(${(8 + between(random, 0, 22) * 0.2).toFixed(1)}% + (84% - var(--size)) * ${spread.toFixed(3)})`)
+      : (k <= 2
+        ? `top:${(1.25 + (n - 1) * 3.6 + between(random, 0, 1.6)).toFixed(2)}rem`
+        : `top:calc(${(1.25 + between(random, 0, 1.6) / 2).toFixed(2)}rem + (100% - 5rem) * ${spread.toFixed(3)})`);
     const tilt = between(random, -7, 7).toFixed(1);
     return `<span class="c-note c-note--${kind} c-note--${edge}" style="${along};--tilt:${tilt}deg" aria-hidden="true"></span>`;
   }).join('');
