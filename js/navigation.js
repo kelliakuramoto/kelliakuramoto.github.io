@@ -25,6 +25,7 @@ const projectGrid = $('#projectGrid');
 
 // Media queries (the first matches the stacked mobile layout breakpoint in the CSS)
 export const isMobile      = window.matchMedia('(max-width: 800px)');
+export const isPhone       = window.matchMedia('(max-width: 440px)');   // a phone: the widest ones (iPhone Pro Max, 440px) and under, narrower than any iPad (744px and up)
 const reduceMotion  = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 // ---- Scroll animation ------------------------------------------

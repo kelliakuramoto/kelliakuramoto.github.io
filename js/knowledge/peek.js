@@ -1,5 +1,5 @@
 import { $, on } from '../dom.js';
-import { isMobile, projectTile } from '../navigation.js';
+import { isMobile, isPhone, projectTile } from '../navigation.js';
 import { PROJECTS } from '../project-data.js';
 import { get } from '../content/index.js';
 import { peekFor } from '../content/kinds.js';
@@ -24,7 +24,7 @@ const peekCard = link => {
 };
 
 function showPeek(link) {
-  if (isMobile.matches && link.closest('#knowledgeReaderContent')) return;   // small screens: no preview on an essay or experiment, a tap just follows the link
+  if (isPhone.matches && link.closest('#knowledgeReaderContent')) return;   // phones: no preview on an essay or experiment, a tap just follows the link
   const peek = peekColumn(link);
   const card = peek && peekCard(link);
   if (!card) return;                                       // not an essay page, or an unknown id
