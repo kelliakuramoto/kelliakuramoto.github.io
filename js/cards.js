@@ -147,7 +147,12 @@ export const deskFrame = (card, seed, kinds = []) => {
     const tilt = between(random, -7, 7).toFixed(1);
     return `<span class="c-note c-note--${kind} c-note--${edge}" style="${along};--tilt:${tilt}deg" aria-hidden="true"></span>`;
   }).join('');
-  root.insertAdjacentHTML('afterbegin', html);
+  // The notes sit on a layer the size of the COVER (not the whole card, which also holds the title underneath), so notes along the
+  // left and right edges never run down past the cover. A cover with no known shape (a quote) uses the whole card.
+  const media = root.querySelector(':scope > .c-media');
+  const shape = media?.classList.contains('c-book') ? '4 / 5' : media?.classList.contains('c-podcast') ? '1'
+    : /--ratio:\s*([^;"]+)/.exec(media?.getAttribute('style') || '')?.[1]?.trim();
+  root.insertAdjacentHTML('afterbegin', `<span class="c-notes"${shape ? ` style="--cover-shape:${esc(shape)}"` : ''} aria-hidden="true">${html}</span>`);
   root.classList.add('has-notes');
   return template.innerHTML;
 };

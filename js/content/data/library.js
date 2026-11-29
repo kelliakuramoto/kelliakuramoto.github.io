@@ -314,7 +314,8 @@ export const LIBRARY = [
     id: 'perhaps-pursue-that',
     text: 'If you can imagine any other possible thing to do, perhaps you should pursue that.',
     highlight: 'perhaps you should pursue that',
-    by: 'Mona Simpson'
+    by: 'Mona Simpson',
+    links:['poem:letters-to-a-young-creator'],
   },
   {
     parent: 'quote:circular-economy',

@@ -221,7 +221,10 @@ const marked = (html, item) => html.replace(/^(\s*<\w+)/, `$1 data-item="${refKe
 // Definitions and questions open their Knowledge page when clicked.
 // Quotes on a detail page show no author, since they belong to the book, podcast or poem the page is about.
 const attachedCards = ({ quotes, media, definitions, thoughts, questions }) => [
-  ...quotes.map(q => marked(MEDIA_CARDS.quote(q, { by: '' }), q)),
+  // a quote with something attached of its own (an essay that links to it, a thought) opens its own page, like a book or podcast does
+  ...quotes.map(q => marked(hasDetail(q)
+    ? deskFrame(MEDIA_CARDS.quote(q, { href: '', attrs: detailAttrs(q), by: '' }), refKey(q.kind, q.id), attachedKinds(q))
+    : MEDIA_CARDS.quote(q, { by: '' }), q)),
   // a book, podcast or poem with things attached of its own opens its own page and has the sticky notes, like on the board;
   // one without links out to its own url
   ...media.map(m => marked(hasDetail(m) ? deskFrame(detailCard(m), refKey(m.kind, m.id), attachedKinds(m)) : MEDIA_CARDS[m.type](m), m)),

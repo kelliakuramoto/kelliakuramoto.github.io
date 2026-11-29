@@ -1937,6 +1937,21 @@ html.dot-active * {
   z-index: 1;                       /* the cover sits on top of the notes */
 }
 
+/* The layer the notes sit on: the whole card, or just the cover when its shape is known (--cover-shape, set in deskFrame) */
+.c-notes {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.c-notes[style*="--cover-shape"] {
+  bottom: auto;
+  aspect-ratio: var(--cover-shape);
+}
+
 .c-note {
   --size: 2.6rem;
   --peek: 1rem;                     /* how far a note slides out */
@@ -1959,13 +1974,13 @@ html.dot-active * {
 .c-note--left  { left: 0;  transform: translateX(var(--tuck)) rotate(var(--tilt)); }
 .c-note--right { right: 0; transform: translateX(calc(var(--tuck) * -1)) rotate(var(--tilt)); }
 
-.c-card.has-notes:is(:hover, :focus-visible, :active) > .c-note {
+.c-card.has-notes:is(:hover, :focus-visible, :active) .c-note {
   opacity: 1;
 }
 
-.c-card.has-notes:is(:hover, :focus-visible, :active) > .c-note--top   { transform: translateY(calc(var(--peek) * -1)) rotate(var(--tilt)); }
-.c-card.has-notes:is(:hover, :focus-visible, :active) > .c-note--left  { transform: translateX(calc(var(--peek) * -1)) rotate(var(--tilt)); }
-.c-card.has-notes:is(:hover, :focus-visible, :active) > .c-note--right { transform: translateX(var(--peek)) rotate(var(--tilt)); }
+.c-card.has-notes:is(:hover, :focus-visible, :active) .c-note--top   { transform: translateY(calc(var(--peek) * -1)) rotate(var(--tilt)); }
+.c-card.has-notes:is(:hover, :focus-visible, :active) .c-note--left  { transform: translateX(calc(var(--peek) * -1)) rotate(var(--tilt)); }
+.c-card.has-notes:is(:hover, :focus-visible, :active) .c-note--right { transform: translateX(var(--peek)) rotate(var(--tilt)); }
 
 /* One colour per kind of thing attached */
 .c-note--quote      { --paper: #bfe9b6; }
