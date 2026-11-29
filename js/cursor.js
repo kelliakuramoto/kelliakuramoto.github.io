@@ -3,6 +3,7 @@
 // Over anything clickable the pointer becomes a dot (styled in styles.css, .cursor-dot).
 // Mouse and trackpad only: touch screens have no hover, so nothing happens there.
 // Anything new that is a link, a button or an enlargeable image gets the dot without changes here.
+// The one exception: links to another website (.external-link, written [[url:...]]) keep the regular browser pointer.
 // =====================================================
 const CLICKABLE = [
   'a[href]',
@@ -28,7 +29,7 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
 
   document.addEventListener('pointermove', event => {
     dot.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`;
-    show(event.target instanceof Element && !!event.target.closest(CLICKABLE));
+    show(event.target instanceof Element && !event.target.closest('.external-link') && !!event.target.closest(CLICKABLE));
   }, { passive: true });
 
   // Leaving the window (or the page scrolling away under a still pointer) must not strand the dot

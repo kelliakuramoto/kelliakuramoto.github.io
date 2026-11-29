@@ -253,7 +253,7 @@ export const LIBRARY = [
     by: 'Alan Watts',
     image: 'images/Consume/life-is-not-a-race.jpg',
     url: 'https://www.instagram.com/p/DZyN6miE1Am/?img_index=2',
-    links: ['quote:encoded-to-do']
+    links: ['quote:encoded-to-do', 'poem:if-i-had-my-life-over'],
   },
   {
     type: 'quote',

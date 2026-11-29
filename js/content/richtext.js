@@ -16,6 +16,8 @@ import { PROJECTS } from '../project-data.js';
 //   [[url:https://example.com|the words]]      a link to any web page, opens in a new tab (http and https only)
 //   [[url:https://example.com]]                same, and the words are the address without https://
 // A url link is not part of the content graph: it connects nothing, it is only a link.
+// It looks different from the links inside the site (class external-link in styles.css): the words keep the text colour with a thin blue line under them,
+// and turn blue on hover. The pointer stays the regular browser pointer (no dot, see js/cursor.js).
 // Text after the brackets stays attached: "[[sprint]]s" reads "sprints".
 // A link to one of the case studies on the CREATE side (ids are in js/project-data.js):
 //   [[project:photobook|the photobook case study]]   closes Knowledge and opens that case study; without |words it shows the project's title
@@ -71,7 +73,7 @@ export const URL_TOKEN = /\[\[url:(https?:\/\/[^\]|\s]+)(?:\|([^\]]+))?\]\]/g;
 // The words shown for a url link: the ones you wrote, or the address without https://
 export const urlWords = (href, label) => label || href.replace(/^https?:\/\/(www\.)?/, '');
 const urlAnchor = (href, label) =>
-  `<a href="${href}" class="essay-link" target="_blank" rel="noopener noreferrer">${urlWords(href, label)}</a>`;
+  `<a href="${href}" class="essay-link external-link" target="_blank" rel="noopener noreferrer">${urlWords(href, label)}</a>`;
 
 // THE MAIN ENTRY POINT. Takes plain text containing [[links]] and returns safe HTML.
 //   richText('I love [[definition:free-bread]].')   ->  'I love <a ...>free bread</a>.'

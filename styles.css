@@ -710,6 +710,20 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   transition: none;
 }
 
+/* Links to another website ([[url:...]], js/content/richtext.js): the words keep the text colour and weight, with the homepage's thin line under them (like .about-city) in blue.
+   They turn blue on hover. */
+.essay-link.external-link {
+  color: inherit;
+  font-weight: inherit;
+  background: linear-gradient(var(--hover), var(--hover)) 0 100% / 100% var(--line-width) no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.essay-link.external-link:is(:hover, :focus-visible) {
+  color: var(--hover);
+}
+
 /* Book: generated colour cover, or a real cover image at the same size */
 .c-book {
   --ratio: 4 / 5;
