@@ -150,6 +150,16 @@ export const LIBRARY = [
     url: 'https://www.youtube.com/watch?v=nIq4pHAIEeU'
   },
   {
+    parent: 'podcast:designing-for-play',
+    type: 'book',
+    id: 'tomorrow-tomorrow-tomorrow',
+    title: 'Tomorrow, and Tomorrow, and Tomorrow',
+    by: 'Gabrielle Zevin',
+    color: '#1d3a2b',
+    image: 'images/Consume/tomorrow-tomorrow-tomorrow.jpg',
+    url: 'https://www.goodreads.com/en/book/show/58784475-tomorrow-and-tomorrow-and-tomorrow'
+  },
+  {
     type: 'podcast',
     id: 'agarwal-less-productive',
     show: 'Humans with Hank',

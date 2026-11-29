@@ -669,6 +669,49 @@ body.knowledge-open :is(.layout, .consume) {
   white-space: pre-line;
 }
 
+/* Preview cards (hover previews, Consume detail pages, "Used in a sentence"): a small muted label on top, same size and colour as the date */
+.c-label {
+  font-size: var(--text-caption);
+  color: var(--muted);
+}
+
+/* An essay preview is a square: label, title, subheader, and the date pinned to the bottom */
+.c-card--preview .c-article {
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 1 / 1;
+}
+
+.c-card--preview .c-article-copy {
+  flex: 1;
+  grid-template-rows: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.c-card--preview .c-title {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.c-card--preview .c-article-copy time {
+  margin-top: auto;
+}
+
+/* A question preview is as tall as its text, with the label on top */
+.c-question-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  min-width: 0;
+}
+
+.c-question-card .c-question {
+  font-size: var(--text-heading);
+  font-weight: var(--font-light);
+}
+
 /* Question: plain text that turns blue on hover, like the card titles */
 .c-question {
   margin: 0;
@@ -722,6 +765,11 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 
 .essay-link.external-link:is(:hover, :focus-visible) {
   color: var(--hover);
+}
+
+/* In the handwriting (Mido Light) the text box is taller than the letters, so the line would sit too low: lift it to just under the writing */
+.c-thought :is(p:not(.c-thought-transcript), li) .essay-link.external-link {
+  background-position: 0 80%;
 }
 
 /* Book: generated colour cover, or a real cover image at the same size */
@@ -1596,14 +1644,14 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 }
 
 /* Essay and question preview: the same full outline and spacing as the definition card */
-.consume-peek :is(.c-article, .c-question) {
+.consume-peek :is(.c-article, .c-question-card, .c-question:only-child) {
   padding: var(--card-pad);
   border: var(--line-width) solid var(--border);
   background: var(--bg);
 }
 
 /* The same outlined card on the Consume detail page as in the hover preview, on white */
-.consume-detail-board :is(.c-article, .c-question) {
+.consume-detail-board :is(.c-article, .c-question-card, .c-question:only-child) {
   padding: var(--card-pad);
   border: var(--line-width) solid var(--border);
   background: #fff;

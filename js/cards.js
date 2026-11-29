@@ -37,10 +37,12 @@ export function quoteCard({ text, highlight: phrase, by, ...options }) {
   return wrap(media + (by ? meta(null, by) : ''), options);
 }
 
-// { text }
+// { text, label? }
 // Just text, no frame. Used for the questions in Knowledge.
-export function textCard({ text, ...options }) {
-  return wrap(`<p class="c-question">${esc(text)}</p>`, options);
+// label (e.g. 'WHAT I DON’T KNOW') puts a small muted line above the text; previews use it, and the card is then drawn with its own frame.
+export function textCard({ text, label, ...options }) {
+  const question = `<p class="c-question">${esc(text)}</p>`;
+  return wrap(label ? `<div class="c-question-card"><span class="c-label">${esc(label)}</span>${question}</div>` : question, options);
 }
 
 // { title, by, color?, image?, ink?, sub? }
@@ -72,10 +74,12 @@ export function imageCard({ src, alt, ratio, title, sub, ...options }) {
   return wrap(`<div class="c-media"${style}>${img}</div>${title || sub ? meta(title, sub) : ''}`, options);
 }
 
-// { title, sub?, date? (ISO, for the datetime attribute), dateLabel? (text shown) }
-export function articleCard({ title, sub, date, dateLabel, ...options }) {
+// { title, sub?, date? (ISO, for the datetime attribute), dateLabel? (text shown), label? (small muted line above the title, e.g. 'WHAT I THINK I KNOW') }
+// A card with a label is a square preview (see .c-card--preview in styles.css), so pass className: 'c-card--preview' with it.
+export function articleCard({ title, sub, date, dateLabel, label, ...options }) {
   const time = date ? `<time datetime="${esc(date)}">${esc(dateLabel || date)}</time>` : '';
-  const copy = `<div class="c-article-copy"><h3 class="c-title">${esc(title)}</h3>${sub ? `<p class="c-sub">${esc(sub)}</p>` : ''}${time}</div>`;
+  const tag = label ? `<span class="c-label">${esc(label)}</span>` : '';
+  const copy = `<div class="c-article-copy">${tag}<h3 class="c-title">${esc(title)}</h3>${sub ? `<p class="c-sub">${esc(sub)}</p>` : ''}${time}</div>`;
   return wrap(`<div class="c-article">${copy}</div>`, options);
 }
 

@@ -91,6 +91,14 @@ export function register(kind, items, { texts = () => [], idOf = () => '' } = {}
     item.kind = kind;
     map.set(id, item);
   }
+  if (kind === 'thought') {   // a quote's id must not repeat another quote's id or a thought's id, or a link could mean either
+    const seen = new Set();
+    for (const thought of map.values()) for (const block of thought.blocks || []) {
+      if (block.type !== 'quote' || !block.id) continue;
+      if (seen.has(block.id) || map.has(block.id)) setupProblems.push(`thought:${thought.id}: the quote id "${block.id}" is used twice`);
+      seen.add(block.id);
+    }
+  }
   kinds.set(kind, { texts, items: map });
   edges = null;   // the connections are now out of date: rebuild lazily on the next query
 }
@@ -112,6 +120,11 @@ export function get(a, b) {
 // (Internally every media item is still stored as "media:<id>", see refKey; you never write that form.)
 export const writtenRef = item => `${item.kind === 'media' ? item.type : item.kind}:${item.id}`;
 
+// A quote block inside a thought (thoughts.js) can have its own `id`. [[thought:that-id]] points at the thought the quote is in,
+// and resolve() also returns `block` (the id) so the hover preview can show just that quote.
+const thoughtWithQuote = id => [...(kinds.get('thought')?.items.values() || [])]
+  .find(thought => (thought.blocks || []).some(block => block.type === 'quote' && block.id === id)) || null;
+
 // Finds the item an inline link or `links` entry points at.
 //   resolve('media', 'the-score')   explicit kind: exact lookup
 //   resolve(null, 'free-bread')     no kind: every kind is searched; the first registered one wins
@@ -123,7 +136,12 @@ export function resolve(kind, id) {
     const item = get('media', id);
     return item && item.type === kind ? { item, ambiguous: false } : null;
   }
-  if (kind) { const item = get(kind, id); return item ? { item, ambiguous: false } : null; }
+  if (kind) {
+    const item = get(kind, id);
+    if (item || kind !== 'thought') return item ? { item, ambiguous: false } : null;
+    const thought = thoughtWithQuote(id);   // not a thought's id: maybe the id of a quote inside one
+    return thought ? { item: thought, ambiguous: false, block: id } : null;
+  }
   const hits = [...kinds.keys()].map(k => get(k, id)).filter(Boolean);
   return hits.length ? { item: hits[0], ambiguous: hits.length > 1 } : null;
 }

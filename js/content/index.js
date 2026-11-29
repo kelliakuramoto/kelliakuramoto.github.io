@@ -20,7 +20,7 @@ const blockTexts = item => (item.blocks || []).flatMap(block => [block.text, ...
 // One line per kind of content. Order matters a little: it is the order connections are grouped in,
 // and the order a bare [[id]] is searched in if two kinds share an id.
 register('media',      LIBRARY,     { idOf: i => i.title || i.episode || i.text });
-register('definition', DEFINITIONS, { texts: i => [i.text], idOf: i => i.word });
+register('definition', DEFINITIONS, { texts: i => [i.text, i.origin, i.example], idOf: i => i.word });   // origin and example are shown with [[links]] too (reader.js)
 register('article',    ESSAYS,      { texts: blockTexts,     idOf: i => i.title });
 register('experiment', EXPERIMENTS, { texts: blockTexts,     idOf: i => i.title });
 register('thought',    THOUGHTS,    { texts: i => blockTexts({ blocks: thoughtBlocks(i) }), idOf: i => thoughtBlocks(i)[0].text });

@@ -46,12 +46,20 @@ const MEDIA_CARDS = {
 // ---- One card per kind ------------------------------------------------
 // Each function draws one item. `open` = true makes the card open that item's page in Knowledge
 // (adds data-ref); false makes it display-only (the Consume board, hover previews).
+// The small line above a preview card, by kind (also the reading page's label, see reader.js)
+export const KIND_LABELS = {
+  article: 'WHAT I THINK I KNOW',
+  experiment: 'WHAT I WANT TO KNOW',
+  question: 'WHAT I DON’T KNOW',
+};
+
 const CARDS = {
   media: item => MEDIA_CARDS[item.type](item),
-  article: (item, open) => articleCard({
+  article: (item, open, preview) => articleCard({
     title: item.title, sub: item.subheader, date: item.date,
     dateLabel: item.date && formatDate(item.date, 'short'),
     attrs: open ? refAttrs(item) : '',
+    ...(preview && { label: KIND_LABELS.article, className: 'c-card--preview' }),   // previews are squares with a label on top
   }),
   experiment: (item, open) => bookCard({
     title: item.title, by: item.byline, color: item.color || '#e8e8e8', image: item.image,
@@ -64,7 +72,10 @@ const CARDS = {
     className: item.width === 'full' ? 'c-card--full' : item.width === 'three-quarters' ? 'c-card--full c-card--three-quarters' : '',   // 'full' in thoughts.js spans both columns on a detail page; 'three-quarters' spans them at three quarters of the width
   }),
   definition: (item, open) => articleCard({ title: item.word, sub: plain(item.text.split('\n')[0]), attrs: open ? refAttrs(item) : '' }),
-  question: (item, open) => textCard({ text: plain(item.text), attrs: open ? refAttrs(item) : '' }),   // a question may hold [[links]]: cards show just the words
+  question: (item, open, preview) => textCard({
+    text: plain(item.text), attrs: open ? refAttrs(item) : '',
+    ...(preview && { label: KIND_LABELS.question }),
+  }),   // a question may hold [[links]]: cards show just the words
 };
 
 // A thought has no page of its own: clicking it opens the detail page of the media it belongs to (when that has one).
@@ -74,14 +85,15 @@ const parentOf = item => {
 };
 const thoughtAttrs = item => {
   const parent = parentOf(item);
-  return parent && hasDetail(parent) ? detailAttrs(parent) : '';
+  return parent && hasDetail(parent) ? `${detailAttrs(parent)} data-focus="${refKey(item.kind, item.id)}"` : '';   // data-focus: the page scrolls to this thought when it opens
 };
 
 // THE card for any item, whatever its kind.
 //   cardFor(essay)          clickable article row (Knowledge lists)
 //   cardFor(book, false)    plain card with no click behaviour (Consume board)
+//   cardFor(essay, true, true)   the preview version: a label on top, and a square for an essay (hover previews, Consume detail pages, "Used in a sentence")
 // Can be passed straight to .map(): items.map(cardFor) works.
-export const cardFor = (item, open = true) => CARDS[item.kind](item, open);
+export const cardFor = (item, open = true, preview = false) => CARDS[item.kind](item, open, preview);
 
 // The small preview shown when you hover a link inside an essay. Defaults to the item's own card;
 // list a kind here only when its preview should look different.
@@ -90,7 +102,10 @@ const PEEKS = {
 };
 
 // The preview HTML for any item (returns '' when a kind has no preview).
-export const peekFor = item => (PEEKS[item.kind] || (i => cardFor(i, false)))(item);
+// `block` (a quote's id inside a thought, from [[thought:quote-id]]) shows just that quote, without the rest of the thought or its date.
+export const peekFor = (item, block) => block && item.kind === 'thought'
+  ? cardFor({ ...item, date: undefined, width: undefined, blocks: thoughtBlocks(item).filter(b => b.id === block) }, false)
+  : (PEEKS[item.kind] || (i => cardFor(i, false, true)))(item);
 
 // ---- Connections ------------------------------------------------------
 // Section titles for the "connected" lists, looked up as CONNECTION_LABELS[kind of the page][kind of the target].
@@ -114,18 +129,19 @@ const labelFor = (owner, target) => {
 // Empty groups are left out; nothing connected returns ''.
 export function connectionsHTML(item, { kinds } = {}) {
   const groups = new Map();
+  const standsFor = new Map();   // a media card shown for a thought -> that thought, so a click scrolls the page to it
   const listed = new Set(connections(item).map(other => refKey(other.kind, other.id)));   // so nothing shows twice
   for (const other of connections(item, { kinds })) {
     const parent = other.kind === 'thought' && parentOf(other);   // a thought shows as the media it belongs to
     const shown = parent || other;
     if (parent && (listed.has(refKey(parent.kind, parent.id)))) continue;
-    if (parent) listed.add(refKey(parent.kind, parent.id));
+    if (parent) { listed.add(refKey(parent.kind, parent.id)); standsFor.set(parent, other); }
     if (!groups.has(shown.kind)) groups.set(shown.kind, []);
     groups.get(shown.kind).push(shown);
   }
   return [...groups].map(([kind, items]) => {
     // media with a detail page opens it (like on the Consume board), otherwise it links out to its own url; the rest open pages
-    const cards = items.map(other => (hasDetail(other) ? detailCard(other) : cardFor(other, kind !== 'media'))).join('');
+    const cards = items.map(other => (hasDetail(other) ? detailCard(other, standsFor.get(other)) : cardFor(other, kind !== 'media', true))).join('');
     return `<section class="connections">${cards}</section>`;
   }).join('');
 }
@@ -195,21 +211,25 @@ export function detailTarget(item) {
 const detailAttrs = item =>
   `data-detail="${refKey(item.kind, item.id)}" tabindex="0" role="button" aria-label="Open notes: ${esc(item.title || item.episode || item.text)}"`;
 
-export const detailCard = item => MEDIA_CARDS[item.type](item, { href: '', attrs: detailAttrs(item) });
+// `focus`: an item on that page (a thought) the card stands for; the page opens scrolled to it (js/detail.js)
+export const detailCard = (item, focus) => MEDIA_CARDS[item.type](item, { href: '', attrs: `${detailAttrs(item)}${focus ? ` data-focus="${refKey(focus.kind, focus.id)}"` : ''}` });
+
+// Marks a card on a detail page with the item it shows (data-item="thought:id"), so a link to that item can scroll the page to it (js/detail.js).
+const marked = (html, item) => html.replace(/^(\s*<\w+)/, `$1 data-item="${refKey(item.kind, item.id)}"`);
 
 // The cards for what is attached to an item on its detail page (quotes, definitions, thoughts, questions), unshuffled.
 // Definitions and questions open their Knowledge page when clicked.
 // Quotes on a detail page show no author, since they belong to the book, podcast or poem the page is about.
 const attachedCards = ({ quotes, media, definitions, thoughts, questions }) => [
-  ...quotes.map(q => MEDIA_CARDS.quote(q, { by: '' })),
+  ...quotes.map(q => marked(MEDIA_CARDS.quote(q, { by: '' }), q)),
   // a book, podcast or poem with things attached of its own opens its own page and has the sticky notes, like on the board;
   // one without links out to its own url
-  ...media.map(m => (hasDetail(m) ? deskFrame(detailCard(m), refKey(m.kind, m.id), attachedKinds(m)) : MEDIA_CARDS[m.type](m))),
-  ...definitions.map(term => flashCard({
+  ...media.map(m => marked(hasDetail(m) ? deskFrame(detailCard(m), refKey(m.kind, m.id), attachedKinds(m)) : MEDIA_CARDS[m.type](m), m)),
+  ...definitions.map(term => marked(flashCard({
     front: richText(term.text), back: esc(term.word), attrs: refAttrs(term),
-  })),
-  ...thoughts.map(t => cardFor(t, false)),
-  ...questions.map(q => cardFor(q)),
+  }), term)),
+  ...thoughts.map(t => marked(cardFor(t, false), t)),
+  ...questions.map(q => marked(cardFor(q, true, true), q)),
 ];
 
 // The detail page content, laid out like an essay: title, deck, then the attached cards.
@@ -218,7 +238,7 @@ export function detailHTML(item) {
   const parts = detailParts(item);
   const cards = [
     ...attachedCards(parts),
-    ...parts.pages.map(page => cardFor(page)),
+    ...parts.pages.map(page => marked(cardFor(page, true, true), page)),
   ];
   // [ VIEW ] opens the book, podcast or poem itself, to the right of the title
   const view = item.url

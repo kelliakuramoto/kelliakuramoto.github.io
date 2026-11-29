@@ -4,7 +4,7 @@ import { pageBlocks } from '../blocks.js';
 import { animateScrollTo, backToTop } from '../navigation.js';
 import { get } from '../content/index.js';
 import { richText } from '../content/richtext.js';
-import { connectionsHTML } from '../content/kinds.js';
+import { connectionsHTML, KIND_LABELS } from '../content/kinds.js';
 import { carouselHTML, initCarousels } from '../media.js';
 import { OPENABLE, closeButton, hooks, isOpen, nav, overview, reader, readerContent, readerType, view } from './state.js';
 import { DEFINITIONS } from './collections.js';
@@ -21,9 +21,7 @@ import { loadResponses, responsesSection } from './responses.js';
 // =====================================================
 
 const READER_LABELS = {
-  article: 'WHAT I THINK I KNOW',
-  experiment: 'WHAT I WANT TO KNOW',
-  question: 'WHAT I DON’T KNOW',
+  ...KIND_LABELS,
   definition: 'WHAT I HAVE DEFINED',
 };
 

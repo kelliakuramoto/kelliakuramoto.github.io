@@ -2,6 +2,7 @@ import { $, on, setHash } from './dom.js';
 import { backToTop } from './navigation.js';
 import { get, refKey } from './content/index.js';
 import { detailHTML, detailTarget, hasDetail } from './content/kinds.js';
+import { questionsReady } from './knowledge/questions.js';
 
 // =====================================================
 // CONSUME DETAIL PAGE
@@ -110,14 +111,34 @@ function newLayerElement() {
   return el;
 }
 
+// Scrolls a page to the card that shows `ref` ("thought:id", "media:quote-id"): a third of the way down, so the cards around it show.
+// Nothing happens when the page has no such card. The page is still settling as it opens (the columns balance, pictures and fonts load),
+// so it keeps lining up for a moment, and stops as soon as the reader scrolls.
+function scrollToItem(el, ref) {
+  const card = ref && [...el.querySelectorAll('[data-item]')].find(c => c.dataset.item === ref);
+  if (!card) return false;
+  let reading = false;
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(type => el.addEventListener(type, () => { reading = true; }, { once: true, passive: true }));
+  const until = performance.now() + 1500;
+  const align = () => {
+    if (reading || !el.isConnected || performance.now() > until) return;
+    el.scrollTo({ top: el.scrollTop + card.getBoundingClientRect().top - el.getBoundingClientRect().top - el.clientHeight / 3, behavior: 'instant' });   // instant: the page may scroll smoothly otherwise
+    requestAnimationFrame(align);
+  };
+  align();
+  return true;
+}
+
 // `over`: opened from a link inside Knowledge, so the page goes on top of the essay (and the essay can't be clicked behind it).
-function open(ref, trigger, { updateUrl = true, over = false } = {}) {
+// `focus`: the item the link was about when it is a child of this page (a thought or quote): the page scrolls to its card.
+function open(ref, trigger, { updateUrl = true, over = false, focus = null } = {}) {
   const item = get(ref);
   if (!item || !hasDetail(item)) return false;
   if (top()?.ref === ref) {   // already the page on top: it just comes to the front
     top().el.classList.toggle('is-over-knowledge', over);
     top().over = over;
     knowledge.inert = over;
+    scrollToItem(top().el, focus);
     top().el.querySelector('[data-detail-close]').focus({ preventScroll: true });
     return true;
   }
@@ -128,6 +149,7 @@ function open(ref, trigger, { updateUrl = true, over = false } = {}) {
   keepBalanced(el);
   backToTop(el, contentOf(el));   // [ BACK TO THE TOP ] when the page is taller than the screen
   el.scrollTop = 0;
+  scrollToItem(el, focus);
   layers.forEach(other => { other.el.inert = true; });   // only the page on top can be tabbed to or clicked
   layers.push(layer);
   el.inert = false;
@@ -180,7 +202,7 @@ function closeAll({ updateUrl = true } = {}) {
 
 on(document, 'click', event => {
   const card = event.target.closest('[data-detail]');
-  if (card && !event.target.closest('[data-ref]')) open(card.dataset.detail, card, { over: document.body.classList.contains('knowledge-open') });   // a link inside the card does its own thing
+  if (card && !event.target.closest('[data-ref]')) open(card.dataset.detail, card, { over: document.body.classList.contains('knowledge-open'), focus: card.dataset.focus });   // a link inside the card does its own thing
 });
 // A link to a book, podcast or poem in an essay (or its References list): the same as clicking its card on the board.
 // Ctrl / Cmd / Shift / middle click still follow the link, as in any browser.
@@ -190,7 +212,8 @@ on(document, 'click', event => {
   const target = item && detailTarget(item);   // the item's own page, or its parent's when it is a child (a quote inside a book)
   if (!target || event.button || event.metaKey || event.ctrlKey || event.shiftKey) return;
   event.preventDefault();   // do not follow the link: the page opens instead
-  open(refKey(target.kind, target.id), link, { over: document.body.classList.contains('knowledge-open') });
+  const child = target !== item && refKey(item.kind, item.id);   // a link to something on the page (a thought, a quote): scroll to it
+  open(refKey(target.kind, target.id), link, { over: document.body.classList.contains('knowledge-open'), focus: child });
 });
 // Cards are article[role=button]: Enter / Space open them too
 on(document, 'keydown', event => {
@@ -230,6 +253,6 @@ function routeFromHash() {
 }
 
 window.addEventListener('popstate', routeFromHash);
-routeFromHash();
+questionsReady.then(routeFromHash);   // a pasted link waits for the questions: a thought can link to one, and a page can hold things only a question attached
 
 // Definitions on this page open their Knowledge page: js/knowledge/index.js handles data-ref

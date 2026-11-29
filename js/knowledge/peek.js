@@ -20,7 +20,7 @@ const peekCard = link => {
     return project && projectTile(project);
   }
   const item = get(link.dataset.ref);
-  return item && peekFor(item);
+  return item && peekFor(item, link.dataset.block);
 };
 
 function showPeek(link) {
