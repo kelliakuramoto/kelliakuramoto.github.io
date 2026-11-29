@@ -58,6 +58,16 @@ export const LIBRARY = [
     image: 'images/Consume/what-now.png',
     url: 'https://www.youtube.com/watch?v=xHZmw3JhT48',
   },
+  {
+    parent: 'podcast:what-now',
+    type: 'book',
+    id: 'born-a-crime',
+    title: 'Born a Crime: Stories from a South African Childhood',
+    by: 'Trevor Noah',
+    color: '#1d3a2b',
+    image: 'images/Consume/born-a-crime.jpg',
+    url: 'https://www.goodreads.com/book/show/29780253-born-a-crime',
+  },
   // {
   //   type: 'book',
   //   id: 'these-impossible-things',
@@ -312,5 +322,15 @@ export const LIBRARY = [
     text: 'If you can imagine any other possible thing to do, perhaps you should pursue that.',
     highlight: 'perhaps you should pursue that',
     by: 'Mona Simpson'
+  },
+  {
+    parent: 'quote:circular-economy',
+    type: 'book',
+    id: 'cradle-to-cradle',
+    title: 'Cradle to Cradle: Remaking the Way We Make Things',
+    by: 'William McDonough and Michael Braungart',
+    color: '#1d3a2b',
+    image: 'images/Consume/cradle-to-cradle.jpg',
+    url: 'https://www.goodreads.com/en/book/show/5571.Cradle_to_Cradle',
   },
 ];

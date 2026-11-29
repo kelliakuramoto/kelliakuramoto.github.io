@@ -53,7 +53,7 @@ export const THOUGHTS = [
   {
     text: 'I’ve had this quote hanging up on my desk since the summer of 2022, back when my thoughts seemed to eclipse my mind and therefore my view of the world.\n\nLife isn’t as unbearable now but I still keep it up as a reminder everyday that whatever overwhelming or horrible thing I think is happening to me right now will not last forever. I can choose which program to run, I can choose how I perceive inputs of information, and at the end of the day if things still suck, life really isn’t that long anyway.\n\n "Taking my big ideas to big places to feel small" - Huarui Lai',
     parent: 'quote:life-feels-unbearable',
-    width: 'full',
+    width: 'half',
   },
   {
     blocks: [
