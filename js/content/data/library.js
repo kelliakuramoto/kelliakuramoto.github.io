@@ -68,15 +68,6 @@ export const LIBRARY = [
     image: 'images/Consume/born-a-crime.jpg',
     url: 'https://www.goodreads.com/book/show/29780253-born-a-crime',
   },
-  // {
-  //   type: 'book',
-  //   id: 'these-impossible-things',
-  //   title: 'These Impossible Things',
-  //   by: 'Salma El-Wardany',
-  //   color: '#7a2a33',
-  //   image: 'images/Consume/these-impossible-things.jpg',
-  //   url: 'https://www.goodreads.com/book/show/59228196-these-impossible-things'
-  // },
   {
     type: 'book',
     id: 'everything-is-tuberculosis',
@@ -209,14 +200,6 @@ export const LIBRARY = [
     text: 'Maybe fulfillment is not about what you get out, but how much of yourself you put in.',
     highlight: 'how much of yourself you put in',
     by: 'Unknown'
-  },
-  {
-    type: 'poem',
-    id: 'sun-never-says',
-    title: 'The Sun Never Says',
-    by: 'Hafiz',
-    image: 'images/Consume/the-sun-never-says.webp',
-    url: 'https://www.goodreads.com/quotes/60389-even-after-all-this-time-the-sun-never-says-to/',
   },
   {
     type: 'poem',
