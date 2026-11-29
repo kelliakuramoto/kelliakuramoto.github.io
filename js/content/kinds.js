@@ -153,7 +153,9 @@ export function peekLinks(item) {
 
 export function detailParts(item) {
   const parent = parentOf(item);   // a child's page doesn't list the item it belongs to
-  const linked = connections(item).filter(o => !(parent && o.kind === parent.kind && o.id === parent.id));
+  // ...nor thoughts that belong to something else and only mention it (a thought about a poem that quotes one of the poem's lines)
+  const mentionedBy = o => { const home = o.kind === 'thought' && parentOf(o); return home && !(home.kind === item.kind && home.id === item.id); };
+  const linked = connections(item).filter(o => !(parent && ((o.kind === parent.kind && o.id === parent.id) || mentionedBy(o))));
   return {
     quotes: linked.filter(o => o.kind === 'media' && o.type === 'quote'),
     media: linked.filter(o => o.kind === 'media' && o.type !== 'quote'),   // books, podcasts, poems linked in (either direction)

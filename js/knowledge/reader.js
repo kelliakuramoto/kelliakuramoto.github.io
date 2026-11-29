@@ -10,6 +10,7 @@ import { OPENABLE, closeButton, hooks, isOpen, nav, overview, reader, readerCont
 import { DEFINITIONS } from './collections.js';
 import { instant, present } from './motion.js';
 import { hashFor, setUrl } from './urls.js';
+import { unlock } from './access.js';
 import { loadResponses, responsesSection } from './responses.js';
 
 // =====================================================
@@ -79,6 +80,7 @@ export function goBack() {
 export function openPage(kind, id, trigger, back = null) {
   const item = get(kind, id);
   if (!item || !OPENABLE.has(kind)) return false;
+  if (item.locked && !unlock()) return false;   // locked: true on an essay or experiment asks for the password (js/knowledge/access.js)
   if (kind === 'definition') openDefinitions(id, trigger, back);
   else openReader(kind, id, trigger, back);
   return true;

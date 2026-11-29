@@ -214,7 +214,7 @@ export const LIBRARY = [
   {
     parent: 'poem:if-i-had-my-life-over',
     type: 'quote',
-    id: 'more-actual-troubles',
+    id: 'more-moments',
     text: 'Oh, I’ve had my moments, and if I had to do it over again, I’d have more of them. In fact, I’d try to have nothing else.',
   },
   {
@@ -242,6 +242,7 @@ export const LIBRARY = [
     by: 'Alan Watts',
     image: 'images/Consume/life-is-not-a-race.jpg',
     url: 'https://www.instagram.com/p/DZyN6miE1Am/?img_index=2',
+    links: ['quote:encoded-to-do']
   },
   {
     type: 'quote',

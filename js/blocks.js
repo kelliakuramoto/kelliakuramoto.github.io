@@ -1,5 +1,5 @@
 import { esc, formatDate } from './dom.js';
-import { highlight, wrap } from './cards.js';
+import { wrap } from './cards.js';
 import { thoughtBlocks } from './content/data/thoughts.js';
 
 // =====================================================
@@ -34,6 +34,12 @@ const cardList = tag => ({ items = [] }, text) => {
   return lines.length ? `<${tag} class="c-thought-list">${lines.map(line => `<li>${text(line)}</li>`).join('')}</${tag}>` : '';
 };
 
+// A quote's words through `text` (so [[links]] and **bold** work), with the `highlight` words marked. No match: no mark.
+const marked = (words, phrase, text) => {
+  const i = phrase ? words.indexOf(phrase) : -1;
+  return i === -1 ? text(words) : `${text(words.slice(0, i))}<mark>${text(phrase)}</mark>${text(words.slice(i + phrase.length))}`;
+};
+
 // width: 'half' (default, one Consume column) or 'full' (the whole text) on an image or thought block
 const fullWidth = block => (block.width === 'full' ? ' is-full' : '');
 
@@ -53,10 +59,10 @@ const BLOCKS = {
   // A quote with a `url` (http or https) opens that page in a new tab when clicked.
   quote: {
     page: (block, text) => `<blockquote class="knowledge-quote">${text(block.text || '')}</blockquote>`,
-    card: ({ text: raw = '', highlight: phrase, url = '' }) => {
+    card: ({ text: raw = '', highlight: phrase, url = '' }, text) => {
       const words = raw.trim();
       if (!words) return '';
-      const quote = `<blockquote>${highlight(words, phrase)}</blockquote>`;
+      const quote = `<blockquote>${marked(words, phrase, text)}</blockquote>`;
       return /^https?:\/\//i.test(url)
         ? `<a class="c-thought-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${quote}</a>`
         : quote;

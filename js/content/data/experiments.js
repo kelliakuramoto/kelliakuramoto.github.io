@@ -1,6 +1,6 @@
 // =====================================================
 // EXPERIMENTS  (kind: 'experiment', shown under "What I want to know")
-// Same block format as essays.
+// Same block format as essays (including `locked: true`, which asks for the password to open it).
 // =====================================================
 export const EXPERIMENTS = [
   {

@@ -66,6 +66,7 @@ Breakpoints override tokens (see section 10) instead of overriding rules.
   --text-body: 1rem;                                /* default text */
   --text-heading: 1rem;                             /* titles and section headings (h2, h3, h4) */
   --text-lead: 1.25rem;                             /* larger statement text and quotes */
+  --text-hand: 1.35rem;                             /* handwriting in thoughts: paragraphs and list items */
   --text-deck: clamp(1.25rem, 2vw, 1.5rem);          /* article subtitle */
   --text-article: clamp(1rem, 1.25vw, 1.25rem);  /* article body */
   --text-article-heading: 1.5em;                   /* article h2 (em: scales with article body) */
@@ -663,6 +664,11 @@ body.knowledge-open :is(.layout, .consume) {
   transition: color var(--motion-view) var(--ease-out);
 }
 
+/* "\n" in a quote inside a thought becomes a line break, like in its paragraphs */
+.c-thought blockquote {
+  white-space: pre-line;
+}
+
 /* Question: plain text that turns blue on hover, like the card titles */
 .c-question {
   margin: 0;
@@ -797,7 +803,7 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 .c-thought p {
   margin: 0;
   font-family: var(--font-hand);
-  font-size: var(--text-lead);
+  font-size: var(--text-hand);
   line-height: 1.35;
   white-space: pre-line;      /* "\n" in a thought becomes a line break */
 }
@@ -836,7 +842,7 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   margin: 0;
   padding-left: 1.5em;
   font-family: var(--font-hand);
-  font-size: var(--text-lead);
+  font-size: var(--text-hand);
   line-height: 1.35;
 }
 
