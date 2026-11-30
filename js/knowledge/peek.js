@@ -29,6 +29,13 @@ function showPeek(link) {
   const card = peek && peekCard(link);
   if (!card) return;                                       // not an essay page, or an unknown id
   peek.innerHTML = card;
+  // The preview takes the side column on the same side as what the link sits in: the card, on a Consume detail page, or the link itself, in an essay.
+  // Left of the page's middle column (the text or the cards) gives the left column, otherwise the right.
+  const aside = peek.parentElement, column = link.closest('.essay > :first-child');
+  const spot = (link.closest('.consume-detail-cards') && link.closest('.c-card') || link).getClientRects()[0];
+  const half = box => box.left + box.width / 2;
+  aside.classList.toggle('is-left', !!column && !!spot && !isMobile.matches
+    && half(spot) < half(column.getBoundingClientRect()) - 1);
   if (!isMobile.matches) {
     // Keep the card on screen: level with the link, but never above the top or below the bottom of the view
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);

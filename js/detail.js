@@ -3,6 +3,7 @@ import { backToTop } from './navigation.js';
 import { get, refKey } from './content/index.js';
 import { detailHTML, detailTarget, hasDetail } from './content/kinds.js';
 import { questionsReady } from './knowledge/questions.js';
+import { showInStack } from './stack.js';
 
 // =====================================================
 // CONSUME DETAIL PAGE
@@ -117,6 +118,7 @@ function newLayerElement() {
 function scrollToItem(el, ref) {
   const card = ref && [...el.querySelectorAll('[data-item]')].find(c => c.dataset.item === ref);
   if (!card) return false;
+  showInStack(card);   // a thought in a pile of stacked thoughts comes to the top first
   let reading = false;
   ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(type => el.addEventListener(type, () => { reading = true; }, { once: true, passive: true }));
   const until = performance.now() + 1500;

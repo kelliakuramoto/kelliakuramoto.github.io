@@ -4,6 +4,7 @@ import { thoughtCard } from '../blocks.js';
 import { all, connections, parseRef, refKey, resolve } from './graph.js';
 import { richText, URL_TOKEN, urlWords } from './richtext.js';
 import { thoughtBlocks } from './data/thoughts.js';
+import { mess } from '../stack.js';
 
 // =====================================================
 // KINDS: how each kind of content LOOKS.
@@ -65,18 +66,22 @@ const CARDS = {
     title: item.title, by: item.byline, color: item.color || '#e8e8e8', image: item.image,
     ink: 'var(--text)', attrs: open ? refAttrs(item) : '',
   }),
-  thought: (item, open) => thoughtCard({
-    blocks: thoughtBlocks(item), date: item.date, dateLabel: item.date && formatDate(item.date, 'short'),
-    attrs: open ? thoughtAttrs(item) : '',
-    format: richText,   // [[links]] in a thought work on a detail page too
-    className: item.width === 'full' ? 'c-card--full' : item.width === 'three-quarters' ? 'c-card--full c-card--three-quarters' : '',   // 'full' in thoughts.js spans both columns on a detail page; 'three-quarters' spans them at three quarters of the width
-  }),
+  thought: (item, open) => thoughtFor(item, open),
   definition: (item, open) => articleCard({ title: item.word, sub: plain(item.text.split('\n')[0]), attrs: open ? refAttrs(item) : '' }),
   question: (item, open, preview) => textCard({
     text: plain(item.text), attrs: open ? refAttrs(item) : '',
     ...(preview && { label: KIND_LABELS.question }),
   }),   // a question may hold [[links]]: cards show just the words
 };
+
+// 'full' in thoughts.js spans both columns on a detail page; 'three-quarters' spans them at three quarters of the width
+const widthClass = item => item.width === 'full' ? 'c-card--full' : item.width === 'three-quarters' ? 'c-card--full c-card--three-quarters' : '';
+const thoughtFor = (item, open, className = widthClass(item)) => thoughtCard({
+  blocks: thoughtBlocks(item), date: item.date, dateLabel: item.date && formatDate(item.date, 'short'),
+  attrs: open ? thoughtAttrs(item) : '',
+  format: richText,   // [[links]] in a thought work on a detail page too
+  className,
+});
 
 // A thought has no page of its own: clicking it opens the detail page of the media it belongs to (when that has one).
 const parentOf = item => {
@@ -171,7 +176,7 @@ export function detailParts(item) {
   const parent = parentOf(item);   // a child's page doesn't list the item it belongs to
   // ...nor thoughts that belong to something else and only mention it (a thought about a poem that quotes one of the poem's lines)
   const mentionedBy = o => { const home = o.kind === 'thought' && parentOf(o); return home && !(home.kind === item.kind && home.id === item.id); };
-  const linked = connections(item).filter(o => !(parent && ((o.kind === parent.kind && o.id === parent.id) || mentionedBy(o))));
+  const linked = connections(item).filter(o => !(parent && o.kind === parent.kind && o.id === parent.id) && !mentionedBy(o));   // on every page, not only on a child's
   return {
     quotes: linked.filter(o => o.kind === 'media' && o.type === 'quote'),
     media: linked.filter(o => o.kind === 'media' && o.type !== 'quote'),   // books, podcasts, poems linked in (either direction)
@@ -220,6 +225,11 @@ const marked = (html, item) => html.replace(/^(\s*<\w+)/, `$1 data-item="${refKe
 // The cards for what is attached to an item on its detail page (quotes, definitions, thoughts, questions), unshuffled.
 // Definitions and questions open their Knowledge page when clicked.
 // Quotes on a detail page show no author, since they belong to the book, podcast or poem the page is about.
+// The thoughts marked `stacked: true` (thoughts.js) of one page sit in one pile, as wide as the first of them: a messy loop (js/stack.js).
+// One stacked thought on its own is just a card. Thoughts that are not stacked are cards, as always.
+const stackCard = list => `<div class="c-card c-stack ${widthClass(list[0])}" tabindex="0" role="group" aria-roledescription="stack of thoughts" aria-label="${list.length} thoughts, click to turn to the next">${
+  shuffle(list).map((t, i) => `<div class="c-stack-sheet${i === 0 ? ' is-top' : ''}${i > 6 ? ' is-deep' : ''}" style="--p:${i};${mess()}"${i ? ' inert' : ''}>${marked(thoughtFor(t, false, ''), t)}</div>`).join('')}</div>`;
+
 const attachedCards = ({ quotes, media, definitions, thoughts, questions }) => [
   // a quote with something attached of its own (an essay that links to it, a thought) opens its own page, like a book or podcast does
   ...quotes.map(q => marked(hasDetail(q)
@@ -231,7 +241,8 @@ const attachedCards = ({ quotes, media, definitions, thoughts, questions }) => [
   ...definitions.map(term => marked(flashCard({
     front: richText(term.text), back: esc(term.word), attrs: refAttrs(term),
   }), term)),
-  ...thoughts.map(t => marked(cardFor(t, false), t)),
+  ...thoughts.filter(t => !t.stacked || thoughts.filter(o => o.stacked).length < 2).map(t => marked(cardFor(t, false), t)),
+  ...(thoughts.filter(t => t.stacked).length > 1 ? [stackCard(thoughts.filter(t => t.stacked))] : []),
   ...questions.map(q => marked(cardFor(q, true, true), q)),
 ];
 

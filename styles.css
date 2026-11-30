@@ -675,6 +675,14 @@ body.knowledge-open :is(.layout, .consume) {
   color: var(--muted);
 }
 
+/* Wherever a preview shows (also the lists on the Definitions page), it has the full outline all the way round, like the hover preview */
+.c-card--preview .c-article,
+.c-question-card {
+  padding: var(--card-pad);
+  border: var(--line-width) solid var(--border);
+  background: var(--bg);
+}
+
 /* An essay preview is a square: label, title, subheader, and the date pinned to the bottom */
 .c-card--preview .c-article {
   display: flex;
@@ -926,6 +934,67 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 
 .c-thought-link:is(:hover, :focus-visible) blockquote {
   color: var(--hover);
+}
+
+/* Stacked thoughts (js/stack.js): the thoughts of one page with `stacked: true` lie in one messy pile, all in one grid cell so the pile is as tall as the tallest thought, whichever is on top.
+   --p is a sheet's place (0 = on top) and --jx / --jy / --rot its own random nudge and tilt. Clicking lifts the top sheet away; it slips under the pile, so the pile loops. */
+.c-stack {
+  display: grid;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.c-stack-sheet {
+  grid-area: 1 / 1;
+  z-index: calc(100 - var(--p, 0));
+  transform: translate(var(--jx, 0), var(--jy, 0)) rotate(var(--rot, 0deg));
+  box-shadow: 0 0.1rem 0.4rem rgb(var(--ink) / 0.12);
+  transition: transform 0.7s cubic-bezier(.5, .05, .2, 1), opacity 0.4s ease;
+}
+
+.c-stack-sheet > .c-card {
+  margin: 0;
+  height: 100%;           /* every thought fills the pile, which is as tall as the tallest */
+}
+
+.c-stack-sheet > .c-card > .c-thought {
+  height: 100%;
+  margin: 0;
+}
+
+.c-stack-sheet.is-top {
+  transform: translate(calc(var(--jx, 0) * 0.25), calc(var(--jy, 0) * 0.25)) rotate(calc(var(--rot, 0deg) * 0.2));
+}
+
+.c-stack-sheet.is-deep {
+  opacity: 0;
+}
+
+.c-stack-sheet.is-gone {
+  z-index: 150;
+  transform: translateY(-4rem) scale(1.04) rotate(-3deg);
+  opacity: 0;
+  transition: transform 0.6s ease, opacity 0.45s ease 0.15s;
+  pointer-events: none;
+}
+
+.c-stack-sheet.is-snap {
+  transition: none;       /* a lifted sheet moving under the pile, unseen */
+}
+
+.c-stack-sheet:not(.is-top) {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-stack-sheet,
+  .c-stack-sheet.is-gone {
+    transition: opacity 0.2s;
+  }
+
+  .c-stack-sheet.is-gone {
+    transform: none;
+  }
 }
 
 /* The date, written at the bottom of the sheet */
@@ -1621,6 +1690,10 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   position: relative;
   align-self: stretch;
   pointer-events: none;         /* only the links in the text react */
+}
+
+.essay-aside.is-left {
+  grid-column: 1;               /* the preview beside a card or link in the left half of the page */
 }
 
 .consume-peek {

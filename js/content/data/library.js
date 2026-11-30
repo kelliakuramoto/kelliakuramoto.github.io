@@ -47,7 +47,7 @@ export const LIBRARY = [
     url: 'https://youtu.be/UVhAceBQmpY?si=Xk2LRWulUE9_W7gx',
     links: ['definition:cost-of-translation']
   },
-    {
+  {
     parent: 'podcast:what-now',
     type: 'podcast',
     id: 'brooks-are-we-happy-yet',
@@ -158,7 +158,8 @@ export const LIBRARY = [
     minutes: 55,
     progress: 67,
     image: 'images/Consume/humans-with-hank.jpeg',
-    url: 'https://www.youtube.com/watch?v=2Qvx6jpQLME'
+    url: 'https://www.youtube.com/watch?v=2Qvx6jpQLME',
+    links: ["podcast:designing-for-play"]
   },
   {
     type: 'book',
