@@ -95,6 +95,14 @@ export const LIBRARY = [
     by: 'Unknown'
   },
   {
+    parent: 'podcast:radical-neighbouring',
+    type: 'poem',
+    id: 'sun-never-says',
+    title: 'Sun Never Says',
+    by: 'Hafiz',
+    image: 'images/Consume/the-sun-never-says.webp',
+  },
+  {
     type: 'poem',
     id: 'the-gardener',
     title: 'The Gardener',
