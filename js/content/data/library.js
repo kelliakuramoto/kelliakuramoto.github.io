@@ -113,6 +113,14 @@ export const LIBRARY = [
   },
   {
     type: 'quote',
+    id: 'not-sure-i-exist',
+    text: 'I am not sure that I exist, actually. I am all the writers that I have read, all the people that I have met, all the women that I have loved; all the cities I have visited.',
+    highlight: 'I am not sure that I exist, actually',
+    by: 'Jorge Luis Borges',
+    parent: 'quote:life-feels-unbearable',
+  },
+  {
+    type: 'quote',
     id: 'life-feels-unbearable',
     text: 'When life feels unbearable, I remind myself that I am not a person, I am a piece of software running on the brain of a random ape for a few decades. It’s not the worst brain to run on.',
     highlight: 'I am not a person, I am a piece of software',

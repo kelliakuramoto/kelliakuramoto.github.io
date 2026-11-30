@@ -224,17 +224,20 @@ const marked = (html, item) => html.replace(/^(\s*<\w+)/, `$1 data-item="${refKe
 
 // The cards for what is attached to an item on its detail page (quotes, definitions, thoughts, questions), unshuffled.
 // Definitions and questions open their Knowledge page when clicked.
-// Quotes on a detail page show no author, since they belong to the book, podcast or poem the page is about.
+// A quote that is a child (it has a `parent`) shows its author, like a quote on the Consume board: its own `by`, else its parent's.
+// Quotes that are only linked in, not children, show no author.
 // The thoughts marked `stacked: true` (thoughts.js) of one page sit in one pile, as wide as the first of them: a messy loop (js/stack.js).
 // One stacked thought on its own is just a card. Thoughts that are not stacked are cards, as always.
 const stackCard = list => `<div class="c-card c-stack ${widthClass(list[0])}" tabindex="0" role="group" aria-roledescription="stack of thoughts" aria-label="${list.length} thoughts, click to turn to the next">${
   shuffle(list).map((t, i) => `<div class="c-stack-sheet${i === 0 ? ' is-top' : ''}${i > 6 ? ' is-deep' : ''}" style="--p:${i};${mess()}"${i ? ' inert' : ''}>${marked(thoughtFor(t, false, ''), t)}</div>`).join('')}</div>`;
 
+const quoteBy = q => q.parent ? q.by || parentOf(q)?.by || '' : '';
+
 const attachedCards = ({ quotes, media, definitions, thoughts, questions }) => [
   // a quote with something attached of its own (an essay that links to it, a thought) opens its own page, like a book or podcast does
   ...quotes.map(q => marked(hasDetail(q)
-    ? deskFrame(MEDIA_CARDS.quote(q, { href: '', attrs: detailAttrs(q), by: '' }), refKey(q.kind, q.id), attachedKinds(q))
-    : MEDIA_CARDS.quote(q, { by: '' }), q)),
+    ? deskFrame(MEDIA_CARDS.quote(q, { href: '', attrs: detailAttrs(q), by: quoteBy(q) }), refKey(q.kind, q.id), attachedKinds(q))
+    : MEDIA_CARDS.quote(q, { by: quoteBy(q) }), q)),
   // a book, podcast or poem with things attached of its own opens its own page and has the sticky notes, like on the board;
   // one without links out to its own url
   ...media.map(m => marked(hasDetail(m) ? deskFrame(detailCard(m), refKey(m.kind, m.id), attachedKinds(m)) : MEDIA_CARDS[m.type](m), m)),
