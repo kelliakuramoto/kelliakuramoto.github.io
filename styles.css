@@ -1005,10 +1005,14 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 }
 
 .board {
-  columns: var(--board-cols) var(--board-col-min);
+  columns: var(--board-cols) var(--board-col-min);   /* consume.js sets the exact number of columns it dealt the cards into */
   max-width: var(--screen-max);
   margin: 0 auto;
 }
+
+/* one per column: consume.js puts the cards with sticky notes at the top of each and the plain cards below them */
+.board > .board-col { break-before: column; }
+.board > .board-col:first-child { break-before: auto; }
 
 #photoSections {
   width: 100%; 

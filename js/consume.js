@@ -23,10 +23,40 @@ const boardCard = item => hasDetail(item)
 const board = $('#board');
 const order = shuffle(all('media').filter(onBoard));   // shuffled once, so drawing the board again keeps the same order
 
+// The board is laid out in as many columns as fit (--board-cols columns, none narrower than --board-col-min, in styles.css).
+const boardCols = () => {
+  const root = getComputedStyle(document.documentElement), gap = parseFloat(getComputedStyle(board).columnGap) || 0;
+  const min = parseFloat(root.getPropertyValue('--board-col-min')) * parseFloat(root.fontSize), most = parseInt(root.getPropertyValue('--board-cols'), 10);
+  const width = board.clientWidth || board.parentElement?.clientWidth || window.innerWidth;
+  return Math.max(1, Math.min(most, Math.floor((width + gap) / (min + gap))));
+};
+
+// About how tall a card is (in widths), so the columns come out even without measuring anything
+const heightOf = item => ({ book: 1.55, podcast: 1.3, poem: 1.4 }[item.type] ?? 0.45 + (item.text || '').length / 350);
+
+// Deals the cards into columns. The cards with something attached (sticky notes) go first, each to the shortest column, and the plain cards
+// follow the same way, so every column ends with its plain cards: they sit towards the bottom of the page.
+function intoColumns(items, count) {
+  const columns = Array.from({ length: count }, () => ({ items: [], height: 0 }));
+  const deal = list => list.forEach(item => {
+    const column = columns.reduce((best, c) => (c.height < best.height ? c : best));
+    column.items.push(item);
+    column.height += heightOf(item) + 0.05;
+  });
+  deal(items.filter(hasDetail));
+  deal(items.filter(item => !hasDetail(item)));
+  return columns;
+}
+
 // Draws the board. It runs again when the questions finish loading (js/knowledge/questions.js): a question can link to a card,
 // which gives that card its sticky notes and a detail page.
+let drawnCols = 0;
 export function drawBoard() {
-  if (board) board.innerHTML = order.map(boardCard).join('');
+  if (!board) return;
+  drawnCols = boardCols();
+  board.style.columnCount = drawnCols;   // exactly the columns the cards were dealt into
+  board.style.columnWidth = 'auto';
+  board.innerHTML = intoColumns(order, drawnCols).map(column => `<div class="board-col">${column.items.map(boardCard).join('')}</div>`).join('');
 }
 drawBoard();
-
+window.addEventListener('resize', () => { if (board && boardCols() !== drawnCols) drawBoard(); });
