@@ -68,13 +68,16 @@ function layoutD4(area) {
     // Cards are balanced: each order is packed with every card under the shortest column(s), leftmost first, and the order that makes the page
     // shortest, with the columns ending as evenly as possible, is kept. The same page always comes out the same (the orders tried are seeded).
     const items = cards.map((card, i) => ({ card, i, h: card.offsetHeight, span: wide(card) ? 2 : 1 }));
+    const hasWide = items.some(item => item.span === 2);
     const pack = order => {
       const heights = Array(cols).fill(0), spots = [];
       order.forEach(({ card, h, span }) => {
         let start = 0, top = Infinity;
         for (let c = 0; c + span <= cols; c++) {
           const reach = Math.max(...heights.slice(c, c + span));
-          if (span === 1 ? reach <= top : reach < top) { top = reach; start = c; }   // wide cards go to the leftmost spot, single-column cards to the rightmost, so the two kinds sort into their own columns
+          // wide cards go to the leftmost spot; single-column cards to the rightmost when there are wide cards (so the two kinds sort into their own
+          // columns), otherwise to the leftmost, so the items fill left to right and no column is left empty before a filled one
+          if (span === 1 && hasWide ? reach <= top : reach < top) { top = reach; start = c; }
         }
         spots.push({ card, start, top });
         for (let c = start; c < start + span; c++) heights[c] = top + h + gap;

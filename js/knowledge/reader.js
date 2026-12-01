@@ -2,9 +2,10 @@ import { $, $$, esc, formatDate, on, showOnly } from '../dom.js';
 import { flashCard } from '../cards.js';
 import { pageBlocks } from '../blocks.js';
 import { animateScrollTo, backToTop } from '../navigation.js';
-import { get } from '../content/index.js';
+import { connections, get, refKey } from '../content/index.js';
+import { parseRef, resolve } from '../content/graph.js';
 import { richText } from '../content/richtext.js';
-import { connectionsHTML, KIND_LABELS } from '../content/kinds.js';
+import { cardFor, connectionsHTML, detailCard, detailTarget, KIND_LABELS } from '../content/kinds.js';
 import { carouselHTML, initCarousels } from '../media.js';
 import { OPENABLE, closeButton, hooks, isOpen, nav, overview, reader, readerContent, readerType, view } from './state.js';
 import { DEFINITIONS } from './collections.js';
@@ -169,10 +170,26 @@ function swapRight(change) {
   out[0].finished.then(() => { change(); fade(rightSide(), 0, 1, 'none'); out.forEach(animation => animation.cancel()); });
 }
 
+// A card for something the question links to, and it always opens something:
+//   Consume items open their detail page; one that is a child (a quote inside a book) opens its parent's page, scrolled to it
+//   essays, experiments and definitions open their Knowledge page; a thought opens the page of the media it belongs to
+const linkedCard = other => {
+  if (other.kind !== 'media') return cardFor(other, true, true);
+  const ref = other.parent && parseRef(other.parent);
+  const parent = ref && resolve(ref.kind, ref.id)?.item;
+  const target = (parent && detailTarget(parent)) || detailTarget(other);   // a child always goes to its parent's page
+  if (!target) return cardFor(other, false, true);   // nothing of its own to show: the card links out to its address
+  const html = detailCard(other);
+  return target === other ? html
+    : html.replace(`data-detail="${refKey(other.kind, other.id)}"`, `data-detail="${refKey(target.kind, target.id)}" data-focus="${refKey(other.kind, other.id)}"`);
+};
+
 async function openQuestion(item, trigger, back = null) {
   enter({ kind: 'question', id: item.id }, trigger, back);
   nav.currentQuestionId = item.id;
   const panel = questionPanel();
+  // What the question links to (Consume items, essays, definitions, thoughts) fills the fourth column
+  const linked = connections(item).map(linkedCard).join('');
   const board = await responsesBoard(item.id);   // the responses are ready before anything fades, so the page never fills in afterwards
   if (nav.currentQuestionId !== item.id) return;   // another page was opened while they loaded
   showOnly([overview, reader], overview);
@@ -180,7 +197,8 @@ async function openQuestion(item, trigger, back = null) {
   swapRight(() => {
     panel.innerHTML = `
       <h2 class="knowledge-column-title questions-bar"><button type="button" class="close-btn" data-question-close>[ CLOSE ]</button></h2>
-      ${responsesSection(item, board)}`;
+      <div class="questions-responses">${responsesSection(item, board)}</div>
+      <aside class="questions-linked" aria-label="Linked">${linked}</aside>`;
     panel.scrollTop = 0;
     overview.classList.add('is-question');
   });

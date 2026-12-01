@@ -1580,7 +1580,13 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 .knowledge-overview.is-question .questions-main { opacity: 1; visibility: visible; pointer-events: auto; max-height: none; overflow: visible; }
 .knowledge-overview.is-question > .knowledge-column:not(:first-child):not(.questions-main) { opacity: 0; visibility: hidden; pointer-events: none; max-height: 0; overflow: hidden;
   transition: none; }
-.knowledge-overview .questions-main .response-board { columns: 3 14rem; }
+.knowledge-overview .questions-main .response-board { columns: 2 14rem; }
+/* Four columns like the Consume board: the question list, the form and responses in two, and what the question links to in the fourth */
+.knowledge-overview .questions-main { display: grid; grid-template-columns: subgrid; column-gap: var(--grid-gap); align-content: start; }
+.questions-main > .questions-bar { grid-column: 1 / -1; }
+.questions-linked { display: flex; flex-direction: column; gap: var(--grid-gap); min-width: 0; }
+.questions-linked > .c-card { margin: 0; }
+.questions-responses { min-width: 0; }
 .knowledge-overview [data-ref^="question:"].active { font-weight: var(--font-medium); color: var(--hover); }
 /* the [ CLOSE ] sits in the heading row, so the form starts level with the first question */
 .questions-bar { display: flex; justify-content: flex-end; }
