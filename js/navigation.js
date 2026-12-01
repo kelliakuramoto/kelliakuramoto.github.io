@@ -257,6 +257,15 @@ modeBtns.forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode))
 
 
 // =====================================================
+// ESCAPE closes the open case study, like its [ CLOSE ] (the lightbox, Knowledge and the Consume pages answer Escape themselves)
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || e.defaultPrevented || document.body.classList.contains('knowledge-open')) return;
+  if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) return;
+  if (document.querySelector('.modal:not([aria-hidden="true"]), .consume-detail.is-open')) return;
+  document.querySelector('.project.is-open .close-btn:not(.back-to-top)')?.click();
+});
+
+// =====================================================
 // ARROW KEYS: ← CREATE   → CONSUME
 // =====================================================
 document.addEventListener('keydown', e => {

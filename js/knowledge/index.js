@@ -107,6 +107,15 @@ on(view, 'keydown', event => {
 });
 
 on(closeButton, 'click', goBack);
+
+// Escape does what [ CLOSE ] does on the page in front: back to the page you came from, or to the overview.
+// (Consume detail pages answer Escape themselves, js/detail.js; typing in the response box is left alone.)
+on(document, 'keydown', event => {
+  if (event.key !== 'Escape' || event.defaultPrevented || !isOpen()) return;
+  if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]')) return;
+  if (document.querySelector('.consume-detail.is-open')) return;
+  if (reader.classList.contains('is-open') || overview.classList.contains('is-question')) goBack();
+});
 on(readerType, 'click', closeReader);   // the section name at the top left goes straight back to the Knowledge overview
 on(knowledgeToggle, 'click', requestKnowledge);
 
@@ -150,7 +159,7 @@ async function routeFromHash() {
   const allowed = found && OPENABLE.has(kind);
 
   if (!allowed) {
-    if (reader.classList.contains('is-open')) closeReader();
+    if (reader.classList.contains('is-open') || overview.classList.contains('is-question')) closeReader();   // a question's page is not the reader: Back must close it too
     setUrl('#mymind', { replace: true });
     setKnowledge(true);
     return;
