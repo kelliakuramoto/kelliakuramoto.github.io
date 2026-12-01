@@ -49,7 +49,7 @@ function showPeek(link) {
 const hidePeek = () => document.querySelectorAll('.consume-peek').forEach(peek => peek.classList.remove('is-visible'));
 
 // One listener each, for the Knowledge reader and for every Consume detail page (there can be several, one on top of another)
-const inPeekArea = link => link && link.closest('#knowledgeReaderContent, .consume-detail');
+const inPeekArea = link => link && !link.closest('.d4') && link.closest('#knowledgeReaderContent, .consume-detail');   // the four-column page shows its own reference
 on(document, 'mouseover', event => { const link = event.target.closest(PEEK_LINKS); if (inPeekArea(link)) showPeek(link); });
 on(document, 'mouseout', event => { if (inPeekArea(event.target.closest(PEEK_LINKS))) hidePeek(); });
 on(document, 'focusin', event => { const link = event.target.closest(PEEK_LINKS); if (inPeekArea(link)) showPeek(link); });

@@ -4,7 +4,7 @@ import { thoughtCard } from '../blocks.js';
 import { all, connections, parseRef, refKey, resolve } from './graph.js';
 import { richText, URL_TOKEN, urlWords } from './richtext.js';
 import { thoughtBlocks } from './data/thoughts.js';
-import { mess } from '../stack.js';
+import { DESC } from './descriptions.js';
 
 // =====================================================
 // KINDS: how each kind of content LOOKS.
@@ -226,10 +226,6 @@ const marked = (html, item) => html.replace(/^(\s*<\w+)/, `$1 data-item="${refKe
 // Definitions and questions open their Knowledge page when clicked.
 // A quote that is a child (it has a `parent`) shows its author, like a quote on the Consume board: its own `by`, else its parent's.
 // Quotes that are only linked in, not children, show no author.
-// The thoughts marked `stacked: true` (thoughts.js) of one page sit in one pile, as wide as the first of them: a messy loop (js/stack.js).
-// One stacked thought on its own is just a card. Thoughts that are not stacked are cards, as always.
-const stackCard = list => `<div class="c-card c-stack ${widthClass(list[0])}" tabindex="0" role="group" aria-roledescription="stack of thoughts" aria-label="${list.length} thoughts, click to turn to the next">${
-  shuffle(list).map((t, i) => `<div class="c-stack-sheet${i === 0 ? ' is-top' : ''}${i > 6 ? ' is-deep' : ''}" style="--p:${i};${mess()}"${i ? ' inert' : ''}>${marked(thoughtFor(t, false, ''), t)}</div>`).join('')}</div>`;
 
 const quoteBy = q => q.parent ? q.by || parentOf(q)?.by || '' : '';
 
@@ -244,8 +240,7 @@ const attachedCards = ({ quotes, media, definitions, thoughts, questions }) => [
   ...definitions.map(term => marked(flashCard({
     front: richText(term.text), back: esc(term.word), attrs: refAttrs(term),
   }), term)),
-  ...thoughts.filter(t => !t.stacked || thoughts.filter(o => o.stacked).length < 2).map(t => marked(cardFor(t, false), t)),
-  ...(thoughts.filter(t => t.stacked).length > 1 ? [stackCard(thoughts.filter(t => t.stacked))] : []),
+  ...thoughts.map(t => marked(cardFor(t, false), t)),
   ...questions.map(q => marked(cardFor(q, true, true), q)),
 ];
 
@@ -257,15 +252,11 @@ export function detailHTML(item) {
     ...attachedCards(parts),
     ...parts.pages.map(page => marked(cardFor(page, true, true), page)),
   ];
-  // [ VIEW ] opens the book, podcast or poem itself, to the right of the title
-  const view = item.url
-    ? `<a class="consume-view-btn" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">[ VIEW ]</a>` : '';
-  // The same three-column layout as an essay (.essay in styles.css): everything sits in the middle column, the cards one under another.
-  return `<div class="essay"><div class="knowledge-column">
-    <header class="knowledge-article-header">
-      <div class="consume-detail-title"><h1>${esc(item.title || item.episode || item.text)}</h1>${view}</div>
-      <p class="knowledge-deck">${esc(item.by || item.show || '')}</p>
-    </header>
-    <div class="consume-detail-cards"><div class="consume-detail-board">${shuffle(cards).join('')}</div></div>
-  </div><aside class="knowledge-column essay-aside" aria-hidden="true"><div class="consume-peek"></div></aside></div>`;
+  const why = DESC[refKey(item.kind, item.id)];
+  // Four columns, like the Consume board: the card as it is on the board, then the links in two columns, then room for a reference.
+  return `<div class="d4">
+    <div class="d4-card">${deskFrame(cardFor(item, false), refKey(item.kind, item.id), attachedKinds(item))}${why ? `<div class="d4-why"><p>${esc(why)}</p></div>` : ''}</div>
+    <div class="d4-links consume-detail-cards"><div class="consume-detail-board">${shuffle(cards).join('')}</div></div>
+    <aside class="d4-ref" aria-label="Reference"></aside>
+  </div>`;
 }

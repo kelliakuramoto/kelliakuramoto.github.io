@@ -66,7 +66,7 @@ Breakpoints override tokens (see section 10) instead of overriding rules.
   --text-body: 1rem;                                /* default text */
   --text-heading: 1rem;                             /* titles and section headings (h2, h3, h4) */
   --text-lead: 1.25rem;                             /* larger statement text and quotes */
-  --text-hand: 1.35rem;                             /* handwriting in thoughts: paragraphs and list items */
+  --text-hand: var(--text-lead);                    /* handwriting in thoughts: paragraphs and list items */
   --text-deck: clamp(1.25rem, 2vw, 1.5rem);          /* article subtitle */
   --text-article: clamp(1rem, 1.25vw, 1.25rem);  /* article body */
   --text-article-heading: 1.5em;                   /* article h2 (em: scales with article body) */
@@ -91,6 +91,8 @@ Breakpoints override tokens (see section 10) instead of overriding rules.
   /* Spacing roles: components use these; breakpoints change these */
   --gutter: var(--space-l);                         /* padding of every full-height panel */
   --grid-gap: var(--space-l);                       /* gap between cards, tiles and columns */
+  --board-cols: 4;                                  /* the Consume board's columns: up to this many, none narrower than the minimum (the Consume detail page uses the same count, see js/detail.js) */
+  --board-col-min: 14rem;
   --section-gap: calc(var(--space-xl) * 1.5);       /* space between projects */
 
   /* Lines, focus, layout */
@@ -422,15 +424,6 @@ body.knowledge-open :is(.layout, .consume) {
   padding: var(--gutter);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  scrollbar-gutter: stable;
-}
-
-.content::-webkit-scrollbar {
-  width: var(--space-s);
-}
-
-.content::-webkit-scrollbar-thumb {
-  background: var(--border);
 }
 
 .content section {
@@ -936,67 +929,6 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   color: var(--hover);
 }
 
-/* Stacked thoughts (js/stack.js): the thoughts of one page with `stacked: true` lie in one messy pile, all in one grid cell so the pile is as tall as the tallest thought, whichever is on top.
-   --p is a sheet's place (0 = on top) and --jx / --jy / --rot its own random nudge and tilt. Clicking lifts the top sheet away; it slips under the pile, so the pile loops. */
-.c-stack {
-  display: grid;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.c-stack-sheet {
-  grid-area: 1 / 1;
-  z-index: calc(100 - var(--p, 0));
-  transform: translate(var(--jx, 0), var(--jy, 0)) rotate(var(--rot, 0deg));
-  box-shadow: 0 0.1rem 0.4rem rgb(var(--ink) / 0.12);
-  transition: transform 0.7s cubic-bezier(.5, .05, .2, 1), opacity 0.4s ease;
-}
-
-.c-stack-sheet > .c-card {
-  margin: 0;
-  height: 100%;           /* every thought fills the pile, which is as tall as the tallest */
-}
-
-.c-stack-sheet > .c-card > .c-thought {
-  height: 100%;
-  margin: 0;
-}
-
-.c-stack-sheet.is-top {
-  transform: translate(calc(var(--jx, 0) * 0.25), calc(var(--jy, 0) * 0.25)) rotate(calc(var(--rot, 0deg) * 0.2));
-}
-
-.c-stack-sheet.is-deep {
-  opacity: 0;
-}
-
-.c-stack-sheet.is-gone {
-  z-index: 150;
-  transform: translateY(-4rem) scale(1.04) rotate(-3deg);
-  opacity: 0;
-  transition: transform 0.6s ease, opacity 0.45s ease 0.15s;
-  pointer-events: none;
-}
-
-.c-stack-sheet.is-snap {
-  transition: none;       /* a lifted sheet moving under the pile, unseen */
-}
-
-.c-stack-sheet:not(.is-top) {
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .c-stack-sheet,
-  .c-stack-sheet.is-gone {
-    transition: opacity 0.2s;
-  }
-
-  .c-stack-sheet.is-gone {
-    transform: none;
-  }
-}
-
 /* The date, written at the bottom of the sheet */
 .c-thought-date {
   display: block;
@@ -1054,110 +986,13 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   white-space: pre-line;   /* "\n" in a definition becomes a line break */
 }
 
-/* Consume detail page: laid out like an essay (.essay: three columns, everything in the middle one; the content box is full width, see .is-wide).
-   The cards sit in two columns when their box is at least 26rem wide, otherwise in one. Definitions are the 5:4 flash card, sized to fit a column. */
+/* Consume detail page: js/detail.js places the related items (see .d4 below); the cards react to the width of this box, not to the window */
 .consume-detail-cards {
-  container-type: inline-size;      /* the cards react to the width of this box, not to the window */
+  container-type: inline-size;
 }
 
 .consume-detail-board {
-  columns: 1;
   column-gap: var(--grid-gap);
-}
-
-@container (min-width: 26rem) {
-  .consume-detail-board {
-    columns: 2;
-  }
-}
-
-/* Balanced columns (js/detail.js): the cards are split into two columns of even height, a run between full-width cards at a time.
-   The two columns are as wide as the CSS columns above; in one column the cards read in their written (shuffled) order. */
-.consume-detail-board.is-balanced {
-  columns: auto;
-}
-
-.consume-detail-run {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: var(--grid-gap);
-  align-items: start;
-}
-
-.consume-detail-column {
-  min-width: 0;
-}
-
-.consume-detail-board.is-balanced .c-card--full:not(:first-child) {
-  margin-top: 0;   /* the card above already has its bottom margin */
-}
-
-@container not (min-width: 26rem) {
-  .consume-detail-board.is-balanced {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .consume-detail-board.is-balanced :is(.consume-detail-run, .consume-detail-column) {
-    display: contents;
-  }
-
-  .consume-detail-board.is-balanced .c-card {
-    order: var(--i);
-  }
-}
-
-/* A card marked width: 'full' (a long thought) spans both columns; the cards before and after it fill the columns evenly */
-.consume-detail-board .c-card--full {
-  column-span: all;
-}
-
-/* width: 'three-quarters': spans both columns like a full card, but at three quarters of the width, centered */
-.consume-detail-board .c-card--three-quarters {
-  width: 75%;
-  margin-inline: auto;
-}
-
-/* Columns drop the bottom margin of the cards above a spanning card, so it brings its own gap (not when it is first: the header already spaces it) */
-.consume-detail-board .c-card--full:not(:first-child) {
-  margin-top: var(--grid-gap);
-}
-
-/* On small screens (the site's mobile breakpoint, 800px) the board is always one column. This comes after the full-card rules above so it overrides them. */
-@media (max-width: 800px) {
-  .consume-detail-board {
-    columns: 1;
-  }
-
-  .consume-detail-board.is-balanced {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .consume-detail-board.is-balanced :is(.consume-detail-run, .consume-detail-column) {
-    display: contents;
-  }
-
-  .consume-detail-board.is-balanced .c-card {
-    order: var(--i);
-  }
-
-  /* With one column there is nothing to span: a full card is an ordinary card, with its own margin like the rest */
-  .consume-detail-board .c-card--full {
-    column-span: none;
-  }
-
-  .consume-detail-board .c-card--three-quarters {
-    width: auto;
-  }
-
-  .consume-detail-board .c-card--full:not(:first-child) {
-    margin-top: 0;
-  }
-}
-
-.consume-detail-board .c-flash {
-  margin: 0 0 var(--grid-gap);
 }
 
 /* =====================================================
@@ -1170,7 +1005,7 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 }
 
 .board {
-  columns: 4 14rem;
+  columns: var(--board-cols) var(--board-col-min);
   max-width: var(--screen-max);
   margin: 0 auto;
 }
@@ -1530,30 +1365,6 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   font-size: var(--text-display);
   font-weight: var(--font-regular);
   letter-spacing: var(--tracking-tight);
-}
-
-.consume-detail-title {
-  display: flex;
-  align-items: center;              /* [ VIEW ] is centred on the title's height */
-  gap: 1rem;
-  margin: 0 0 var(--space-m);
-}
-
-.consume-detail-title h1 {
-  margin: 0;
-}
-
-.consume-view-btn {
-  flex-shrink: 0;
-  letter-spacing: var(--tracking-ui);
-  white-space: nowrap;
-  color: inherit;
-  text-decoration: none;
-}
-
-.consume-view-btn:is(:hover, :focus-visible) {
-  color: var(--hover);
-  transition: none;
 }
 
 .knowledge-deck {
@@ -2062,4 +1873,111 @@ html.dot-active * {
 .c-note--question   { --paper: #ffd0a0; }
 .c-note--page       { --paper: #ffe98a; }
 .c-note--media      { --paper: #d9c7f5; }
+
+
+
+/* =====================================================
+   PREVIEW BUILD: Consume detail page in four columns
+   (card as on the board | links, two columns | reference)
+   ===================================================== */
+.consume-detail { overflow: hidden; display: flex; flex-direction: column; padding-bottom: 0; }   /* the red line runs down to the bottom bar */
+.consume-detail-content { flex: 1; min-height: 0; padding-bottom: 0; }
+
+.d4 {
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(var(--d4-cols, 4), minmax(0, 1fr));   /* js/detail.js sets this to the Consume board's column count */
+  grid-template-rows: minmax(0, 1fr);
+  column-gap: var(--grid-gap);
+  max-width: var(--screen-max);
+  margin: 0 auto;
+}
+
+.d4-card {
+  grid-row: 1; grid-column: 1;
+  min-width: 0; min-height: 0;
+  overflow-y: auto; scrollbar-width: none;
+  padding: 1.5rem 1rem 2rem; margin: -1.5rem -1rem 0;   /* room for the sticky notes that peek out of the card */
+}
+.d4-card::-webkit-scrollbar, .d4-links::-webkit-scrollbar, .d4-ref::-webkit-scrollbar { display: none; }
+
+/* the item this page is about shows no sticky notes: its connections are the cards beside it */
+.d4-card .c-note { display: none; }
+
+.d4-why { margin-top: 1.5rem; }
+.d4-why p { margin: 0 0 1rem; color: var(--body); line-height: 1.5; }
+
+.d4-links {
+  grid-row: 1; grid-column: 2 / -1;
+  align-self: stretch; min-width: 0; min-height: 0;
+  overflow-y: auto; scrollbar-width: none;
+  padding-bottom: 2rem;
+}
+
+
+.d4 { position: relative; }
+.d4-ref {
+  position: absolute; grid-row: auto; grid-column: auto;
+  z-index: 3; min-width: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--motion-view) var(--ease-out);   /* the same fade as the hover preview on the essay pages (.consume-peek) */
+}
+.d4-ref.is-on { opacity: 1; }
+.d4-ref:empty { display: none; }
+
+/* The related items fill the three columns after the card (two when narrow, one on a phone). Each is one column wide, or two when marked wide;
+   js/detail.js (layoutD4) places them. */
+.d4 .consume-detail-board { position: relative; }
+.d4 .consume-detail-board > * { position: absolute; margin: 0; }
+/* the spacing is the grid gap, set by js/detail.js: no card brings a margin of its own (a wide card's margin-top would double it) */
+.d4 .consume-detail-board > .c-card.c-card, .d4 .consume-detail-board > .c-flash.c-flash { margin: 0; }
+
+/* A reference link is hovered: the other related items step aside and the reference shows next to the card */
+.d4-links .consume-detail-board > * { transition: opacity var(--motion-view) var(--ease-out); }
+.d4.is-peeking .d4-links .consume-detail-board > :not(.is-peek-source) { opacity: 0; }
+/* item plus one column of related items: the item steps aside so the reference can take its column */
+.d4.is-two .d4-card { transition: opacity var(--motion-view) var(--ease-out); }
+.d4.is-two.is-peeking .d4-card { opacity: 0; }
+
+/* One Consume column (the board's count at a phone width): the item, then its related items, stacked */
+.consume-detail:has(.d4.is-stacked) { overflow: auto; display: block; }
+.d4.is-stacked { height: auto; grid-template-rows: none; grid-template-columns: minmax(0, 1fr); row-gap: var(--grid-gap); }
+.d4.is-stacked .d4-card, .d4.is-stacked .d4-links, .d4.is-stacked .d4-ref { grid-row: auto; grid-column: 1; }
+.d4.is-stacked .d4-card { overflow: visible; margin: 0; padding: 0; max-width: none; }   /* one column: the item is the full width of the page */
+.d4.is-stacked .d4-links { overflow: visible; }
+.d4.is-stacked .d4-ref { display: none; }
+
+/* Scrolling any page: the bar's top line turns light gray and a red line fills along it to show progress */
+.mode-toggle::before {
+  content: ""; position: absolute; left: 0; right: 0; top: calc(var(--line-width) * -1); height: var(--line-width);
+  background: var(--line); transform-origin: left; transform: scaleX(0); opacity: 0; pointer-events: none;
+  transition: opacity var(--motion-view) var(--ease-out);   /* fades in and out with the page, like every other open and close */
+}
+body.is-scrollable .mode-toggle::before { opacity: 1; transform: scaleX(var(--page-p, 0)); }
+body.is-scrollable.is-scrolled .mode-toggle { border-top-color: var(--border); }
+
+/* No browser scrollbars anywhere: that line is the scroll bar (js/pagebar.js) */
+html, .content, .consume, .knowledge-view, .consume-detail, .d4-links { scrollbar-width: none; }
+:is(html, .content, .consume, .knowledge-view, .consume-detail, .d4-links)::-webkit-scrollbar { display: none; }
+.mode-toggle { transition: border-color var(--motion-view) var(--ease-out); }
+
+/* Pages with buttons at the top: they move to the bottom bar (js/pagebar.js).
+   The two sets of buttons cross-fade with the page (same fade as every open and close), and the page's own header stays hidden so nothing jumps while it fades out. */
+.page-bar {
+  position: absolute; inset: 0 0 var(--safe-bottom); z-index: 1;
+  display: grid; grid-template-columns: 1fr auto auto; column-gap: 1rem; align-items: center;   /* the up arrow sits 1rem from [ CLOSE ] */
+  padding: 0 var(--gutter);
+  background: var(--bg);   /* it covers the usual buttons as it fades in, and uncovers them as it fades out, like a page over the board */
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity var(--motion-view) var(--ease-out), visibility 0s linear var(--motion-view);
+}
+body[data-pagebar] .page-bar { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity var(--motion-view) var(--ease-out); }
+.page-bar-left { justify-self: start; }
+.page-bar-close { justify-self: end; }
+.consume-detail > .knowledge-reader-header,
+.knowledge-reader > .knowledge-reader-header,
+.project > .project-header .close-btn { display: none; }
+body[data-pagebar="reader"] .knowledge-reader-content > .back-to-top,
+body[data-pagebar="project"] .project > .back-to-top { display: none; }
 

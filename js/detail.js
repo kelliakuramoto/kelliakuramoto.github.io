@@ -1,9 +1,9 @@
 import { $, on, setHash } from './dom.js';
-import { backToTop } from './navigation.js';
 import { get, refKey } from './content/index.js';
-import { detailHTML, detailTarget, hasDetail } from './content/kinds.js';
+import { detailHTML, detailTarget, hasDetail, peekFor } from './content/kinds.js';
 import { questionsReady } from './knowledge/questions.js';
-import { showInStack } from './stack.js';
+import { PROJECTS } from './project-data.js';
+import { projectTile } from './navigation.js';
 
 // =====================================================
 // CONSUME DETAIL PAGE
@@ -34,70 +34,114 @@ const hashFor = ref => `#consume/${ref.replace(':', '/')}`;
 // ---- URLs ---------------------------------------------------------
 const DETAIL_HASH = /^#consume\/media\/([^/]+)$/;
 
-// ---- Balanced columns ---------------------------------------------
-// The cards on a page are different heights (a long thought next to a short quote), and CSS columns only fill them in order,
-// which can leave one column far taller than the other. So once the page is drawn, each run of cards (a full-width card
-// ends a run) is split between the two columns so they come out as even as possible. The cards keep their shuffled order in
-// the markup; in one column they read in that order. It runs again when the page's width changes and when the fonts load.
+// A thought marked 'full' (thoughts.js) spans two columns of the page
 const FULL = 'c-card--full';
 
-// The cards of a run as [left, right]: the split with the smallest height difference, the first card always at the top left.
-function splitRun(run, height) {
-  if (run.length === 1) return [run, []];
-  const total = run.reduce((sum, card) => sum + height.get(card), 0);
-  let best = 0, bestGap = Infinity;
-  if (run.length <= 16) {
-    for (let mask = 1; mask < (1 << run.length); mask += 2) {   // odd masks: the first card is in the left column
-      const left = run.reduce((sum, card, i) => sum + (mask >> i & 1 ? height.get(card) : 0), 0);
-      if (Math.abs(total - 2 * left) < bestGap) { bestGap = Math.abs(total - 2 * left); best = mask; }
-    }
-  } else {   // a very long run: tallest first, each into the shorter column
-    let left = 0, right = 0;
-    [...run].sort((a, b) => height.get(b) - height.get(a)).forEach(card => {
-      if (left <= right) { left += height.get(card); best |= 1 << run.indexOf(card); } else right += height.get(card);
-    });
-    if (!(best & 1)) best = ~best & ((1 << run.length) - 1);
-  }
-  return [run.filter((card, i) => best >> i & 1), run.filter((card, i) => !(best >> i & 1))];
-}
-
-function balance(boardEl) {
-  const cards = boardEl.cards ||= [...boardEl.children];   // in the shuffled order they were written
-  cards.forEach((card, i) => card.style.setProperty('--i', i));   // one column reads in this order (see .is-balanced in styles.css)
-  const height = new Map(cards.map(card => [card, card.getBoundingClientRect().height]));
-  const page = document.createDocumentFragment();
-  let run = [];
-  const endRun = () => {
-    if (!run.length) return;
-    const group = document.createElement('div');
-    group.className = 'consume-detail-run';
-    splitRun(run, height).forEach(column => {
-      const el = document.createElement('div');
-      el.className = 'consume-detail-column';
-      el.append(...column);
-      group.append(el);
-    });
-    page.append(group);
-    run = [];
-  };
-  cards.forEach(card => (card.classList.contains(FULL) ? (endRun(), page.append(card)) : run.push(card)));
-  endRun();
-  boardEl.classList.add('is-balanced');
-  boardEl.replaceChildren(page);
-}
-
-function keepBalanced(el) {
-  const area = el.querySelector('.consume-detail-cards');
-  const boardEl = area?.querySelector('.consume-detail-board');
+// ---- Four-column page -------------------------------------
+// Column 1 is the card as it is on the board, columns 2-3 scroll with the links, column 4 shows a reference while a link is hovered.
+// The red line beside the links goes light gray once they scroll, and a red stretch of it shows how far down you are.
+// Every related item is one column wide; one marked wide (width: 'full' in the data) takes two. Cards go under the shortest column(s).
+function layoutD4(area) {
+  const boardEl = area.querySelector('.consume-detail-board');
   if (!boardEl) return;
-  balance(boardEl);
-  let width = area.clientWidth;
-  new ResizeObserver(() => {
-    if (area.clientWidth === width) return;   // only a change of width (not the height the balancing itself changes)
-    width = area.clientWidth;
-    balance(boardEl);
-  }).observe(area);
-  document.fonts?.ready.then(() => { if (area.isConnected) balance(boardEl); });
+  const cards = [...boardEl.children];
+  let last = '';
+  const place = () => {
+    let width = boardEl.clientWidth;
+    if (!width) return;
+    const gap = parseFloat(getComputedStyle(boardEl).columnGap) || 0;
+    // The page has as many columns as the Consume board (--board-cols columns, none narrower than --board-col-min, in styles.css): the card takes one, the items the rest
+    const d4 = boardEl.closest('.d4'), root = getComputedStyle(document.documentElement);
+    const rem = parseFloat(root.fontSize), min = parseFloat(root.getPropertyValue('--board-col-min')) * rem, most = parseInt(root.getPropertyValue('--board-cols'), 10);
+    const total = Math.max(1, Math.min(most, Math.floor(((d4 ? d4.clientWidth : width) + gap) / (min + gap))));
+    if (d4) { d4.style.setProperty('--d4-cols', total); d4.classList.toggle('is-stacked', total === 1); d4.classList.toggle('is-two', total === 2); width = boardEl.clientWidth; }
+    const cols = Math.max(1, total - 1), slots = cols;
+    const colW = (width - gap * (slots - 1)) / slots;
+    const wide = card => card.classList.contains(FULL) && cols > 1;
+    // A thought marked 'full' (thoughts.js) spans two columns; 'three-quarters' spans two at three quarters of their width, centred; the rest are one column
+    const quarters = card => card.classList.contains('c-card--three-quarters');
+    cards.forEach(card => { card.style.width = `${wide(card) ? (colW * 2 + gap) * (quarters(card) ? 0.75 : 1) : colW}px`; });
+    const sizes = cards.map(card => Math.round(card.offsetHeight)).join();
+    const signature = `${width}|${sizes}`;
+    if (signature === last) return;
+    last = signature;
+    // Cards go in the order they are in (random each time the page opens): each one under the shortest column(s), leftmost first
+    const items = cards.map((card, i) => ({ card, i, h: card.offsetHeight, span: wide(card) ? 2 : 1 }));
+    const pack = order => {
+      const heights = Array(cols).fill(0), spots = [];
+      order.forEach(({ card, h, span }) => {
+        let start = 0, top = Infinity;
+        for (let c = 0; c + span <= cols; c++) {
+          const reach = Math.max(...heights.slice(c, c + span));
+          if (reach < top) { top = reach; start = c; }
+        }
+        spots.push({ card, start, top });
+        for (let c = start; c < start + span; c++) heights[c] = top + h + gap;
+      });
+      return { spots, heights, tall: Math.max(...heights), spread: Math.max(...heights) - Math.min(...heights) };
+    };
+    const best = pack(items);
+    best.spots.forEach(({ card, start, top }) => {
+      card.style.left = `${start * (colW + gap) + (wide(card) && quarters(card) ? (colW * 2 + gap) * 0.125 : 0)}px`;
+      card.style.top = `${top}px`;
+    });
+    const heights = best.heights;
+    boardEl.dataset.colw = colW;
+    boardEl.style.height = `${Math.max(0, ...heights) - gap}px`;
+  };
+  let queued = false;
+  const again = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; place(); }); };
+  const observer = new ResizeObserver(again);
+  observer.observe(boardEl);
+  cards.forEach(card => observer.observe(card));
+  document.fonts?.ready.then(again);
+  place();
+}
+
+function initD4(el) {
+  const d4 = el.querySelector('.d4');
+  if (!d4) return;
+  const links = d4.querySelector('.d4-links'), refBox = d4.querySelector('.d4-ref');
+  layoutD4(links);
+  // The reference card appears beside the card that holds the link, and fades in. The other related items step aside; the card with the link stays.
+  let source = null, clearTimer = 0;
+  const show = (link, y) => {
+    // a [[project:id]] link shows the project's tile, like on the home page; any other link shows its item
+    const project = link.dataset.project && PROJECTS.find(p => p.id === link.dataset.project), item = !project && get(link.dataset.ref);
+    if (!(project || item) || d4.classList.contains('is-stacked')) return;   // one stacked column: no preview
+    clearTimeout(clearTimer);
+    refBox.innerHTML = project ? projectTile(project) : peekFor(item, link.dataset.block);
+    const gap = parseFloat(getComputedStyle(links.querySelector('.consume-detail-board')).columnGap) || 0;
+    const board = links.querySelector('.consume-detail-board');
+    const dr = d4.getBoundingClientRect(), br = board.getBoundingClientRect(), home = link.closest('.c-card') || link, hr = home.getBoundingClientRect();
+    const w = parseFloat(board.dataset.colw) || (dr.width - 3 * gap) / 4;   // as wide as a related-items column
+    // Next to the card that holds the link, in whichever of the three columns is free beside it: the column after it, or the one before when it sits last
+    const step = w + gap, cols = Math.max(1, Math.round((br.width + gap) / step));
+    const first = Math.round((hr.left - br.left) / step), last = Math.round((hr.right - br.left + gap) / step) - 1;
+    // with a single column of related items the item steps aside and the reference takes its column
+    const col = cols === 1 ? -1 : last + 1 < cols ? last + 1 : first - 1 >= 0 ? first - 1 : last;
+    refBox.style.width = `${w}px`;
+    refBox.style.left = `${br.left - dr.left + col * step}px`;
+    // the line of the link you are on (a link can wrap over several lines)
+    const lines = [...link.getClientRects()];
+    const lr = (y == null ? lines[0] : lines.reduce((a, b) => Math.abs(b.top + b.height / 2 - y) < Math.abs(a.top + a.height / 2 - y) ? b : a)) || link.getBoundingClientRect();
+    refBox.style.top = `${Math.max(0, Math.min(lr.top + lr.height / 2 - dr.top - refBox.offsetHeight / 2, dr.height - refBox.offsetHeight))}px`;   // centred on the link's line, nudged to stay fully visible near the top or bottom
+    void refBox.offsetWidth;   // so the fade runs from the card's starting state
+    refBox.classList.add('is-on');
+    source?.classList.remove('is-peek-source');
+    source = home; home.classList.add('is-peek-source');
+    d4.classList.add('is-peeking');
+  };
+  const hide = () => {
+    refBox.classList.remove('is-on');
+    d4.classList.remove('is-peeking');
+    source?.classList.remove('is-peek-source'); source = null;
+    clearTimer = setTimeout(() => refBox.replaceChildren(), (parseFloat(getComputedStyle(refBox).transitionDuration) || 0) * 1000 + 50);   // once it has faded out
+  };
+  links.addEventListener('mouseover', e => { const l = e.target.closest('.ref-link[data-ref], [data-project]'); if (l) show(l, e.clientY); });
+  links.addEventListener('mouseout', e => { const l = e.target.closest('.ref-link[data-ref], [data-project]'); if (l && !l.contains(e.relatedTarget)) hide(); });
+  links.addEventListener('focusin', e => { const l = e.target.closest('.ref-link[data-ref], [data-project]'); if (l) show(l); });
+  links.addEventListener('focusout', hide);
 }
 
 // The page for the next layer: the one in index.html first, then copies of it (without the ids, which must stay unique).
@@ -113,18 +157,20 @@ function newLayerElement() {
 }
 
 // Scrolls a page to the card that shows `ref` ("thought:id", "media:quote-id"): a third of the way down, so the cards around it show.
-// Nothing happens when the page has no such card. The page is still settling as it opens (the columns balance, pictures and fonts load),
+// Nothing happens when the page has no such card. The page is still settling as it opens (the columns are placed, pictures and fonts load),
 // so it keeps lining up for a moment, and stops as soon as the reader scrolls.
 function scrollToItem(el, ref) {
   const card = ref && [...el.querySelectorAll('[data-item]')].find(c => c.dataset.item === ref);
   if (!card) return false;
-  showInStack(card);   // a thought in a pile of stacked thoughts comes to the top first
+  // On the four-column page the related items scroll in their own column; on a phone the whole page does
+  const links = el.querySelector('.d4-links');
+  const scroller = links && getComputedStyle(links).overflowY !== 'visible' ? links : el;
   let reading = false;
-  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(type => el.addEventListener(type, () => { reading = true; }, { once: true, passive: true }));
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(type => scroller.addEventListener(type, () => { reading = true; }, { once: true, passive: true }));
   const until = performance.now() + 1500;
   const align = () => {
     if (reading || !el.isConnected || performance.now() > until) return;
-    el.scrollTo({ top: el.scrollTop + card.getBoundingClientRect().top - el.getBoundingClientRect().top - el.clientHeight / 3, behavior: 'instant' });   // instant: the page may scroll smoothly otherwise
+    scroller.scrollTo({ top: scroller.scrollTop + card.getBoundingClientRect().top - scroller.getBoundingClientRect().top - scroller.clientHeight / 3, behavior: 'instant' });   // instant: the page may scroll smoothly otherwise
     requestAnimationFrame(align);
   };
   align();
@@ -148,8 +194,7 @@ function open(ref, trigger, { updateUrl = true, over = false, focus = null } = {
   const layer = { ref, el, over, returnFocus: trigger };
   contentOf(el).innerHTML = detailHTML(item);
   el.dataset.page = ref;   // which item this page is about: an essay opened from it scrolls to where the essay mentions the item (js/knowledge/index.js)
-  keepBalanced(el);
-  backToTop(el, contentOf(el));   // [ BACK TO THE TOP ] when the page is taller than the screen
+  initD4(el);
   el.scrollTop = 0;
   scrollToItem(el, focus);
   layers.forEach(other => { other.el.inert = true; });   // only the page on top can be tabbed to or clicked
@@ -206,6 +251,16 @@ on(document, 'click', event => {
   const card = event.target.closest('[data-detail]');
   if (card && !event.target.closest('[data-ref]')) open(card.dataset.detail, card, { over: document.body.classList.contains('knowledge-open'), focus: card.dataset.focus });   // a link inside the card does its own thing
 });
+// A link to a book, podcast or poem that has a page on Consume opens that page and nothing else: its web address is taken off the link
+// just before it can be clicked, so nothing can follow it (some viewers open an address even after the click was cancelled).
+const dropAddress = event => {
+  const link = event.target.closest?.('a.consume-link[data-ref][href]');
+  const item = link && get(link.dataset.ref);
+  if (!item || !detailTarget(item)) return;
+  link.removeAttribute('href'); link.removeAttribute('target');
+  link.tabIndex = 0; link.setAttribute('role', 'link');
+};
+['pointerdown', 'mouseover', 'focusin', 'touchstart'].forEach(type => document.addEventListener(type, dropAddress, { capture: true, passive: true }));
 // A link to a book, podcast or poem in an essay (or its References list): the same as clicking its card on the board.
 // Ctrl / Cmd / Shift / middle click still follow the link, as in any browser.
 on(document, 'click', event => {
@@ -219,7 +274,7 @@ on(document, 'click', event => {
 });
 // Cards are article[role=button]: Enter / Space open them too
 on(document, 'keydown', event => {
-  const card = event.target.closest?.('[data-detail], .consume-detail [data-ref], span.consume-link[data-ref]');   // cards on the board, cards on the page that open Knowledge, and essay links with no web address
+  const card = event.target.closest?.('[data-detail], .consume-detail [data-ref], .consume-link[data-ref]:not([href])');   // cards on the board, cards on the page that open Knowledge, and essay links with no web address
   if (card === event.target && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); card.click(); }
   if (event.key === 'Escape' && isOpen() && (top().over || !document.body.classList.contains('knowledge-open'))) closeTop();
 });

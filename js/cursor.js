@@ -11,7 +11,6 @@ const CLICKABLE = [
   '[role="button"]',
   '[data-ref]',                // every link to content: inline links, Knowledge cards, "Peek into my mind"
   '.is-zoomable',              // images that enlarge (js/lightbox.js)
-  '.c-stack',                  // a pile of stacked thoughts: click to turn to the next (js/stack.js)
   '.fb-book',                  // the photobook: click the left or right half to turn the page
   'label',
   'summary',
