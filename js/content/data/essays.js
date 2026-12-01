@@ -121,7 +121,7 @@ export const ESSAYS = [
     // Writing for the reader
     {
       id: 'writing-for-the-reader',
-      title: 'Writing for the reader',
+      title: '#nofilter',
       subheader: 'Who am I writing for?',
       date: '2026-11-12',
       blocks: [

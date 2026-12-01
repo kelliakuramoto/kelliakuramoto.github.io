@@ -1897,15 +1897,19 @@ html.dot-active * {
   grid-row: 1; grid-column: 1;
   min-width: 0; min-height: 0;
   overflow-y: auto; scrollbar-width: none;
-  padding: 1.5rem 1rem 2rem; margin: -1.5rem -1rem 0;   /* room for the sticky notes that peek out of the card */
+  padding: 0 0 2rem;   /* the same bottom space as the related items, so both columns end in the same place */
 }
 .d4-card::-webkit-scrollbar, .d4-links::-webkit-scrollbar, .d4-ref::-webkit-scrollbar { display: none; }
 
 /* the item this page is about shows no sticky notes: its connections are the cards beside it */
 .d4-card .c-note { display: none; }
 
+/* [ BACK TO THE TOP ] (js/navigation.js) sits under the related items, inside the scrolling column */
+.d4 .consume-detail-board > .back-to-top { top: 100%; left: 50%; transform: translateX(-50%); margin: var(--space-xl) 0 0; }
+.d4 .consume-detail-board:has(> .back-to-top:not([hidden])) { margin-bottom: calc(var(--space-xl) + 3rem); }
+
 .d4-why { margin-top: 1.5rem; }
-.d4-why p { margin: 0 0 1rem; color: var(--body); line-height: 1.5; }
+.d4-why p { margin: 0 0 1rem; color: var(--body); line-height: 1.5; white-space: pre-line; }   /* "\n" in a description becomes a line break */
 
 .d4-links {
   grid-row: 1; grid-column: 2 / -1;
@@ -1938,7 +1942,7 @@ html.dot-active * {
 .d4.is-peeking .d4-links .consume-detail-board > :not(.is-peek-source) { opacity: 0; }
 /* item plus one column of related items: the item steps aside so the reference can take its column */
 .d4.is-two .d4-card { transition: opacity var(--motion-view) var(--ease-out); }
-.d4.is-two.is-peeking .d4-card { opacity: 0; }
+.d4.is-two.is-peeking:not(.is-peeking-desc) .d4-card { opacity: 0; }   /* not for a link in the item's own description */
 
 /* One Consume column (the board's count at a phone width): the item, then its related items, stacked */
 .consume-detail:has(.d4.is-stacked) { overflow: auto; display: block; }
@@ -1957,27 +1961,8 @@ html.dot-active * {
 body.is-scrollable .mode-toggle::before { opacity: 1; transform: scaleX(var(--page-p, 0)); }
 body.is-scrollable.is-scrolled .mode-toggle { border-top-color: var(--border); }
 
-/* No browser scrollbars anywhere: that line is the scroll bar (js/pagebar.js) */
+/* No browser scrollbars anywhere: that line is the scroll bar (js/scroll-progress.js) */
 html, .content, .consume, .knowledge-view, .consume-detail, .d4-links { scrollbar-width: none; }
 :is(html, .content, .consume, .knowledge-view, .consume-detail, .d4-links)::-webkit-scrollbar { display: none; }
 .mode-toggle { transition: border-color var(--motion-view) var(--ease-out); }
-
-/* Pages with buttons at the top: they move to the bottom bar (js/pagebar.js).
-   The two sets of buttons cross-fade with the page (same fade as every open and close), and the page's own header stays hidden so nothing jumps while it fades out. */
-.page-bar {
-  position: absolute; inset: 0 0 var(--safe-bottom); z-index: 1;
-  display: grid; grid-template-columns: 1fr auto auto; column-gap: 1rem; align-items: center;   /* the up arrow sits 1rem from [ CLOSE ] */
-  padding: 0 var(--gutter);
-  background: var(--bg);   /* it covers the usual buttons as it fades in, and uncovers them as it fades out, like a page over the board */
-  opacity: 0; visibility: hidden; pointer-events: none;
-  transition: opacity var(--motion-view) var(--ease-out), visibility 0s linear var(--motion-view);
-}
-body[data-pagebar] .page-bar { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity var(--motion-view) var(--ease-out); }
-.page-bar-left { justify-self: start; }
-.page-bar-close { justify-self: end; }
-.consume-detail > .knowledge-reader-header,
-.knowledge-reader > .knowledge-reader-header,
-.project > .project-header .close-btn { display: none; }
-body[data-pagebar="reader"] .knowledge-reader-content > .back-to-top,
-body[data-pagebar="project"] .project > .back-to-top { display: none; }
 

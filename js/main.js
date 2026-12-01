@@ -7,7 +7,7 @@ import './photobook.js';
 import './knowledge.js';
 import './lightbox.js';
 import './cursor.js';
-import './pagebar.js';
+import './scroll-progress.js';
 import { initVideos, initCarousels } from './media.js';
 
 initVideos();

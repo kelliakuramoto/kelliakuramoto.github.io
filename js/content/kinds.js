@@ -1,10 +1,9 @@
-import { esc, formatDate, shuffle } from '../dom.js';
+import { esc, formatDate } from '../dom.js';
 import { articleCard, bookCard, imageCard, podcastCard, quoteCard, textCard, flashCard, deskFrame } from '../cards.js';
 import { thoughtCard } from '../blocks.js';
 import { all, connections, parseRef, refKey, resolve } from './graph.js';
 import { richText, URL_TOKEN, urlWords } from './richtext.js';
 import { thoughtBlocks } from './data/thoughts.js';
-import { DESC } from './descriptions.js';
 
 // =====================================================
 // KINDS: how each kind of content LOOKS.
@@ -222,7 +221,7 @@ export const detailCard = (item, focus) => MEDIA_CARDS[item.type](item, { href: 
 // Marks a card on a detail page with the item it shows (data-item="thought:id"), so a link to that item can scroll the page to it (js/detail.js).
 const marked = (html, item) => html.replace(/^(\s*<\w+)/, `$1 data-item="${refKey(item.kind, item.id)}"`);
 
-// The cards for what is attached to an item on its detail page (quotes, definitions, thoughts, questions), unshuffled.
+// The cards for what is attached to an item on its detail page (quotes, definitions, thoughts, questions).
 // Definitions and questions open their Knowledge page when clicked.
 // A quote that is a child (it has a `parent`) shows its author, like a quote on the Consume board: its own `by`, else its parent's.
 // Quotes that are only linked in, not children, show no author.
@@ -245,18 +244,18 @@ const attachedCards = ({ quotes, media, definitions, thoughts, questions }) => [
 ];
 
 // The detail page content, laid out like an essay: title, deck, then the attached cards.
-// Pieces are shuffled, so the order is different every time the page opens.
+// The cards are written in a plain order; js/detail.js (layoutD4) places them so the columns come out as even as possible.
 export function detailHTML(item) {
   const parts = detailParts(item);
   const cards = [
     ...attachedCards(parts),
     ...parts.pages.map(page => marked(cardFor(page, true, true), page)),
   ];
-  const why = DESC[refKey(item.kind, item.id)];
+  const why = item.description;
   // Four columns, like the Consume board: the card as it is on the board, then the links in two columns, then room for a reference.
   return `<div class="d4">
-    <div class="d4-card">${deskFrame(cardFor(item, false), refKey(item.kind, item.id), attachedKinds(item))}${why ? `<div class="d4-why"><p>${esc(why)}</p></div>` : ''}</div>
-    <div class="d4-links consume-detail-cards"><div class="consume-detail-board">${shuffle(cards).join('')}</div></div>
+    <div class="d4-card">${deskFrame(cardFor(item, false), refKey(item.kind, item.id), attachedKinds(item))}${why ? `<div class="d4-why"><p>${richText(why)}</p></div>` : ''}</div>
+    <div class="d4-links consume-detail-cards"><div class="consume-detail-board">${cards.join('')}</div></div>
     <aside class="d4-ref" aria-label="Reference"></aside>
   </div>`;
 }

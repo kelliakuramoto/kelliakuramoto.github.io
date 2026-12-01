@@ -3,7 +3,7 @@ import { get, refKey } from './content/index.js';
 import { detailHTML, detailTarget, hasDetail, peekFor } from './content/kinds.js';
 import { questionsReady } from './knowledge/questions.js';
 import { PROJECTS } from './project-data.js';
-import { projectTile } from './navigation.js';
+import { backToTop, projectTile } from './navigation.js';
 
 // =====================================================
 // CONSUME DETAIL PAGE
@@ -65,7 +65,8 @@ function layoutD4(area) {
     const signature = `${width}|${sizes}`;
     if (signature === last) return;
     last = signature;
-    // Cards go in the order they are in (random each time the page opens): each one under the shortest column(s), leftmost first
+    // Cards are balanced: each order is packed with every card under the shortest column(s), leftmost first, and the order that makes the page
+    // shortest, with the columns ending as evenly as possible, is kept. The same page always comes out the same (the orders tried are seeded).
     const items = cards.map((card, i) => ({ card, i, h: card.offsetHeight, span: wide(card) ? 2 : 1 }));
     const pack = order => {
       const heights = Array(cols).fill(0), spots = [];
@@ -73,14 +74,19 @@ function layoutD4(area) {
         let start = 0, top = Infinity;
         for (let c = 0; c + span <= cols; c++) {
           const reach = Math.max(...heights.slice(c, c + span));
-          if (reach < top) { top = reach; start = c; }
+          if (span === 1 ? reach <= top : reach < top) { top = reach; start = c; }   // wide cards go to the leftmost spot, single-column cards to the rightmost, so the two kinds sort into their own columns
         }
         spots.push({ card, start, top });
         for (let c = start; c < start + span; c++) heights[c] = top + h + gap;
       });
       return { spots, heights, tall: Math.max(...heights), spread: Math.max(...heights) - Math.min(...heights) };
     };
-    const best = pack(items);
+    let seed = items.length * 2654435761 % 4294967296;
+    const random = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const orders = [items, [...items].sort((a, b) => b.h - a.h || a.i - b.i)];   // as written, and tallest first
+    for (let n = 0; n < 400; n++) orders.push(items.map(item => [random(), item]).sort((a, b) => a[0] - b[0]).map(([, item]) => item));
+    let best = null;
+    orders.forEach(order => { const packed = pack(order); if (!best || packed.tall < best.tall - 1 || (Math.abs(packed.tall - best.tall) <= 1 && packed.spread < best.spread)) best = packed; });
     best.spots.forEach(({ card, start, top }) => {
       card.style.left = `${start * (colW + gap) + (wide(card) && quarters(card) ? (colW * 2 + gap) * 0.125 : 0)}px`;
       card.style.top = `${top}px`;
@@ -103,7 +109,10 @@ function initD4(el) {
   if (!d4) return;
   const links = d4.querySelector('.d4-links'), refBox = d4.querySelector('.d4-ref');
   layoutD4(links);
+  // [ BACK TO THE TOP ] under the items when the page is taller than the screen: the related items scroll on a wide screen, the whole page in one column
+  backToTop(() => (getComputedStyle(links).overflowY !== 'visible' ? links : el), links.querySelector('.consume-detail-board'));
   // The reference card appears beside the card that holds the link, and fades in. The other related items step aside; the card with the link stays.
+  // A link in the description under the item has no related card to stay beside: all the related items step aside and the reference takes the first of their columns.
   let source = null, clearTimer = 0;
   const show = (link, y) => {
     // a [[project:id]] link shows the project's tile, like on the home page; any other link shows its item
@@ -113,13 +122,13 @@ function initD4(el) {
     refBox.innerHTML = project ? projectTile(project) : peekFor(item, link.dataset.block);
     const gap = parseFloat(getComputedStyle(links.querySelector('.consume-detail-board')).columnGap) || 0;
     const board = links.querySelector('.consume-detail-board');
-    const dr = d4.getBoundingClientRect(), br = board.getBoundingClientRect(), home = link.closest('.c-card') || link, hr = home.getBoundingClientRect();
+    const dr = d4.getBoundingClientRect(), br = board.getBoundingClientRect(), inDesc = !!link.closest('.d4-why'), home = inDesc ? null : link.closest('.c-card') || link, hr = (home || link).getBoundingClientRect();
     const w = parseFloat(board.dataset.colw) || (dr.width - 3 * gap) / 4;   // as wide as a related-items column
     // Next to the card that holds the link, in whichever of the three columns is free beside it: the column after it, or the one before when it sits last
     const step = w + gap, cols = Math.max(1, Math.round((br.width + gap) / step));
     const first = Math.round((hr.left - br.left) / step), last = Math.round((hr.right - br.left + gap) / step) - 1;
     // with a single column of related items the item steps aside and the reference takes its column
-    const col = cols === 1 ? -1 : last + 1 < cols ? last + 1 : first - 1 >= 0 ? first - 1 : last;
+    const col = inDesc ? 0 : cols === 1 ? -1 : last + 1 < cols ? last + 1 : first - 1 >= 0 ? first - 1 : last;
     refBox.style.width = `${w}px`;
     refBox.style.left = `${br.left - dr.left + col * step}px`;
     // the line of the link you are on (a link can wrap over several lines)
@@ -129,19 +138,22 @@ function initD4(el) {
     void refBox.offsetWidth;   // so the fade runs from the card's starting state
     refBox.classList.add('is-on');
     source?.classList.remove('is-peek-source');
-    source = home; home.classList.add('is-peek-source');
+    source = home; home?.classList.add('is-peek-source');
+    d4.classList.toggle('is-peeking-desc', inDesc);
     d4.classList.add('is-peeking');
   };
   const hide = () => {
     refBox.classList.remove('is-on');
-    d4.classList.remove('is-peeking');
+    d4.classList.remove('is-peeking', 'is-peeking-desc');
     source?.classList.remove('is-peek-source'); source = null;
     clearTimer = setTimeout(() => refBox.replaceChildren(), (parseFloat(getComputedStyle(refBox).transitionDuration) || 0) * 1000 + 50);   // once it has faded out
   };
-  links.addEventListener('mouseover', e => { const l = e.target.closest('.ref-link[data-ref], [data-project]'); if (l) show(l, e.clientY); });
-  links.addEventListener('mouseout', e => { const l = e.target.closest('.ref-link[data-ref], [data-project]'); if (l && !l.contains(e.relatedTarget)) hide(); });
-  links.addEventListener('focusin', e => { const l = e.target.closest('.ref-link[data-ref], [data-project]'); if (l) show(l); });
-  links.addEventListener('focusout', hide);
+  // links in the related items, and in the description under the item
+  const peekLink = e => { const l = e.target.closest('.ref-link[data-ref], [data-project]'); return l && l.closest('.d4-links, .d4-why') ? l : null; };
+  d4.addEventListener('mouseover', e => { const l = peekLink(e); if (l) show(l, e.clientY); });
+  d4.addEventListener('mouseout', e => { const l = peekLink(e); if (l && !l.contains(e.relatedTarget)) hide(); });
+  d4.addEventListener('focusin', e => { const l = peekLink(e); if (l) show(l); });
+  d4.addEventListener('focusout', e => { if (peekLink(e)) hide(); });
 }
 
 // The page for the next layer: the one in index.html first, then copies of it (without the ids, which must stay unique).

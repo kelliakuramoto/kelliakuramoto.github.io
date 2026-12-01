@@ -9,6 +9,7 @@
 //   id      every item has one: a short, stable name that links use ('<type>:<id>', e.g. 'book:letters-to-a-young-poet'). Give each new item one,
 //           and don't change it once something links to it.
 //   url     external link (not for quotes)
+//   description  a sentence or two on why it is here, shown under the item on its Consume detail page
 //   links   ['definition:operating-system', 'article:no-advice', ...] connect it to anything.
 //           Essays that write [[book:this-id]] (the item's own `type`) are connected automatically; you don't repeat them here.
 // WHAT CONNECTIONS DO ON THE CONSUME BOARD
@@ -30,6 +31,7 @@ export const LIBRARY = [
   {
     type: 'podcast',
     id: 'what-now',
+    description: 'One of my favorite podcasts for when I’m on a long walk, I want a good laugh, and something for my mind to chew on.\n\nI am in awe at the ease to which Trevor is able to distill his guests down to their essence and his ability to translate complex concepts into moments from everyday life. I strive to embody these characteritics one day. ',
     show: 'Trevor Noah',
     episode: 'What Now? With Trevor Noah',
     image: 'images/Consume/what-now.png',
@@ -105,6 +107,7 @@ export const LIBRARY = [
   {
     type: 'poem',
     id: 'the-gardener',
+    description: 'A poem that asks whether I’ve lived enough. It’s linked to the quote I turn to when life feels unbearable, and to my essay on how I defined the meaning of life.',
     title: 'The Gardener',
     by: 'Mary Oliver',
     image: 'images/Consume/the-gardener.png',
@@ -122,6 +125,7 @@ export const LIBRARY = [
   {
     type: 'quote',
     id: 'life-feels-unbearable',
+    description: 'I’ve had this quote hanging up on my desk since the summer of 2022, back when my thoughts seemed to eclipse my mind and therefore my view of the world.\n\nLife isn’t as unbearable now but I still keep it up as a reminder everyday that whatever overwhelming or horrible thing I think is happening to me right now will not last forever. I can choose which program to run, I can choose how I perceive inputs of information, and at the end of the day if things still suck, life really isn’t that long anyway.\n\n "Taking my big ideas to big places to feel small" - Huarui Lai.',
     text: 'When life feels unbearable, I remind myself that I am not a person, I am a piece of software running on the brain of a random ape for a few decades. It’s not the worst brain to run on.',
     highlight: 'I am not a person, I am a piece of software',
     by: 'Joscha Bach',
@@ -169,6 +173,7 @@ export const LIBRARY = [
   {
     type: 'podcast',
     id: 'agarwal-less-productive',
+    description: 'In the wise words of Neal Agarwal, "I think everyone should have a personal website".',
     show: 'Humans with Hank',
     episode: 'Neal Agarwal Wants to Make You Less Productive',
     minutes: 55,
@@ -180,6 +185,7 @@ export const LIBRARY = [
   {
     type: 'book',
     id: 'this-is-water',
+    description: 'My friend and I were recommended this speech from another hiker on the same trail as us in Banff. The next day, we’re hovering over my phone trying to listen to the youtube video as it cuts out every 5 minutes while waiting for the bus to take us to Johnston Canyon. I’ve listened to it probably 4 more times since that trip and I think I can say with confidence that nothing has changed my view of the world more than these words. So I ask you, what is your water?',
     title: 'This is Water',
     by: 'David Foster Wallace',
     color: '#1d3a2b',
@@ -198,6 +204,7 @@ export const LIBRARY = [
   {
     type: 'book',
     id: 'american-hagwon',
+    description: 'One of my best friend’s favorite book is [[url:https://www.goodreads.com/book/show/40727626-free-food-for-millionaires|Free Food for Millionaries]] and another’s favorite author is [[url:https://www.goodreads.com/author/show/378209.Min_Jin_Lee|Min Jin Lee]]. This is all to say that I was very excited when I was able to attend a book talk hosted by [[url:https://www.litquake.org/|Litquake]] where she spoke about this novel.\n\nAs she explained her writing process, I admired her commitment and diligence to researching, interviewing, and understanding Korean communities and their expereinces. It made me realize that anyone could be a scientist, gathering data to try and answer a question. The only difference between her and the "traditional" scientist is what the output looks like.\n\n I am striving to be scientist: noticing, questioning, investigating, grappling, and recknowing with everything I experience in life. I wonder what my output will.',
     title: 'American Hagwon',
     by: 'Min Jin Lee',
     color: '#1d3a2b',
@@ -207,9 +214,22 @@ export const LIBRARY = [
   {
     type: 'quote',
     id: 'essence-of-something',
+    description: 'My PM recommended I listen to [[url:https://www.youtube.com/watch?v=Dkfijg7s76o&t=1s|Brian’s conversation with Dylan Fields at Config in 2023]]. Normally I’m a bit weary of listening to interviews with founders because I’m not super interested in that side of business, but I was pleasantly suprised when I learned that Brian studied as RISD and was first and foremost a designer.\n\nI’ve come to enjoy listening to his perspective on how to run business, but more importantly, I’ve come to understand that **you can design anything**. In fact, you should design everything. Because software is not just a hodgepodge of features, but an entire string of experiences carefully woven together to help a person achieve their goal. I hope to have the confidence and knowledge to call myself an *experience architect* one day, where the experience can be anything I want it to be.',
     text: 'People think simplifying is removing things, and it’s not. Simplifying is understanding something so deeply that you can get to the essence of something.',
     highlight: 'understanding something so deeply that you can get to the essence',
-    by: 'Brian Chesky'
+    by: 'Brian Chesky',
+    links: ["podcast:designing-for-play"]
+  },
+  {
+    parent: 'quote:essence-of-something',
+    type: 'podcast',
+    id: 'design-led-company',
+    show: 'Brian Chesky and Dylan Fields',
+    episode: 'Leading through uncertainty: A design-led company',
+    minutes: 28,
+    progress: 82,
+    image: 'images/Consume/design-led-company.png',
+    url: 'https://www.youtube.com/watch?v=Dkfijg7s76o',
   },
   {
     type: 'quote',
@@ -221,6 +241,7 @@ export const LIBRARY = [
   {
     type: 'poem',
     id: 'if-i-had-my-life-over',
+    description: 'In the moments when I feel paralyzed by the circularity that often comes with living in my head instead of living in my life, I take a deep breath and I tell myself "I should pick more daises".\n\nLife is about the little moments as well.',
     title: 'If I Had My Life Over - I’d Pick More Daisies',
     by: 'Nadine Stair',
     image: 'images/Consume/if-i-had-my-life-over.jpeg',
@@ -259,6 +280,7 @@ export const LIBRARY = [
   {
     type: 'poem',
     id: 'life-is-not-a-race',
+    description: 'In highschool, I distinctly remember feeling like I being was forced to run a race that I didn’t even want to compete in. I didn’t even want to sit in the bleachers, I wanted to leave the entire stadium. But comparison is an [[thought:everybody-worships|easy thing to worship]], and on the days when it starts to win, I take a deep breathe and ask myself: **How deeply am I here?**',
     title: 'Life is Not a Race',
     by: 'Alan Watts',
     image: 'images/Consume/life-is-not-a-race.jpg',
@@ -286,6 +308,7 @@ export const LIBRARY = [
   {
     type: 'book',
     id: 'letters-to-a-young-poet',
+    description: 'Rilke’s advice to live the questions now. It’s the source for my essay on why I don’t believe in giving advice.',
     title: 'Letters to a Young Poet',
     by: 'Rainer Maria Rilke',
     color: '#7a2a33',
@@ -303,6 +326,7 @@ export const LIBRARY = [
   {
     type: 'poem',
     id: 'letters-to-a-young-creator',
+    description: 'I’m embarrassed to admit the reason I found these letters was because at the beginning of 2026 I learned that Steve Jobs had died (Did you know that?) and when I googled him they appeared in the results. I was really drawn to [[thought:laurene-powell-quote|Laurene’s opening letter]] and I started a writing ritual where everyday I would read a new letter and write a response.\n\n I’ve never really considered myself an artist or a creator, but I found comfort in their words, in the themes I saw emerge across multiple creators, and it gave me a bit more confidence that the way I’m defining my life has been gone down before.',
     title: 'Letters to a Young Creator',
     by: 'Steve Jobs Archive',
     image: 'images/Consume/letters-to-a-young-creator.png',
@@ -311,6 +335,7 @@ export const LIBRARY = [
   {
     type: 'quote',
     id: 'circular-economy',
+    description: 'My roommate is very interested in climate-tech and during dinner we would chat about the different companies she was researching and the problems they were trying to solve. One night, the idea of a circular economy came up and I was immediately intrigued because I saw the direct parallels between designing UI components and design systems and designing a circlar economy.\n\n To design a system you must think about the end, and how the end is the begging of that same system, and how to [[quote:essence-of-something|find the essence of the components]] so that they bend but do not break.',
     text: 'I often found that people are very receptive and open to this idea that we can innovate our way out of a problem through technology, and they’re much more conservative about the idea that we can do things differently.',
     highlight: 'idea that we can do things differently',
     by: 'Wen-Yu Weng, Ellen MacArthur Foundation’s Critical Minerals Lead'
@@ -329,10 +354,27 @@ export const LIBRARY = [
   {
     type: 'quote',
     id: 'perhaps-pursue-that',
+    description: 'This quote is from [[url:https://letters.stevejobsarchive.com/mona-simpson|Mona’s letter]] in Letters to a Young Creator but I wanted to seperate it out because I am scared.\n\nI am scared that I do not have the courage to live the life I imagine. And in the many moments throughout my days when my courage starts to water down, I force myself to think "perphaps you should pursue that".',
     text: 'If you can imagine any other possible thing to do, perhaps you should pursue that.',
     highlight: 'perhaps you should pursue that',
     by: 'Mona Simpson',
     links:['poem:letters-to-a-young-creator'],
+  },
+  {
+    parent: 'quote:perhaps-pursue-that',
+    type: 'quote',
+    id: 'create-my-whole-world',
+    text: 'Had I not created my whole world, I would certainly have died in other people’s',
+    highlight: 'created my whole world',
+    by: 'Anais Nin',
+  },
+  {
+    parent: 'quote:perhaps-pursue-that',
+    type: 'quote',
+    id: 'walk-my-own-way',
+    text: 'I have the nerve to walk my own way, however hard, in my search for reality, rather than climb upon the rattling wagon of wishful illlusions.',
+    highlight: 'nerve to walk my own way, however hard',
+    by: 'Zora Neale Hurston',
   },
   {
     parent: 'quote:circular-economy',
