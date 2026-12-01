@@ -8,10 +8,10 @@ import { connectionsHTML, KIND_LABELS } from '../content/kinds.js';
 import { carouselHTML, initCarousels } from '../media.js';
 import { OPENABLE, closeButton, hooks, isOpen, nav, overview, reader, readerContent, readerType, view } from './state.js';
 import { DEFINITIONS } from './collections.js';
-import { instant, present } from './motion.js';
+import { VIEW_MS, instant, present } from './motion.js';
 import { hashFor, setUrl } from './urls.js';
 import { unlock } from './access.js';
-import { loadResponses, responsesSection } from './responses.js';
+import { responsesBoard, responsesSection } from './responses.js';
 
 // =====================================================
 // READER: the pages that open over the Knowledge overview (an article, an experiment, a question, the definitions deck).
@@ -79,7 +79,7 @@ const scrollToMention = ref =>
 function enter(state, trigger, back) {
   if (!back) {
     if (!nav.current) nav.returnFocus = trigger;   // opened from the overview: focus returns to that card
-    else if (!(nav.current.kind === 'definition' && state.kind === 'definition')) {   // definition -> definition just swaps
+    else if (!(nav.current.kind === state.kind && (state.kind === 'definition' || state.kind === 'question'))) {   // definition -> definition just swaps
       nav.trail.push({ ...nav.current, scroll: view.scrollTop });
     }
   }
@@ -107,6 +107,7 @@ export function openPage(kind, id, trigger, back = null, heading = back?.heading
   if (!item || !OPENABLE.has(kind)) return false;
   if (item.locked && !unlock()) return false;   // locked: true on an essay or experiment asks for the password (js/knowledge/access.js)
   if (kind === 'definition') openDefinitions(id, trigger, back);
+  else if (kind === 'question') openQuestion(item, trigger, back);
   else openReader(kind, id, trigger, back, heading, mention);
   return true;
 }
@@ -114,6 +115,7 @@ export function openPage(kind, id, trigger, back = null, heading = back?.heading
 function openReader(kind, id, trigger, back = null, heading = null, mention = null) {
   const item = get(kind, id);
   if (!item) return;
+  closeQuestion();
   enter({ kind, id, heading }, trigger, back);
   present(() => {
 
@@ -124,30 +126,77 @@ function openReader(kind, id, trigger, back = null, heading = null, mention = nu
 
     const header = `
       <header class="knowledge-article-header">
-        <h1>${kind === 'question' ? linked(item.text) : esc(item.title || item.text)}</h1>
+        <h1>${esc(item.title || item.text)}</h1>
         <p class="knowledge-deck">${esc(item.subheader || item.byline || '')}</p>
         ${byline}
       </header>`;
-    const prose = `<div class="knowledge-prose">${kind === 'question' ? responsesSection(item) : pageBlocks(item.blocks || [], { text: linked })}</div>`;
+    const prose = `<div class="knowledge-prose">${pageBlocks(item.blocks || [], { text: linked })}</div>`;
 
-    // Articles and experiments use the Knowledge overview's three columns: the text in the middle, and the right
-    // column holds the Consume card for whichever {{link}} is hovered. Questions keep the single narrow column.
-    const essay = kind !== 'question';
-    readerContent.innerHTML = essay
-      ? `<div class="essay">
+    readerContent.innerHTML = `<div class="essay">
           <div class="knowledge-column">${header}${prose}</div>
           <aside class="knowledge-column essay-aside" aria-hidden="true"><div class="consume-peek"></div></aside>
-        </div>`
-      : header + prose;
+        </div>`;
 
     backToTop(view, readerContent);   // [ BACK TO THE TOP ] when the page is taller than the screen
-    showReader(READER_LABELS[kind], essay, back?.scroll, back ? null : heading, back || !essay ? null : mention);   // going back returns to the scroll position, not the heading or the mention
-    nav.currentQuestionId = kind === 'question' ? item.id : null;
-    if (kind === 'question') loadResponses(item.id);
+    showReader(READER_LABELS[kind], true, back?.scroll, back ? null : heading, back ? null : mention);   // going back returns to the scroll position, not the heading or the mention
+    nav.currentQuestionId = null;
   });
 }
 
+// ---- Questions ----------------------------------------------------
+// A question does not open the reader. The overview stays exactly where it is: the question list is its first column,
+// the other two columns step aside, and the form and the responses take their place, like a case study on the home page.
+const questionPanel = () => {
+  let panel = $('#knowledgeQuestionPanel');
+  if (!panel) {
+    panel = document.createElement('div');
+    panel.id = 'knowledgeQuestionPanel';
+    panel.className = 'knowledge-column questions-main';
+    overview.append(panel);
+  }
+  return panel;
+};
+
+// The right-hand side of the overview changes like every other page: what is showing fades out, the change is made while it is
+// invisible, then the new side fades in (the same two halves as present() in motion.js).
+const rightSide = () => overview.classList.contains('is-question') ? [questionPanel()]
+  : $$('.knowledge-overview > .knowledge-column:not(:first-child):not(.questions-main)');
+function swapRight(change) {
+  if (!isOpen() || !VIEW_MS) { change(); return; }
+  const half = VIEW_MS / 2;
+  const fade = (els, from, to, fill) => els.map(el => el.animate([{ opacity: from }, { opacity: to }], { duration: half, easing: 'ease-out', fill }));
+  const out = fade(rightSide(), 1, 0, 'forwards');
+  out[0].finished.then(() => { change(); fade(rightSide(), 0, 1, 'none'); out.forEach(animation => animation.cancel()); });
+}
+
+async function openQuestion(item, trigger, back = null) {
+  enter({ kind: 'question', id: item.id }, trigger, back);
+  nav.currentQuestionId = item.id;
+  const panel = questionPanel();
+  const board = await responsesBoard(item.id);   // the responses are ready before anything fades, so the page never fills in afterwards
+  if (nav.currentQuestionId !== item.id) return;   // another page was opened while they loaded
+  showOnly([overview, reader], overview);
+  $$('[data-ref^="question:"]', overview).forEach(card => card.classList.toggle('active', card.dataset.ref === `question:${item.id}`));
+  swapRight(() => {
+    panel.innerHTML = `
+      <h2 class="knowledge-column-title questions-bar"><button type="button" class="close-btn" data-question-close>[ CLOSE ]</button></h2>
+      ${responsesSection(item, board)}`;
+    panel.scrollTop = 0;
+    overview.classList.add('is-question');
+  });
+}
+
+export function closeQuestion() {
+  overview.classList.remove('is-question');
+  $$('[data-ref^="question:"].active', overview).forEach(card => card.classList.remove('active'));
+  nav.currentQuestionId = null;
+}
+on(overview, 'click', event => {
+  if (event.target.closest('[data-question-close]')) goBack();
+});
+
 export function closeReader() {
+  if (overview.classList.contains('is-question')) { nav.current = null; nav.trail = []; setUrl('#mymind'); swapRight(closeQuestion); return; }
   if (!reader.classList.contains('is-open')) return;
   nav.current = null;
   nav.trail = [];
@@ -201,6 +250,7 @@ const definitionsPage = start => `
   </div>`;
 
 function openDefinitions(id, trigger, back = null) {
+  closeQuestion();
   const start = Math.max(0, DEFINITIONS().findIndex(term => term.id === id));
   enter({ kind: 'definition', id }, trigger, back);
   present(() => {

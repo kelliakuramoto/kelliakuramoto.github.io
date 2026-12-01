@@ -5,7 +5,7 @@ import { renderCollections } from './collections.js';
 import { questionsReady } from './questions.js';
 import { LAYER_MS, instant } from './motion.js';
 import { hashFor, setUrl } from './urls.js';
-import { closeReader, goBack, openPage } from './reader.js';
+import { closeQuestion, closeReader, goBack, openPage } from './reader.js';
 import './peek.js';
 
 // =====================================================
@@ -40,7 +40,7 @@ function resetAfterClose() {
   nav.returnFocus?.focus?.({ preventScroll: true });
   setTimeout(() => {
     if (isOpen()) return;                             // reopened in the meantime
-    instant(() => showOnly([overview, reader], overview));
+    instant(() => { closeQuestion(); showOnly([overview, reader], overview); });
     view.scrollTop = 0;
   }, LAYER_MS + 50);
 }
