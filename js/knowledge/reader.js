@@ -1,7 +1,7 @@
 import { $, $$, esc, formatDate, on, showOnly } from '../dom.js';
 import { flashCard } from '../cards.js';
 import { pageBlocks } from '../blocks.js';
-import { animateScrollTo, backToTop } from '../navigation.js';
+import { animateScrollTo, backToTop, isMobile } from '../navigation.js';
 import { connections, get, refKey } from '../content/index.js';
 import { parseRef, resolve } from '../content/graph.js';
 import { richText } from '../content/richtext.js';
@@ -194,6 +194,13 @@ async function openQuestion(item, trigger, back = null) {
   if (nav.currentQuestionId !== item.id) return;   // another page was opened while they loaded
   showOnly([overview, reader], overview);
   $$('[data-ref^="question:"]', overview).forEach(card => card.classList.toggle('active', card.dataset.ref === `question:${item.id}`));
+  // On a phone the question's page sits below the list: scroll down to it right away, as a case study does, while the page changes.
+  // (Before the first question opens its area is hidden, so it will start where the list ends.)
+  if (isMobile.matches) {
+    const list = overview.firstElementChild, gap = parseFloat(getComputedStyle(overview).rowGap) || 0;
+    const top = overview.classList.contains('is-question') ? panel.getBoundingClientRect().top : list.getBoundingClientRect().bottom + gap;
+    animateScrollTo(view, top - view.getBoundingClientRect().top + view.scrollTop - parseFloat(getComputedStyle(view).paddingTop));
+  }
   swapRight(() => {
     panel.innerHTML = `
       <h2 class="knowledge-column-title questions-bar"><button type="button" class="close-btn" data-question-close>[ CLOSE ]</button></h2>
@@ -214,7 +221,7 @@ on(overview, 'click', event => {
 });
 
 export function closeReader() {
-  if (overview.classList.contains('is-question')) { nav.current = null; nav.trail = []; setUrl('#mymind'); swapRight(closeQuestion); return; }
+  if (overview.classList.contains('is-question')) { nav.current = null; nav.trail = []; setUrl('#mymind'); if (isMobile.matches) animateScrollTo(view, 0); swapRight(closeQuestion); return; }
   if (!reader.classList.contains('is-open')) return;
   nav.current = null;
   nav.trail = [];
