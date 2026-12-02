@@ -1,5 +1,6 @@
 import { $, $$, on, esc, showOnly } from './dom.js';
 import { PROJECTS } from './project-data.js';
+import { img } from './image.js';
 
 
 // =====================================================
@@ -7,7 +8,7 @@ import { PROJECTS } from './project-data.js';
 // =====================================================
 const scrollArea = $('#scrollArea');
 // One tile of the project grid. The hover preview beside an essay uses it too (js/knowledge/peek.js).
-export const projectTile = project => `<a href="#${esc(project.id)}" class="grid-item"><div class="media"><img src="${esc(project.thumbnail)}" alt="${esc(project.alt)}"><div class="grid-caption"><h3>${esc(project.title)}</h3><p class="grid-desc">${esc(project.description)}</p></div></div></a>`;
+export const projectTile = project => `<a href="#${esc(project.id)}" class="grid-item"><div class="media">${img(project.thumbnail, { alt: project.alt, sizes: '(min-width: 800px) 40vw, 100vw', lazy: false })}<div class="grid-caption"><h3>${esc(project.title)}</h3><p class="grid-desc">${esc(project.description)}</p></div></div></a>`;
 const navRoot = $('#projectNavItems');
 const gridRoot = $('#projectGrid');
 if (navRoot) {
@@ -212,6 +213,16 @@ closeBtns.forEach(btn => btn.addEventListener('click', () => {
   if (back.mode !== document.body.dataset.mode) setMode(back.mode);
   document.dispatchEvent(new CustomEvent('knowledge:return', { detail: back }));
 }));
+
+// The address decides which case study is open: a pasted #bizbuysell link, and Back / Forward between the grid and a case study
+function routeFromHash() {
+  const id = location.hash.slice(1);
+  const target = id && document.getElementById(id);
+  if (target && views.includes(target)) { if (!target.classList.contains('is-open')) showDetail(id); }
+  else if (!location.hash && !projectGrid.classList.contains('is-open')) showAll();
+}
+window.addEventListener('popstate', routeFromHash);
+routeFromHash();
 
 // Hover sync: hovering one element highlights its match in the other list.
 // A highlighted grid tile reveals its caption; a highlighted nav link turns blue.

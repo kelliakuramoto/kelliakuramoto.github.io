@@ -1,1 +1,9 @@
-{"type":"module"}
+{
+  "type": "module",
+  "scripts": {
+    "images": "node scripts/optimize-images.mjs"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
+  }
+}
