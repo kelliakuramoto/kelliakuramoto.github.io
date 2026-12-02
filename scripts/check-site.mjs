@@ -1,7 +1,7 @@
 // Run after editing the case studies or the layout:   node scripts/check-site.mjs
 // 1. Every project in js/project-data.js has a <section class="project" id="..."> in index.html with the same title, and the other way round.
 // 2. No project id starts with a prefix another part of the site routes on (#consume, #mymind).
-// 3. Every media-query width (CSS, index.html `sizes`, JS) is one of the breakpoints declared in styles.css, so a number can't drift.
+// 3. Every media-query width (CSS, index.html `sizes`, JS) is one of the --bp-* breakpoints declared in styles.css, so a number can't drift.
 // Exits with an error code when something is wrong.
 import { readFileSync, readdirSync } from 'node:fs';
 import { PROJECTS } from '../js/project-data.js';
@@ -30,10 +30,9 @@ for (const project of PROJECTS) {
 
 // ---- 3. breakpoints ----
 const token = name => parseFloat(css.match(new RegExp(`${name}:\\s*(\\d+)px`))?.[1]);
-const mobile = token('--bp-mobile'), phone = token('--bp-phone');
-if (!mobile || !phone) problems.push('styles.css must declare --bp-mobile and --bp-phone in :root');
-const allowed = new Map([[mobile, '--bp-mobile'], [mobile + 1, '--bp-mobile + 1 (the min-width side)'], [phone, '--bp-phone'],
-  [500, 'a CSS-only breakpoint'], [1000, 'a CSS-only breakpoint']]);   // add a width here when a new CSS-only breakpoint is intended
+const [mobile, phone, small, wide] = ['--bp-mobile', '--bp-phone', '--bp-small', '--bp-wide'].map(token);
+if (![mobile, phone, small, wide].every(Boolean)) problems.push('styles.css must declare --bp-mobile, --bp-phone, --bp-small and --bp-wide in :root');
+const allowed = new Map([[mobile, '--bp-mobile'], [mobile + 1, '--bp-mobile + 1 (the min-width side)'], [phone, '--bp-phone'], [small, '--bp-small'], [wide, '--bp-wide']]);
 const files = [['styles.css', css], ['index.html', html],
   ...readdirSync(new URL('../js/', import.meta.url), { recursive: true }).filter(f => f.endsWith('.js') && !f.includes('image-manifest')).map(f => [`js/${f}`, read(`js/${f}`)])];
 for (const [name, text] of files) {

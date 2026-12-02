@@ -87,3 +87,4 @@ on(document, 'mouseover', event => {
 
 on($('.close-btn', modal), 'click', closeLightbox);
 onEscape(4, () => modal.classList.contains('is-open'), closeLightbox);
+on(document, 'mode:changed', closeLightbox);   // switching CREATE / CONSUME closes it, like Knowledge and the Consume pages

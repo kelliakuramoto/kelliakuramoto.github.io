@@ -38,6 +38,12 @@ Breakpoints override tokens (see section 10) instead of overriding rules.
   --ruled: #A9CCEA;                                  /* blue ruled lines on the definition card */
   --surface: #F2F2F2;
   --white: #FFFFFF;
+  --note-quote: #bfe9b6;                            /* sticky notes: one colour per kind of thing attached */
+  --note-definition: #ffbccb;
+  --note-thought: #a9dcff;
+  --note-question: #ffd0a0;
+  --note-page: #ffe98a;
+  --note-media: #d9c7f5;
   --caption-text: #E6E6E6;
   --ink: 0 0 0;                 /* shadow colour as r g b: rgb(var(--ink) / 0.1) */
   --paper-ink: #23211F;
@@ -98,6 +104,8 @@ Breakpoints override tokens (see section 10) instead of overriding rules.
   /* Breakpoints. @media can't read var(), so the CSS repeats these numbers (scripts/check-site.mjs fails if they drift); js/breakpoints.js reads them from here */
   --bp-mobile: 800px;                               /* at or below this the layout stacks (the 800px and 801px media queries) */
   --bp-phone: 440px;                                /* a phone: used by JS only */
+  --bp-small: 500px;                                /* small phones: one column (the 500px media query) */
+  --bp-wide: 1000px;                                /* narrower laptops and tablets (the 1000px media query) */
 
   /* Lines, focus, layout */
   --line-width: 0.08rem;
@@ -435,6 +443,38 @@ body.my-mind-open :is(.layout, .consume) {
   scroll-margin-top: var(--gutter);
 }
 
+/* Mobile: the sidebar stacks above the content and the whole page scrolls */
+@media (max-width: 800px) {
+  /* Let the page grow with its content so the bottom padding clears the fixed bar */
+  html, body {
+    height: auto;
+    min-height: 100%;
+  }
+
+  body {
+    padding-bottom: var(--toggle-h);
+  }
+
+  .layout {
+    flex-direction: column;
+    height: auto;
+    overflow: visible;
+  }
+
+  .sidebar {
+    position: relative;
+    width: 100%;
+    height: auto;
+    border-right: 0;
+    border-bottom: var(--line-width) solid var(--line);
+  }
+
+  .content {
+    height: auto;
+    overflow-y: visible;
+  }
+}
+
 /* Zero-specificity defaults for content: any component class below overrides them without a fight */
 :where(.content p) {
   margin: 0;
@@ -544,7 +584,7 @@ body.my-mind-open :is(.layout, .consume) {
 }
 .case-study-row--2 { --cols: 2; }
 .case-study-row--4 { --cols: 4; }
-.case-study-row--sm-2 { --cols-sm: 2; }   /* on mobile this row uses 2 columns instead (see the 800px block) */
+.case-study-row--sm-2 { --cols-sm: 2; }   /* on mobile this row uses 2 columns instead (see the mobile rules below) */
 
 .case-study-row > * {
   min-width: 0;
@@ -564,6 +604,33 @@ body.my-mind-open :is(.layout, .consume) {
 
 .case-study-row .media {
   --ratio: 5 / 4;
+}
+
+/* Mobile: rows can name a smaller column count with --cols-sm (e.g. 4 columns become 2) */
+@media (max-width: 800px) {
+  .case-study-row {
+    grid-template-columns: repeat(var(--cols-sm, var(--cols, 1)), minmax(0, 1fr));
+  }
+}
+
+/* Small phones: one column */
+@media (max-width: 500px) {
+  .project-grid,
+  .case-study-row {
+    grid-template-columns: 1fr;
+  }
+
+  .case-study-row {
+    gap: var(--space-m);
+  }
+
+  /* This row lists text before image; on phones each image goes above its text */
+  .case-study-row--image-first-sm > :nth-child(1) { order: 2; }
+  .case-study-row--image-first-sm > :nth-child(2) { order: 1; }
+  .case-study-row--image-first-sm > :nth-child(3) { order: 4; }
+  .case-study-row--image-first-sm > :nth-child(4) { order: 3; }
+  .case-study-row--image-first-sm > :nth-child(5) { order: 6; }
+  .case-study-row--image-first-sm > :nth-child(6) { order: 5; }
 }
 
 .mini-project {
@@ -962,7 +1029,7 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   aspect-ratio: 5 / 4;
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: var(--white);
   border: var(--line-width) solid var(--border);
 }
 
@@ -1494,7 +1561,7 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 }
 
 /* Images and thoughts in an essay are one Consume column wide (width: 'half', the default), centered in the text; width: 'full' fills the text. The text is two columns plus the gap,
-    so one column is (text width - gap) / 2. At one column they fill the text (see the 800px block). */
+    so one column is (text width - gap) / 2. At one column they fill the text (see the mobile rules below). */
 .my-mind-prose > .my-mind-inline-image:not(.is-full, .is-three-quarters),
 .my-mind-prose > .media-card:not(.is-full, .is-three-quarters) .media-thought {
   max-width: calc((100% - var(--grid-gap)) / 2);
@@ -1546,11 +1613,56 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   background: var(--bg);
 }
 
+/* Tablet: the Knowledge reader's text column gets wider */
+@media (max-width: 1000px) {
+  .my-mind-reader-content {
+    width: min(64%, 48rem);
+  }
+}
+
+/* Mobile: Knowledge stacks into one column; the Consume card floats above the toggle bar instead of beside the essay */
+@media (max-width: 800px) {
+  .my-mind-overview, .essay {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .my-mind-reader-content {
+    width: 100%;
+  }
+
+  .my-mind-prose > .my-mind-inline-image:not(.is-full),
+  .my-mind-prose > .media-card:not(.is-full) .media-thought,
+  .my-mind-prose > .my-mind-inline-image.is-three-quarters,
+  .my-mind-prose > .media-card.is-three-quarters .media-thought {
+    max-width: none;
+  }
+
+  /* No room beside the essay: the Consume card floats bottom right, above the toggle bar */
+  .essay > :first-child,
+  .essay-aside {
+    grid-column: auto;
+  }
+
+  .essay-aside {
+    position: fixed;
+    right: var(--gutter);
+    bottom: calc(var(--toggle-h) + var(--space-m));
+    width: 50%;
+  }
+
+  .consume-peek {
+    position: static;
+    padding: var(--space-s);
+    background: var(--bg);
+    box-shadow: var(--shadow-cover);
+  }
+}
+
 /* The same outlined card on the Consume detail page as in the hover preview, on white */
 .consume-detail-board :is(.media-essay, .media-question-card, .media-question:only-child) {
   padding: var(--card-pad);
   border: var(--line-width) solid var(--border);
-  background: #fff;
+  background: var(--white);
 }
 
 .my-mind-divider {
@@ -1618,7 +1730,10 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   .my-mind-overview.is-question > .my-mind-column:first-child::-webkit-scrollbar,
   .my-mind-overview.is-question > .questions-main::-webkit-scrollbar { display: none; }
 }
-@media (max-width: 800px) { .my-mind-overview .questions-main { grid-column: 1 / -1; } .my-mind-overview.is-question > .my-mind-column:not(:first-child):not(.questions-main) { display: none; } }
+@media (max-width: 800px) {
+  .my-mind-overview .questions-main { grid-column: 1 / -1; }
+  .my-mind-overview.is-question > .my-mind-column:not(:first-child):not(.questions-main) { display: none; }
+}
 
 /* The response form sits above the responses; the same gap as between cards */
 .response-form {
@@ -1706,128 +1821,20 @@ body.my-mind-open .modal--photo {
   left: 0;
 }
 
+/* Mobile: there is no sidebar beside the lightbox either */
+@media (max-width: 800px) {
+  .modal.modal--photo {
+    left: 0;
+  }
+}
+
 /* Cursor for standalone images that open the lightbox (class added by js/lightbox.js) */
 img.is-zoomable {
   cursor: zoom-in;
 }
 
 /* =====================================================
-    10. RESPONSIVE
-    Media queries can't read variables, so the three breakpoints live here.
-    Most of the work is done by overriding tokens.
-    ===================================================== */
-@media (max-width: 1000px) {
-  :root {
-    --left-width: 40%;
-  }
-
-  .my-mind-reader-content {
-    width: min(64%, 48rem);
-  }
-}
-
-/* Mobile: stack instead of split */
-@media (max-width: 800px) {
-  :root {
-    --gutter: var(--space-m);
-    --section-gap: var(--space-xl);
-  }
-
-  /* Let the page grow with its content so the bottom padding clears the fixed bar */
-  html, body {
-    height: auto;
-    min-height: 100%;
-  }
-
-  body {
-    padding-bottom: var(--toggle-h);
-  }
-
-  .layout {
-    flex-direction: column;
-    height: auto;
-    overflow: visible;
-  }
-
-  .sidebar {
-    position: relative;
-    width: 100%;
-    height: auto;
-    border-right: 0;
-    border-bottom: var(--line-width) solid var(--line);
-  }
-
-  .content {
-    height: auto;
-    overflow-y: visible;
-  }
-
-  /* Rows can name a smaller column count with --cols-sm (e.g. 4 columns become 2) */
-  .case-study-row {
-    grid-template-columns: repeat(var(--cols-sm, var(--cols, 1)), minmax(0, 1fr));
-  }
-
-  .my-mind-overview, .essay {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .my-mind-reader-content {
-    width: 100%;
-  }
-
-  .my-mind-prose > .my-mind-inline-image:not(.is-full),
-  .my-mind-prose > .media-card:not(.is-full) .media-thought,
-  .my-mind-prose > .my-mind-inline-image.is-three-quarters,
-  .my-mind-prose > .media-card.is-three-quarters .media-thought {
-    max-width: none;
-  }
-
-  /* No room beside the essay: the Consume card floats bottom right, above the toggle bar */
-  .essay > :first-child,
-  .essay-aside {
-    grid-column: auto;
-  }
-
-  .essay-aside {
-    position: fixed;
-    right: var(--gutter);
-    bottom: calc(var(--toggle-h) + var(--space-m));
-    width: 50%;
-  }
-
-  .consume-peek {
-    position: static;
-    padding: var(--space-s);
-    background: var(--bg);
-    box-shadow: var(--shadow-cover);
-  }
-
-  .modal.modal--photo {
-    left: 0;
-  }
-}
-
-/* Small phones: one column */
-@media (max-width: 500px) {
-  .project-grid,
-  .case-study-row {
-    grid-template-columns: 1fr;
-  }
-
-  .case-study-row {
-    gap: var(--space-m);
-  }
-
-  /* This row lists text before image; on phones each image goes above its text */
-  #mid-career-musician > :nth-child(1) { order: 2; }
-  #mid-career-musician > :nth-child(2) { order: 1; }
-  #mid-career-musician > :nth-child(3) { order: 4; }
-  #mid-career-musician > :nth-child(4) { order: 3; }
-  #mid-career-musician > :nth-child(5) { order: 6; }
-  #mid-career-musician > :nth-child(6) { order: 5; }
-}
-/* =====================================================
-    CURSOR DOT (js/cursor.js)
+    10. CURSOR DOT (js/cursor.js)
     Over anything clickable the pointer is swapped for a dot, which fades in and out like every other fade.
     js/cursor.js adds .dot-active to <html> while the pointer is over something clickable.
     ===================================================== */
@@ -1856,7 +1863,7 @@ html.dot-active * {
 }
 
 /* =====================================================
-    STICKY NOTES (Consume cards with things attached)
+    11. STICKY NOTES (Consume cards with things attached)
     Small notes tucked behind the cover. On hover or focus they slide out of the top, right and left edges, a hint that the card opens.
     ===================================================== */
 .media-card.has-sticky-notes {
@@ -1887,7 +1894,7 @@ html.dot-active * {
   --size: 2.6rem;
   --peek: 1rem;                     /* how far a note slides out */
   --tuck: 0.5rem;                   /* how far it sits behind the cover at rest */
-  --paper: #ffe98a;
+  --paper: var(--note-page);
   position: absolute;
   z-index: 0;
   width: var(--size);
@@ -1914,17 +1921,17 @@ html.dot-active * {
 .media-card.has-sticky-notes:is(:hover, :focus-visible, :active) .sticky-note--right { transform: translateX(var(--peek)) rotate(var(--tilt)); }
 
 /* One colour per kind of thing attached */
-.sticky-note--quote      { --paper: #bfe9b6; }
-.sticky-note--definition { --paper: #ffbccb; }
-.sticky-note--thought    { --paper: #a9dcff; }
-.sticky-note--question   { --paper: #ffd0a0; }
-.sticky-note--page       { --paper: #ffe98a; }
-.sticky-note--media      { --paper: #d9c7f5; }
+.sticky-note--quote      { --paper: var(--note-quote); }
+.sticky-note--definition { --paper: var(--note-definition); }
+.sticky-note--thought    { --paper: var(--note-thought); }
+.sticky-note--question   { --paper: var(--note-question); }
+.sticky-note--page       { --paper: var(--note-page); }
+.sticky-note--media      { --paper: var(--note-media); }
 
 
 
 /* =====================================================
-   PREVIEW BUILD: Consume detail page in four columns
+   12. PREVIEW BUILD: Consume detail page in four columns
    (card as on the board | links, two columns | reference)
    ===================================================== */
 .consume-detail { overflow: hidden; display: flex; flex-direction: column; padding-bottom: 0; }   /* the red line runs down to the bottom bar */
@@ -2014,3 +2021,22 @@ html, .content, .consume, .my-mind-view, .consume-detail, .d4-links { scrollbar-
 :is(html, .content, .consume, .my-mind-view, .consume-detail, .d4-links)::-webkit-scrollbar { display: none; }
 .bottom-bar-toggle { transition: border-color var(--motion-view) var(--ease-out); }
 
+/* =====================================================
+    13. RESPONSIVE TOKENS
+    Each component keeps its own @media rules next to its desktop rules (search "@media").
+    What changes everywhere at once is a token, so those overrides are the only ones here.
+    The widths are the --bp-* tokens in section 1; media queries can't read variables, so the numbers are repeated
+    (scripts/check-site.mjs fails when they drift).
+    ===================================================== */
+@media (max-width: 1000px) {   /* --bp-wide */
+  :root {
+    --left-width: 40%;
+  }
+}
+
+@media (max-width: 800px) {   /* --bp-mobile: stack instead of split */
+  :root {
+    --gutter: var(--space-m);
+    --section-gap: var(--space-xl);
+  }
+}
