@@ -1,4 +1,4 @@
-import { $, on, showOnly, setOverlay } from '../dom.js';
+import { $, on, showOnly, setOverlay, onEscape, isTyping } from '../dom.js';
 import { get } from '../content/index.js';
 import { closeButton, hooks, isOpen, myMindToggle, modeButtons, nav, OPENABLE, overview, reader, readerContent, readerType, view } from './state.js';
 import { renderCollections } from './collections.js';
@@ -109,11 +109,9 @@ on(view, 'keydown', event => {
 on(closeButton, 'click', goBack);
 
 // Escape does what [ CLOSE ] does on the page in front: back to the page you came from, or to the overview.
-// (Consume detail pages answer Escape themselves, js/detail.js; typing in the response box is left alone.)
-on(document, 'keydown', event => {
-  if (event.key !== 'Escape' || event.defaultPrevented || !isOpen()) return;
-  if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]')) return;
-  if (document.querySelector('.consume-detail.is-open')) return;
+// (A Consume page or the lightbox in front of it takes Escape first, see onEscape in js/dom.js; typing in the response box is left alone.)
+onEscape(2, isOpen, event => {
+  if (isTyping(event)) return;
   if (reader.classList.contains('is-open') || overview.classList.contains('is-question')) goBack();
 });
 on(readerType, 'click', closeReader);   // the section name at the top left goes straight back to the Knowledge overview

@@ -1,4 +1,4 @@
-import { $, on, esc, setOverlay } from './dom.js';
+import { $, on, esc, setOverlay, onEscape } from './dom.js';
 import { initCarousels } from './media.js';
 import { isMobile } from './breakpoints.js';
 
@@ -86,4 +86,4 @@ on(document, 'mouseover', event => {
 });
 
 on($('.close-btn', modal), 'click', closeLightbox);
-on(document, 'keydown', event => { if (event.key === 'Escape') closeLightbox(); });
+onEscape(4, () => modal.classList.contains('is-open'), closeLightbox);

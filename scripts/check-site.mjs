@@ -1,6 +1,7 @@
 // Run after editing the case studies or the layout:   node scripts/check-site.mjs
 // 1. Every project in js/project-data.js has a <section class="project" id="..."> in index.html with the same title, and the other way round.
-// 2. Every media-query width (CSS, index.html `sizes`, JS) is one of the breakpoints declared in styles.css, so a number can't drift.
+// 2. No project id starts with a prefix another part of the site routes on (#consume, #mymind).
+// 3. Every media-query width (CSS, index.html `sizes`, JS) is one of the breakpoints declared in styles.css, so a number can't drift.
 // Exits with an error code when something is wrong.
 import { readFileSync, readdirSync } from 'node:fs';
 import { PROJECTS } from '../js/project-data.js';
@@ -22,7 +23,12 @@ for (const section of sections) {
   if (!PROJECTS.some(p => p.id === section.id)) problems.push(`index.html has <section class="project" id="${section.id}"> but project-data.js has no such project`);
 }
 
-// ---- 2. breakpoints ----
+// ---- 2. addresses: a project id is the whole hash, so it can't look like the Consume or Knowledge ones ----
+for (const project of PROJECTS) {
+  if (/^(consume|mymind)/.test(project.id)) problems.push(`"${project.id}": a project id can't start with "consume" or "mymind", those addresses belong to Consume and Knowledge (js/dom.js)`);
+}
+
+// ---- 3. breakpoints ----
 const token = name => parseFloat(css.match(new RegExp(`${name}:\\s*(\\d+)px`))?.[1]);
 const mobile = token('--bp-mobile'), phone = token('--bp-phone');
 if (!mobile || !phone) problems.push('styles.css must declare --bp-mobile and --bp-phone in :root');

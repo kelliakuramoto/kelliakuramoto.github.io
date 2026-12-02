@@ -1,12 +1,4 @@
-import { $$ } from './dom.js';
-
-// Keeps the address bar in step with the open project.
-// pushState doesn't fire hashchange, and it lets the browser Back button work.
-export function setHash(id) {
-  const next = id ? '#' + id : '';
-  if (location.hash === next) return;
-  history.pushState(null, '', location.pathname + location.search + next);
-}
+import { $$, setHash } from './dom.js';
 
 // =====================================================
 // CREATE / Consume toggle
@@ -20,7 +12,7 @@ export function setMode(mode, { url = true } = {}) {
   document.dispatchEvent(new CustomEvent('mode:changed'));   // js/knowledge/index.js closes itself on this
   // The Consume board has its own address, #consume, to copy and share (a Consume page is #consume/media/<id>, Knowledge is #mymind/...)
   if (!url) return;
-  if (mode === 'consume' && !/^#(consume|mymind)/.test(location.hash)) setHash('consume');
+  if (mode === 'consume' && !/^#(consume|mymind)/.test(location.hash)) setHash('#consume');
   else if (mode === 'create' && location.hash === '#consume') setHash('');
 }
 

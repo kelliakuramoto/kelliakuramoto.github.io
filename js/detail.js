@@ -1,4 +1,4 @@
-import { $, on, setHash } from './dom.js';
+import { $, on, setHash, onEscape } from './dom.js';
 import { get, refKey } from './content/index.js';
 import { detailHTML, detailTarget, hasDetail, peekFor } from './content/kinds.js';
 import { questionsReady } from './knowledge/questions.js';
@@ -292,8 +292,8 @@ on(document, 'click', event => {
 on(document, 'keydown', event => {
   const card = event.target.closest?.('[data-detail], .consume-detail [data-ref], .consume-link[data-ref]:not([href])');   // cards on the board, cards on the page that open Knowledge, and essay links with no web address
   if (card === event.target && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); card.click(); }
-  if (event.key === 'Escape' && isOpen() && (top().over || !document.body.classList.contains('my-mind-open'))) closeTop();
 });
+onEscape(3, () => isOpen() && (top().over || !document.body.classList.contains('my-mind-open')), () => closeTop());
 on(document, 'click', event => { if (event.target.closest('[data-detail-close]')) closeTop(); });
 // [ CONSUME ] goes straight to the board: the same as picking CONSUME in the toggle, which also closes every page and Knowledge
 on(document, 'click', event => { if (event.target.closest('[data-detail-home]')) $('.bottom-bar-btn[data-mode="consume"]').click(); });

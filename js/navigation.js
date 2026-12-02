@@ -1,9 +1,9 @@
-import { $, $$, on, esc, showOnly } from './dom.js';
+import { $, $$, on, esc, showOnly, setHash, onEscape, isTyping } from './dom.js';
 import { PROJECTS } from './project-data.js';
 import { img } from './image.js';
 import { isMobile } from './breakpoints.js';
 import { animateScrollTo, backToTop } from './scroll.js';
-import { setHash, setMode } from './mode.js';
+import { setMode } from './mode.js';
 
 
 // =====================================================
@@ -63,7 +63,7 @@ function showDetail(id) {
   showView(target);
   target.dispatchEvent(new Event('backtotop:update'));
   scrollToStart(target);
-  setHash(id);
+  setHash('#' + id);
 }
 
 // Back to the overview grid
@@ -138,10 +138,7 @@ syncHover(gridItems, navLinks);
 
 
 // =====================================================
-// ESCAPE closes the open case study, like its [ CLOSE ] (the lightbox, Knowledge and the Consume pages answer Escape themselves)
-document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape' || e.defaultPrevented || document.body.classList.contains('my-mind-open')) return;
-  if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) return;
-  if (document.querySelector('.modal:not([aria-hidden="true"]), .consume-detail.is-open')) return;
-  document.querySelector('.project.is-open .close-btn:not(.back-to-top)')?.click();
+// ESCAPE closes the open case study, like its [ CLOSE ] (the layers in front of it, see onEscape in js/dom.js, take Escape first)
+onEscape(1, () => !!document.querySelector('.project.is-open'), event => {
+  if (!isTyping(event)) document.querySelector('.project.is-open .close-btn:not(.back-to-top)')?.click();
 });
