@@ -1,4 +1,5 @@
-import { $, on, showOnly, setOverlay, onEscape, isTyping } from '../dom.js';
+import { $, on, showOnly, setOverlay } from '../dom.js';
+import { onEscape, isTyping } from '../escape.js';
 import { get } from '../content/index.js';
 import { closeButton, hooks, isOpen, myMindToggle, modeButtons, nav, OPENABLE, overview, reader, readerContent, readerType, view } from './state.js';
 import { renderCollections } from './collections.js';

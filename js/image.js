@@ -19,7 +19,7 @@ export function imgAttrs(src, { sizes = DEFAULT_SIZES, lazy = true } = {}) {
 }
 
 // An <img> tag: img('images/a.png', { alt: 'A screen', sizes: '100vw' }). A picture without copies still renders, as a plain <img>.
-export function img(src, { alt = '', ...options } = {}) {
+export function img(src, { alt = '', className = '', ...options } = {}) {
   const attrs = imgAttrs(src, options) || `src="${esc(src)}"${options.lazy === false ? '' : ' loading="lazy"'} decoding="async"`;
-  return `<img ${attrs} alt="${esc(alt)}">`;
+  return `<img ${className ? `class="${esc(className)}" ` : ''}${attrs} alt="${esc(alt)}">`;
 }

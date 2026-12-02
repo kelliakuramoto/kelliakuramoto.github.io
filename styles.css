@@ -109,6 +109,7 @@ Breakpoints override tokens (see section 10) instead of overriding rules.
 
   /* Lines, focus, layout */
   --line-width: 0.08rem;
+  --rule: var(--line-width) solid var(--line);      /* the red lines */
   --focus-ring: 0.125rem solid var(--hover);
   --focus-offset: 0.2rem;
   --left-width: 32%;
@@ -365,11 +366,16 @@ body.my-mind-open :is(.layout, .consume) {
   width: var(--left-width);
   height: 100%;
   flex-shrink: 0;
-  padding: var(--gutter);
+  padding-block: var(--gutter);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   border-right: var(--line-width) solid var(--line);
+}
+
+/* Everything in the sidebar keeps the gutter beside it, so a line can run the full width of the sidebar */
+.sidebar > div > * {
+  padding-inline: var(--gutter);
 }
 
 .sidebar nav {
@@ -403,6 +409,8 @@ body.my-mind-open :is(.layout, .consume) {
 /* About text: name, job and city each get their own accent */
 .about {
   margin-bottom: var(--space-l);
+  padding-bottom: var(--space-l);
+  border-bottom: var(--rule);   /* the red line between the intro and the questions */
 }
 
 .about-name {
@@ -465,12 +473,14 @@ body.my-mind-open :is(.layout, .consume) {
     position: relative;
     width: 100%;
     height: auto;
+    padding-block: var(--grid-gap) calc(var(--grid-gap) - var(--space-s));   /* the same space as the gap between tiles (each link has its own space-s below it) */
     border-right: 0;
     border-bottom: var(--line-width) solid var(--line);
   }
 
   .content {
     height: auto;
+    padding-top: var(--grid-gap);   /* the same space under the red line as between the tiles */
     overflow-y: visible;
   }
 }
@@ -2034,9 +2044,8 @@ html, .content, .consume, .my-mind-view, .consume-detail, .d4-links { scrollbar-
   }
 }
 
-@media (max-width: 800px) {   /* --bp-mobile: stack instead of split */
+@media (max-width: 800px) {   /* --bp-mobile: stack instead of split (the gutter stays the same as on desktop, so the sides match the top and bottom) */
   :root {
-    --gutter: var(--space-m);
     --section-gap: var(--space-xl);
   }
 }

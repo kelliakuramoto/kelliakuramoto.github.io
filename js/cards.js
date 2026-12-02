@@ -1,4 +1,5 @@
 import { esc, seededRandom } from './dom.js';
+import { img } from './image.js';
 
 // =====================================================
 // Shared card components
@@ -7,6 +8,10 @@ import { esc, seededRandom } from './dom.js';
 //   href   makes the whole card an external link
 //   attrs  extra HTML attributes for the card element (e.g. data-* hooks)
 // =====================================================
+
+// How wide a cover or photo is on screen, for the browser to pick a file size: a quarter of the screen in the board's columns, the whole screen in one column.
+const CARD_SIZES = '(min-width: 800px) 25vw, 100vw';
+const COVER_SIZES = '(min-width: 800px) 15vw, 56vw';   // a book cover is 56% of its card
 
 // Wraps `phrase` in <mark> inside `text`. No phrase (or no match) leaves the text plain.
 export function highlight(text, phrase) {
@@ -51,7 +56,7 @@ export function textCard({ text, label, ...options }) {
 //   sub    line under the title (default: `by`)
 export function bookCard({ title, by, sub = by, color, image, ink, ...options }) {
   const cover = image
-    ? `<img class="media-cover-img" src="${esc(image)}" alt="${esc(title)} cover">`
+    ? img(image, { className: 'media-cover-img', alt: `${title} cover`, sizes: COVER_SIZES })
     : `<div class="media-cover" style="background:${esc(color)}${ink ? `;color:${esc(ink)}` : ''}"><strong>${esc(title)}</strong><span>${esc(by)}</span></div>`;
   return wrap(`<div class="media-frame media-book">${cover}</div>${meta(title, sub)}`, options);
 }
@@ -60,8 +65,8 @@ export function bookCard({ title, by, sub = by, color, image, ink, ...options })
 export function podcastCard({ show, episode, minutes, progress, image, ...options }) {
   const percent = Math.min(100, Math.max(0, Number(progress) || 0));
   const bar = progress == null ? '' : `<div class="media-progress" role="progressbar" aria-label="Listening progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><i style="width:${percent}%"></i></div>`;
-  const img = image ? `<img src="${esc(image)}" alt="">` : '';
-  return wrap(`<div class="media-frame media-podcast">${img}${bar}</div>${meta(episode, show, minutes && `${minutes} min`)}`, options);
+  const cover = image ? img(image, { sizes: CARD_SIZES }) : '';
+  return wrap(`<div class="media-frame media-podcast">${cover}${bar}</div>${meta(episode, show, minutes && `${minutes} min`)}`, options);
 }
 
 // { src?, alt?, ratio? ("4/5"), title?, sub? }
@@ -70,8 +75,8 @@ const RATIO_OK = /^\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?$/;
 
 export function imageCard({ src, alt, ratio, title, sub, ...options }) {
   const style = RATIO_OK.test(ratio || '') ? ` style="--ratio:${esc(ratio)}"` : '';
-  const img = src ? `<img src="${esc(src)}" alt="${esc(alt || title || 'Photograph')}" loading="lazy" decoding="async">` : '';
-  return wrap(`<div class="media-frame"${style}>${img}</div>${title || sub ? meta(title, sub) : ''}`, options);
+  const picture = src ? img(src, { alt: alt || title || 'Photograph', sizes: CARD_SIZES }) : '';
+  return wrap(`<div class="media-frame"${style}>${picture}</div>${title || sub ? meta(title, sub) : ''}`, options);
 }
 
 // { title, sub?, date? (ISO, for the datetime attribute), dateLabel? (text shown), label? (small muted line above the title, e.g. 'WHAT I THINK I KNOW') }

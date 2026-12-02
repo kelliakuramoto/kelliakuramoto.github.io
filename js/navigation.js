@@ -1,4 +1,5 @@
-import { $, $$, on, esc, showOnly, setHash, onEscape, isTyping } from './dom.js';
+import { $, $$, on, esc, showOnly, setHash } from './dom.js';
+import { onEscape, isTyping } from './escape.js';
 import { PROJECTS } from './project-data.js';
 import { img } from './image.js';
 import { isMobile } from './breakpoints.js';

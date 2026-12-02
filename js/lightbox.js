@@ -1,4 +1,5 @@
-import { $, on, esc, setOverlay, onEscape } from './dom.js';
+import { $, on, esc, setOverlay } from './dom.js';
+import { onEscape } from './escape.js';
 import { initCarousels } from './media.js';
 import { isMobile } from './breakpoints.js';
 

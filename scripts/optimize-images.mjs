@@ -1,4 +1,4 @@
-// Makes responsive WebP copies of the pictures the Create view uses, and points index.html at them.
+// Makes responsive WebP copies of the pictures the Create view and the Consume board use, and points index.html at them.
 //
 //   npm run images
 //
@@ -6,7 +6,7 @@
 // - js/image-manifest.js              each picture's size and which widths exist (generated, do not edit)
 // - index.html                        every <img src="images/..."> gets srcset, sizes, width, height, loading, decoding
 //
-// Only pictures named in index.html or js/project-data.js are processed. Run it again after adding or replacing one.
+// Only pictures named in index.html, js/project-data.js or js/content/data/library.js (the Consume board's covers) are processed. Run it again after adding or replacing one.
 import { readFile, writeFile, mkdir, stat } from 'node:fs/promises';
 import { join, dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,7 +19,7 @@ const KINDS = new Set(['.png', '.jpg', '.jpeg']);
 
 const htmlPath = join(root, 'index.html');
 const html = await readFile(htmlPath, 'utf8');
-const sources = html + (await readFile(join(root, 'js/project-data.js'), 'utf8'));
+const sources = html + (await readFile(join(root, 'js/project-data.js'), 'utf8')) + (await readFile(join(root, 'js/content/data/library.js'), 'utf8'));
 const pictures = [...new Set([...sources.matchAll(/images\/[\w./ -]+?\.(?:png|jpe?g)/gi)].map(m => m[0]))].sort();
 
 const newer = async (a, b) => { try { return (await stat(a)).mtimeMs >= (await stat(b)).mtimeMs; } catch { return false; } };
@@ -29,6 +29,7 @@ let made = 0;
 for (const key of pictures) {
   const file = join(root, key);
   if (!KINDS.has(extname(file).toLowerCase())) continue;
+  if (!(await stat(file).catch(() => null))) continue;   // named in a comment or not added yet
   const { width, height } = await sharp(file).metadata();
   const widths = [...new Set([...WIDTHS.filter(w => w < width * 0.95), Math.min(width, WIDTHS.at(-1))])].sort((a, b) => a - b);
   const base = join(root, key.replace(/^images\//, 'images/opt/').replace(/\.[^.]+$/, ''));

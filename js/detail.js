@@ -1,4 +1,5 @@
-import { $, on, setHash, onEscape } from './dom.js';
+import { $, on, setHash } from './dom.js';
+import { onEscape } from './escape.js';
 import { get, refKey } from './content/index.js';
 import { detailHTML, detailTarget, hasDetail, peekFor } from './content/kinds.js';
 import { questionsReady } from './knowledge/questions.js';
