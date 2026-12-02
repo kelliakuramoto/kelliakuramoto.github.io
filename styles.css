@@ -1663,7 +1663,7 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
     width: min(64%, 48rem);
   }
 
-  /* Six columns: the overview is three sections of two columns (the essays are square previews, see js/knowledge/collections.js) */
+  /* Six columns: the overview is three sections of two columns */
   .my-mind-overview {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -1730,6 +1730,13 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   .essay-aside,
   .essay-aside.is-left {
     grid-column: 1;
+  }
+}
+
+/* One column (--bp-small, a phone): the essays and experiments take the whole width */
+@media (max-width: 500px) {
+  #myMindEssays, #myMindExperiments {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

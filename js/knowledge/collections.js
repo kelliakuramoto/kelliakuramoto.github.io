@@ -1,8 +1,7 @@
 import { $ } from '../dom.js';
 import { essayCard } from '../cards.js';
 import { all } from '../content/index.js';
-import { KIND_LABELS, cardFor, refAttrs } from '../content/kinds.js';
-import { isWide } from '../breakpoints.js';
+import { cardFor, refAttrs } from '../content/kinds.js';
 
 // =====================================================
 // COLLECTIONS: the lists on the Knowledge overview (the definitions row, essays, experiments; questions are in questions.js).
@@ -17,7 +16,6 @@ const definitionsRow = () => essayCard({
   title: 'Shortcuts to my shared language',
   sub: `${DEFINITIONS().length} concepts to help you understand my mind`,
   attrs: refAttrs({ kind: 'definition', id: DEFINITIONS()[0].id, title: 'Shortcuts to my shared language' }),
-  ...(isWide.matches && { label: KIND_LABELS.essay, className: 'media-card--preview' }),
 });
 
 export function renderInto(selector, items, toHTML) {
@@ -29,9 +27,8 @@ export function renderInto(selector, items, toHTML) {
 const newestFirst = (a, b) => (b.date || '').localeCompare(a.date || '');
 
 export function renderCollections() {
-  const essays = all('essay').sort(newestFirst).map(item => cardFor(item, true, isWide.matches)).join('');
+  const essays = all('essay').sort(newestFirst).map(item => cardFor(item)).join('');
   const root = $('#myMindEssays');
   if (root) root.innerHTML = definitionsRow() + essays;   // definitions always sit on top
   renderInto('#myMindExperiments', all('experiment'), cardFor);
 }
-isWide.addEventListener('change', renderCollections);   // squares at six columns, rows at twelve
