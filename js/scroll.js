@@ -1,0 +1,97 @@
+import { $, on } from './dom.js';
+
+const scrollArea = $('#scrollArea');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+// ---- Scroll animation ------------------------------------------
+// Same duration and ease-out as the CSS fades (--motion-view).
+// (Native smooth scrolling can't be given a duration or curve, so this is done by hand.)
+const SCROLL_MS = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--motion-view')) * 1000;
+
+// Builds an easing function from CSS-style cubic-bezier control points.
+// The curve is defined by x(t) and y(t), so Newton's method solves for the t
+// that matches the given progress x, then returns y at that t.
+function cubicBezier(x1, y1, x2, y2) {
+  const sample = (a, b, c, t) => ((a * t + b) * t + c) * t;
+  const A = [1 - 3 * x2 + 3 * x1, 3 * x2 - 6 * x1, 3 * x1];
+  const B = [1 - 3 * y2 + 3 * y1, 3 * y2 - 6 * y1, 3 * y1];
+  return x => {
+    let t = x;
+    for (let i = 0; i < 8; i++) {            // Newton's method: find t where x(t) = x
+      const err = sample(...A, t) - x;
+      const slope = (3 * A[0] * t + 2 * A[1]) * t + A[2];
+      if (Math.abs(err) < 1e-5 || slope === 0) break;
+      t -= err / slope;
+    }
+    return sample(...B, t);
+  };
+}
+// CSS `ease-out` is cubic-bezier(0, 0, 0.58, 1)
+const easeOut = cubicBezier(0, 0, 0.58, 1);
+
+// Id of the running animation frame, so it can be cancelled
+let scrollFrame;
+const stopScroll = () => cancelAnimationFrame(scrollFrame);
+
+// Let the user take over: touching or wheeling mid-animation cancels it
+['wheel', 'touchstart'].forEach(evt =>
+  window.addEventListener(evt, stopScroll, { passive: true })
+);
+on(scrollArea, 'wheel', stopScroll, { passive: true });
+
+// [ BACK TO THE TOP ] at the end of a long page: an essay, experiment or question in Knowledge, a Consume detail page, a case study.
+//   scroller  the element that scrolls (Knowledge view, or the detail page itself), or a function that returns it (a case study scrolls the page on mobile and the right panel on desktop)
+//   host      the page's content element; the button goes at the end of it, and only shows while the page is taller than the screen
+// Safe to call every time the page's content is replaced (it clears the old button first).
+const watched = new WeakSet();
+export function backToTop(scroller, host) {
+  host.querySelector(':scope > .back-to-top')?.remove();
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'close-btn back-to-top';
+  button.textContent = '[ BACK TO THE TOP ]';
+  button.hidden = true;
+  const area = () => (typeof scroller === 'function' ? scroller() : scroller);
+  button.addEventListener('click', () => animateScrollTo(area(), 0));
+  host.append(button);
+  const update = () => {
+    const button = host.querySelector(':scope > .back-to-top');
+    if (!button) return;
+    const el = area() === window ? document.scrollingElement : area();
+    const top = el === document.scrollingElement ? 0 : el.getBoundingClientRect().top;
+    button.hidden = true;   // measured without the button, so it can't cause its own appearance
+    // Where the content itself ends, not the empty padding under it (which can make a short page scroll a little): taller than the screen?
+    const bottom = host.getBoundingClientRect().bottom - parseFloat(getComputedStyle(host).paddingBottom) - top + el.scrollTop;
+    button.hidden = bottom <= el.clientHeight;
+  };
+  update();
+  if (!watched.has(host)) {   // content (images, balancing, fonts) and the window change the height after the page is drawn
+    watched.add(host);
+    const observer = new ResizeObserver(update);
+    observer.observe(host);
+    observer.observe(typeof scroller === 'function' ? document.documentElement : scroller);
+    if (typeof scroller === 'function') observer.observe(scrollArea);
+    host.addEventListener('backtotop:update', update);
+  }
+}
+
+// Animate `container` (the window, or the scrollable right panel) to `top`
+export function animateScrollTo(container, top) {
+  const isWindow = container === window;
+  const read  = () => (isWindow ? window.scrollY : container.scrollTop);
+  const write = y => (isWindow ? window.scrollTo(0, y) : (container.scrollTop = y));
+
+  const start  = read();
+  const change = top - start;
+
+  stopScroll();
+  if (reduceMotion.matches || Math.abs(change) < 1) { write(top); return; }
+
+  const t0 = performance.now();
+  const step = now => {
+    const p = Math.min((now - t0) / SCROLL_MS, 1);
+    write(start + change * easeOut(p));
+    if (p < 1) scrollFrame = requestAnimationFrame(step);
+  };
+  scrollFrame = requestAnimationFrame(step);
+}

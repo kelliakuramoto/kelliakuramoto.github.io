@@ -95,6 +95,10 @@ Breakpoints override tokens (see section 10) instead of overriding rules.
   --board-col-min: 14rem;
   --section-gap: calc(var(--space-xl) * 1.5);       /* space between projects */
 
+  /* Breakpoints. @media can't read var(), so the CSS repeats these numbers (scripts/check-site.mjs fails if they drift); js/breakpoints.js reads them from here */
+  --bp-mobile: 800px;                               /* at or below this the layout stacks (the 800px and 801px media queries) */
+  --bp-phone: 440px;                                /* a phone: used by JS only */
+
   /* Lines, focus, layout */
   --line-width: 0.08rem;
   --focus-ring: 0.125rem solid var(--hover);
@@ -440,6 +444,7 @@ body.my-mind-open :is(.layout, .consume) {
 :where(.content :is(img, .media)) {
   display: block;
   width: 100%;
+  height: auto;   /* the width / height attributes on <img> only reserve space (npm run images); the picture keeps its own shape */
   margin-block: var(--space-l);
   background: var(--surface);
 }
@@ -533,10 +538,13 @@ body.my-mind-open :is(.layout, .consume) {
   opacity: 1;
 }
 
-/* Case study: rows stack in .case-study-grid; each row splits into --cols columns (set inline in the HTML) */
+/* Case study: rows stack in .case-study-grid; each row splits into --cols columns (one by default; add case-study-row--2 or --4 in the HTML) */
 .case-study-row {
   grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
 }
+.case-study-row--2 { --cols: 2; }
+.case-study-row--4 { --cols: 4; }
+.case-study-row--sm-2 { --cols-sm: 2; }   /* on mobile this row uses 2 columns instead (see the 800px block) */
 
 .case-study-row > * {
   min-width: 0;
@@ -1993,8 +2001,9 @@ html.dot-active * {
 
 /* Scrolling any page: the bar's top line turns light gray and a red line fills along it to show progress */
 .bottom-bar-toggle::before {
-  content: ""; position: absolute; left: 0; right: 0; top: calc(var(--line-width) * -1); height: var(--line-width);
-  background: var(--line); transform-origin: left; transform: scaleX(0); opacity: 0; pointer-events: none;
+  content: ""; position: absolute; left: 0; right: 0; top: calc(var(--line-width) * -1); height: 0;
+  border-top: var(--line-width) solid var(--line);   /* a border, not a background: it snaps to the same pixel width as the bar's own red line */
+  transform-origin: left; transform: scaleX(0); opacity: 0; pointer-events: none;
   transition: opacity var(--motion-view) var(--ease-out);   /* fades in and out with the page, like every other open and close */
 }
 body.is-scrollable .bottom-bar-toggle::before { opacity: 1; transform: scaleX(var(--page-p, 0)); }

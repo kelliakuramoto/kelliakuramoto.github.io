@@ -3,7 +3,8 @@ import { get, refKey } from './content/index.js';
 import { detailHTML, detailTarget, hasDetail, peekFor } from './content/kinds.js';
 import { questionsReady } from './knowledge/questions.js';
 import { PROJECTS } from './project-data.js';
-import { backToTop, projectTile } from './navigation.js';
+import { projectTile } from './navigation.js';
+import { backToTop } from './scroll.js';
 
 // =====================================================
 // CONSUME DETAIL PAGE

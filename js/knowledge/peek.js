@@ -1,5 +1,6 @@
 import { $, on } from '../dom.js';
-import { isMobile, isPhone, projectTile } from '../navigation.js';
+import { projectTile } from '../navigation.js';
+import { isMobile, isPhone } from '../breakpoints.js';
 import { PROJECTS } from '../project-data.js';
 import { get } from '../content/index.js';
 import { peekFor } from '../content/kinds.js';

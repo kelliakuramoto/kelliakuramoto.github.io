@@ -1,7 +1,8 @@
 import { $, $$, esc, formatDate, on, showOnly } from '../dom.js';
 import { flashCard } from '../cards.js';
 import { pageBlocks } from '../blocks.js';
-import { animateScrollTo, backToTop, isMobile } from '../navigation.js';
+import { animateScrollTo, backToTop } from '../scroll.js';
+import { isMobile } from '../breakpoints.js';
 import { connections, get, refKey } from '../content/index.js';
 import { parseRef, resolve } from '../content/graph.js';
 import { richText } from '../content/richtext.js';

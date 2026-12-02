@@ -1,6 +1,6 @@
 import { $, on, esc, setOverlay } from './dom.js';
 import { initCarousels } from './media.js';
-import { isMobile } from './navigation.js';
+import { isMobile } from './breakpoints.js';
 
 // =====================================================
 // Lightbox: the one enlarge interaction for the whole site
