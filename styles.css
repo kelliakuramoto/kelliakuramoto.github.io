@@ -663,6 +663,22 @@ body.my-mind-open :is(.layout, .consume) {
   }
 }
 
+/* Image + text pairs (add case-study-row--stack-wide): stacked in the six-column layout (801px to 1000px), side by side at two columns (501px to 800px),
+   and stacked again at one column (500px and below, see the small-phone rules below) */
+@media (min-width: 801px) and (max-width: 1000px) {
+  .case-study-row--stack-wide {
+    grid-template-columns: 1fr;
+  }
+
+  /* a row that lists its text before its image shows each image first, as it does on phones */
+  .case-study-row--stack-wide.case-study-row--image-first-sm > :nth-child(1) { order: 2; }
+  .case-study-row--stack-wide.case-study-row--image-first-sm > :nth-child(2) { order: 1; }
+  .case-study-row--stack-wide.case-study-row--image-first-sm > :nth-child(3) { order: 4; }
+  .case-study-row--stack-wide.case-study-row--image-first-sm > :nth-child(4) { order: 3; }
+  .case-study-row--stack-wide.case-study-row--image-first-sm > :nth-child(5) { order: 6; }
+  .case-study-row--stack-wide.case-study-row--image-first-sm > :nth-child(6) { order: 5; }
+}
+
 /* Small phones: one column */
 @media (max-width: 500px) {
   .project-grid,
@@ -1699,10 +1715,12 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
+  /* The text and its (empty) preview column share one row; otherwise the preview column takes the first row and the row gap pushes the text down */
   .essay > :first-child,
   .essay-aside,
   .essay-aside.is-left {
     grid-column: 2 / span 4;
+    grid-row: 1;
   }
 }
 
