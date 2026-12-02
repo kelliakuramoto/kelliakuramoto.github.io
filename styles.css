@@ -90,16 +90,20 @@ Breakpoints override tokens (see section 10) instead of overriding rules.
   --space-xs: 0.25rem;
   --space-s: 0.5rem;
   --space-m: 1rem;
-  --card-pad: 1.5rem;                               /* space between the outline and the text of an outlined card: definition, essay, question */
+  --card-pad: var(--space-m);                       /* space between the outline and the text of an outlined card: definition, essay, question */
   --space-l: 2rem;
   --space-xl: 4rem;
 
   /* Spacing roles: components use these; breakpoints change these */
+  /* Which to use: --label-gap a label or title to its text; --header-gap a section header to its content; --grid-gap between cards, tiles, columns and blocks;
+     --gutter a page edge; --section-gap between major sections; --card-pad inside an outlined card. --grid-gap and --gutter are both 2rem today, but mean different things. */
   --gutter: var(--space-l);                         /* padding of every full-height panel */
   --grid-gap: var(--space-l);                       /* gap between cards, tiles and columns */
   --board-cols: 4;                                  /* the Consume board's columns: up to this many, none narrower than the minimum (the Consume detail page uses the same count, see js/detail.js) */
   --board-col-min: 14rem;
   --section-gap: calc(var(--space-xl) * 1.5);       /* space between projects */
+  --label-gap: var(--space-s);                      /* a label or title to the text under it: case-study labels, tile captions */
+  --header-gap: var(--space-m);                     /* a section header to its content, on every page */
 
   /* Breakpoints. @media can't read var(), so the CSS repeats these numbers (scripts/check-site.mjs fails if they drift); js/breakpoints.js reads them from here */
   --bp-mobile: 800px;                               /* at or below this the layout stacks (the 800px and 801px media queries) */
@@ -178,7 +182,7 @@ strong {
 }
 
 ol {
-  margin: var(--space-s) 0 0;
+  margin: var(--label-gap) 0 0;
 }
 
 video {
@@ -616,7 +620,7 @@ body.my-mind-open :is(.layout, .consume) {
 }
 
 .grid-caption .grid-desc {
-  margin: calc(var(--space-s) / 2) 0 0;
+  margin: var(--label-gap) 0 0;
   color: var(--caption-text);
 }
 
@@ -637,7 +641,7 @@ body.my-mind-open :is(.layout, .consume) {
 }
 
 .case-study-row h4 {
-  margin: 0 0 var(--space-s);
+  margin: 0 0 var(--label-gap);
   font-size: var(--text-heading);
   font-weight: var(--font-regular);
   color: var(--project-color, var(--text));
@@ -723,11 +727,11 @@ body.my-mind-open :is(.layout, .consume) {
 .media-card[data-ref^="essay:"],
 .media-card[data-ref^="definition:"],
 .media-card[data-ref^="question:"] {
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-m);
 }
 
 .media-frame {
-  margin: 0 0 var(--space-s);
+  margin: 0 0 var(--label-gap);
 }
 
 .media-frame:last-child {
@@ -761,7 +765,7 @@ body.my-mind-open :is(.layout, .consume) {
 
 .media-essay-copy {
   display: grid;
-  gap: var(--space-s);
+  gap: var(--label-gap);
   min-width: 0;
 }
 
@@ -825,7 +829,7 @@ body.my-mind-open :is(.layout, .consume) {
 .media-question-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-s);
+  gap: var(--label-gap);
   min-width: 0;
 }
 
@@ -1024,7 +1028,7 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 /* A list or numbered-list block inside a thought: the essay's list, in handwriting on the thought's sheet */
 .media-thought .media-thought-list {
   margin: 0;
-  padding-left: 1.5em;
+  padding-left: var(--space-l);
   font-family: var(--font-hand);
   font-size: var(--text-hand);
   line-height: 1.35;
@@ -1138,7 +1142,6 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 #photoSections {
   width: 100%; 
   margin: var(--space-l) 0;
-  gap: var(--space-m);
 }
 
 .photo-board {
@@ -1155,7 +1158,7 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-m);
-  margin: 0 0 var(--space-m);
+  margin: 0 0 var(--header-gap);
   font-weight: var(--font-regular);
   text-transform: uppercase;
   color: var(--line);
@@ -1428,7 +1431,7 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 }
 
 .my-mind-column-title {
-  margin: 0 0 var(--space-l);
+  margin: 0 0 var(--header-gap);
   text-transform: uppercase;
 }
 
@@ -1486,14 +1489,14 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 }
 
 .my-mind-essay-header h1 {
-  margin: 0 0 var(--space-m);
+  margin: 0 0 var(--header-gap);
   font-size: var(--text-display);
   font-weight: var(--font-regular);
   letter-spacing: var(--tracking-tight);
 }
 
 .my-mind-deck {
-  margin: 0 0 var(--space-m);
+  margin: 0 0 var(--header-gap);
   font-size: var(--text-deck);
   color: var(--muted);
 }
@@ -1513,7 +1516,7 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 }
 
 .my-mind-inline-image figcaption {
-  margin-top: var(--space-s);
+  margin-top: var(--label-gap);
 }
 
 /* Modal: the shared fade pattern (section 3) over a dimmed page */
@@ -1583,7 +1586,7 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 }
 
 .my-mind-prose h2 {
-  margin: var(--space-l) 0 var(--space-m);
+  margin: var(--space-l) 0 var(--header-gap);
   font-size: var(--text-essay-heading);
 }
 
@@ -1726,10 +1729,12 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
     max-width: none;
   }
 
+  /* The text and its (empty) preview column share one row; otherwise the preview column takes the first row and the row gap pushes the text down */
   .essay > :first-child,
   .essay-aside,
   .essay-aside.is-left {
     grid-column: 1;
+    grid-row: 1;
   }
 }
 
@@ -1748,7 +1753,7 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 }
 
 .my-mind-divider {
-  margin: 2.5em 0;
+  margin: var(--space-l) 0;
   border: 0;
   border-top: var(--line-width) solid var(--border);
 }
@@ -1780,7 +1785,7 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 }
 
 /* What a question links to, under its responses */
-.questions-related { margin-top: var(--section-gap); }
+.questions-related { margin-top: var(--space-l); }
 
 /* The response form sits above the responses; the same gap as between cards */
 .response-form {
@@ -1998,7 +2003,7 @@ html.dot-active * {
   grid-row: 1; grid-column: 1;
   min-width: 0; min-height: 0;
   overflow-y: auto; scrollbar-width: none;
-  padding: 0 0 2rem;   /* the same bottom space as the related items, so both columns end in the same place */
+  padding: 0 0 var(--space-l);   /* the same bottom space as the related items, so both columns end in the same place */
 }
 .consume-detail-columns-card::-webkit-scrollbar, .consume-detail-columns-links::-webkit-scrollbar, .consume-detail-columns-ref::-webkit-scrollbar { display: none; }
 
@@ -2007,16 +2012,16 @@ html.dot-active * {
 
 /* [ BACK TO THE TOP ] (js/navigation.js) sits under the related items, inside the scrolling column */
 .consume-detail-columns .consume-detail-board > .back-to-top { top: 100%; left: 50%; transform: translateX(-50%); margin: var(--space-xl) 0 0; }
-.consume-detail-columns .consume-detail-board:has(> .back-to-top:not([hidden])) { margin-bottom: calc(var(--space-xl) + 3rem); }
+.consume-detail-columns .consume-detail-board:has(> .back-to-top:not([hidden])) { margin-bottom: calc(var(--space-xl) + 3rem); }   /* room for the button: --space-xl is its gap above, the 3rem is about the button's own height */
 
-.consume-detail-columns-why { margin-top: 1.5rem; }
-.consume-detail-columns-why p { margin: 0 0 1rem; color: var(--body); line-height: 1.5; white-space: pre-line; }   /* "\n" in a description becomes a line break */
+.consume-detail-columns-why { margin-top: var(--space-l); }
+.consume-detail-columns-why p { margin: 0 0 var(--space-m); color: var(--body); line-height: 1.5; white-space: pre-line; }   /* "\n" in a description becomes a line break */
 
 .consume-detail-columns-links {
   grid-row: 1; grid-column: 2 / -1;
   align-self: stretch; min-width: 0; min-height: 0;
   overflow-y: auto; scrollbar-width: none;
-  padding-bottom: 2rem;
+  padding-bottom: var(--space-l);
 }
 
 
