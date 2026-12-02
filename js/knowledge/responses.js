@@ -16,6 +16,7 @@ export const responsesSection = (q, board = '<p class="media-sub">Loading…</p>
     <button type="submit">[ SHARE ]</button>
     <p class="media-sub" role="status"></p>
   </form>
+  <h2 class="my-mind-column-title">Responses</h2>
   <div id="myMindResponses">${board}</div>`;
 
 // The responses as HTML. A question page fetches them first and fades in complete, instead of the cards popping in after the fade.

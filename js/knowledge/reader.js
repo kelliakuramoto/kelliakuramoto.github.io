@@ -1,7 +1,6 @@
-import { esc, formatDate, on, showOnly } from '../dom.js';
+import { esc, formatDate, showOnly } from '../dom.js';
 import { pageBlocks } from '../blocks.js';
 import { animateScrollTo, backToTop } from '../scroll.js';
-import { isMobile } from '../breakpoints.js';
 import { get } from '../content/index.js';
 import { richText } from '../content/richtext.js';
 import { KIND_LABELS } from '../content/kinds.js';
@@ -10,7 +9,7 @@ import { setUrl } from './urls.js';
 import { unlock } from './access.js';
 import { present } from './motion.js';
 import { enter, showReader } from './page.js';
-import { closeQuestion, openQuestion, swapRight } from './question-page.js';
+import { openQuestion } from './question-page.js';
 import { openDefinitions } from './definitions.js';
 
 // =====================================================
@@ -52,7 +51,6 @@ export function openPage(kind, id, trigger, back = null, heading = back?.heading
 function openReader(kind, id, trigger, back = null, heading = null, mention = null) {
   const item = get(kind, id);
   if (!item) return;
-  closeQuestion();
   enter({ kind, id, heading }, trigger, back);
   present(() => {
 
@@ -80,12 +78,7 @@ function openReader(kind, id, trigger, back = null, heading = null, mention = nu
   });
 }
 
-on(overview, 'click', event => {
-  if (event.target.closest('[data-question-close]')) goBack();
-});
-
 export function closeReader() {
-  if (overview.classList.contains('is-question')) { nav.current = null; nav.trail = []; setUrl('#mymind'); if (isMobile.matches) animateScrollTo(view, 0); swapRight(closeQuestion); return; }
   if (!reader.classList.contains('is-open')) return;
   nav.current = null;
   nav.trail = [];

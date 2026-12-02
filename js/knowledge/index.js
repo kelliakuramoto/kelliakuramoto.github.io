@@ -7,7 +7,6 @@ import { questionsReady } from './questions.js';
 import { LAYER_MS, instant } from './motion.js';
 import { hashFor, setUrl } from './urls.js';
 import { closeReader, goBack, openPage } from './reader.js';
-import { closeQuestion } from './question-page.js';
 import './peek.js';
 
 // =====================================================
@@ -42,7 +41,7 @@ function resetAfterClose() {
   nav.returnFocus?.focus?.({ preventScroll: true });
   setTimeout(() => {
     if (isOpen()) return;                             // reopened in the meantime
-    instant(() => { closeQuestion(); showOnly([overview, reader], overview); });
+    instant(() => showOnly([overview, reader], overview));
     view.scrollTop = 0;
   }, LAYER_MS + 50);
 }
@@ -114,7 +113,7 @@ on(closeButton, 'click', goBack);
 // (A Consume page or the lightbox in front of it takes Escape first, see onEscape in js/dom.js; typing in the response box is left alone.)
 onEscape(2, isOpen, event => {
   if (isTyping(event)) return;
-  if (reader.classList.contains('is-open') || overview.classList.contains('is-question')) goBack();
+  if (reader.classList.contains('is-open')) goBack();
 });
 on(readerType, 'click', closeReader);   // the section name at the top left goes straight back to the Knowledge overview
 on(myMindToggle, 'click', requestKnowledge);
@@ -159,7 +158,7 @@ async function routeFromHash() {
   const allowed = found && OPENABLE.has(kind);
 
   if (!allowed) {
-    if (reader.classList.contains('is-open') || overview.classList.contains('is-question')) closeReader();   // a question's page is not the reader: Back must close it too
+    if (reader.classList.contains('is-open')) closeReader();
     setUrl('#mymind', { replace: true });
     setKnowledge(true);
     return;

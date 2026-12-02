@@ -1772,43 +1772,8 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   column-gap: var(--grid-gap);
 }
 
-/* A question: the overview stays as it is. Its first column is the question list (the open one bold, like the Definitions list),
-   the essays and experiments columns step aside, and the form and responses fill the columns to the right */
-.my-mind-overview .questions-main { grid-column: 2 / -1; opacity: 0; visibility: hidden; pointer-events: none; max-height: 0; overflow: hidden;
-  transition: none; }
-.my-mind-overview.is-question .questions-main { opacity: 1; visibility: visible; pointer-events: auto; max-height: none; overflow: visible; }
-.my-mind-overview.is-question > .my-mind-column:not(:first-child):not(.questions-main) { opacity: 0; visibility: hidden; pointer-events: none; max-height: 0; overflow: hidden;
-  transition: none; }
-.my-mind-overview .questions-main .response-board { columns: 2 14rem; }
-/* Four columns like the Consume board: the question list, the form and responses in two, and what the question links to in the fourth */
-.my-mind-overview .questions-main { display: grid; grid-template-columns: subgrid; column-gap: var(--grid-gap); align-content: start; }
-.questions-main > .questions-bar { grid-column: 1 / -1; }
-.questions-linked { display: flex; flex-direction: column; gap: var(--grid-gap); min-width: 0; }
-.questions-linked > .media-card { margin: 0; }
-.questions-responses { min-width: 0; }
-.my-mind-overview [data-ref^="question:"].active { font-weight: var(--font-medium); color: var(--hover); }
-/* the [ CLOSE ] sits in the heading row, so the form starts level with the first question */
-.questions-bar { display: flex; justify-content: flex-end; }
-.questions-bar .close-btn { font-weight: var(--font-light); }   /* the same weight as every other [ CLOSE ] */
-/* With a question open the list stays put and only the responses scroll (the scroll line in the bottom bar follows them), like a Consume detail page */
-@media (min-width: 801px) {
-  /* the question area sits in the same cells as the two columns it replaces, so they crossfade in place */
-  .my-mind-overview > .my-mind-column { grid-row: 1; }
-  .my-mind-overview .questions-main { grid-row: 1; }
-  .my-mind-overview > .my-mind-column:nth-child(1) { grid-column: 1; }
-  .my-mind-overview > .my-mind-column:nth-child(2) { grid-column: 2; }
-  .my-mind-overview > .my-mind-column:nth-child(3) { grid-column: 3; }
-  .my-mind-view:has(.my-mind-overview.is-question) { overflow: hidden; padding-bottom: 0; }
-  .my-mind-overview.is-question.is-open { height: 100%; grid-template-rows: minmax(0, 1fr); }
-  .my-mind-overview.is-question > .my-mind-column:first-child,
-  .my-mind-overview.is-question > .questions-main { align-self: stretch; min-height: 0; overflow-y: auto; scrollbar-width: none; padding-bottom: 2rem; }
-  .my-mind-overview.is-question > .my-mind-column:first-child::-webkit-scrollbar,
-  .my-mind-overview.is-question > .questions-main::-webkit-scrollbar { display: none; }
-}
-@media (max-width: 800px) {
-  .my-mind-overview .questions-main { grid-column: 1 / -1; }
-  .my-mind-overview.is-question > .my-mind-column:not(:first-child):not(.questions-main) { display: none; }
-}
+/* What a question links to, under its responses */
+.questions-related { margin-top: var(--section-gap); }
 
 /* The response form sits above the responses; the same gap as between cards */
 .response-form {

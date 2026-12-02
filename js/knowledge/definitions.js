@@ -8,7 +8,6 @@ import { DEFINITIONS } from './collections.js';
 import { present } from './motion.js';
 import { hashFor, setUrl } from './urls.js';
 import { enter, showReader } from './page.js';
-import { closeQuestion } from './question-page.js';
 
 // =====================================================
 // DEFINITIONS: the deck of flash cards, with the term's origin and an example beside it.
@@ -61,7 +60,6 @@ const definitionsPage = start => `
   </div>`;
 
 export function openDefinitions(id, trigger, back = null) {
-  closeQuestion();
   const start = Math.max(0, DEFINITIONS().findIndex(term => term.id === id));
   enter({ kind: 'definition', id }, trigger, back);
   present(() => {
