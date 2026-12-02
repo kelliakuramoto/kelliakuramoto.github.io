@@ -8,7 +8,9 @@ import { view } from './state.js';
 
 // ---- Peek beside the essay (previews are drawn by peekFor in js/content/kinds.js) --------------------------------------
 // Hovering (or focusing) a link in the essay, or in a thought on a Consume detail page, shows a small preview of what it points at, level with the link.
-// On mobile (no room beside the essay) CSS floats it above the toggle bar instead. At six columns and under it sits right above the cursor, over the text.
+// At six columns and under there is no side column, so the preview is attached to the cursor instead: above it, below it, to its right or to its left,
+// whichever has room (placeBeside), over the text.
+const CURSOR_GAP_REM = 1;   // the space between the cursor (or the link, for the keyboard) and the preview, which also clears the cursor's own size
 const PEEK_LINKS = '.ref-link, [data-project]';
 const peekColumn = link => $('.consume-peek', link.closest('.essay') || document);   // the preview column beside the page the link is on
 
@@ -24,6 +26,25 @@ const peekCard = link => {
   return item && peekFor(item, link.dataset.block);
 };
 
+const clamp = (value, low, high) => Math.max(low, Math.min(value, Math.max(low, high)));   // `high` never goes below `low`, so a card bigger than the room sits at the top left
+
+// Where a card of `size` goes next to `target` ({ left, top, right, bottom }: the cursor, or the link itself for the keyboard), kept inside `bounds`.
+// It takes the first side with room for the whole card, in the order above, below, right, left, so the card never covers the target.
+// If no side has room it takes the one with the most. Returns the card's top-left corner in screen coordinates.
+const SIDES = ['above', 'below', 'right', 'left'];
+
+function placeBeside(target, size, bounds, gap) {
+  const room = { above: target.top - bounds.top, below: bounds.bottom - target.bottom, right: bounds.right - target.right, left: target.left - bounds.left };
+  const needs = { above: size.height, below: size.height, right: size.width, left: size.width };
+  const side = SIDES.find(name => room[name] - gap >= needs[name])
+    || SIDES.reduce((best, name) => room[name] > room[best] ? name : best);
+  // above and below are centred on the target across; right and left are level with it
+  const centreX = (target.left + target.right) / 2, centreY = (target.top + target.bottom) / 2;
+  const x = side === 'right' ? target.right + gap : side === 'left' ? target.left - gap - size.width : centreX - size.width / 2;
+  const y = side === 'above' ? target.top - gap - size.height : side === 'below' ? target.bottom + gap : centreY - size.height / 2;
+  return { x: clamp(x, bounds.left, bounds.right - size.width), y: clamp(y, bounds.top, bounds.bottom - size.height) };
+}
+
 function showPeek(link, event) {
   if (isPhone.matches && link.closest('#myMindReaderContent')) return;   // phones: no preview on an essay or experiment, a tap just follows the link
   const peek = peekColumn(link);
@@ -37,16 +58,25 @@ function showPeek(link, event) {
   const half = box => box.left + box.width / 2;
   aside.classList.toggle('is-left', !!column && !!spot && !isWide.matches
     && half(spot) < half(column.getBoundingClientRect()) - 1);
-  // Keep the card on screen: level with the link, but never above the top or below the bottom of the view
+  // Keep the card on screen, a rem inside the view
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-  const box = (link.closest('.consume-detail') || view).getBoundingClientRect();
+  const frame = (link.closest('.consume-detail') || view).getBoundingClientRect();
+  const bounds = { left: frame.left + rem, top: frame.top + rem, right: frame.right - rem, bottom: frame.bottom - rem };
   const room = aside.getBoundingClientRect(), rects = link.getClientRects();
-  // Six columns and under: right above the cursor (a link reached with the keyboard has no cursor: its first line stands in), below it when there is no room above, kept inside the text
-  const at = event?.type === 'mouseover' ? { x: event.clientX, top: event.clientY, bottom: event.clientY + rem } : { x: rects[0].left, top: rects[0].top, bottom: rects[rects.length - 1].bottom };
-  const wanted = !isWide.matches ? rects[0].top : at.top - rem - peek.offsetHeight < box.top + rem ? at.bottom + rem : at.top - rem - peek.offsetHeight;
-  const y = Math.max(box.top + rem, Math.min(wanted, box.bottom - peek.offsetHeight - rem));
-  peek.style.top = `${y - room.top}px`;
-  peek.style.left = isWide.matches ? `${Math.max(0, Math.min(at.x - room.left - peek.offsetWidth / 2, room.width - peek.offsetWidth))}px` : '';
+  const size = { width: peek.offsetWidth, height: peek.offsetHeight };
+  if (isWide.matches) {
+    // Six columns and under: attached to the cursor (a link reached with the keyboard has no cursor: the link itself stands in)
+    const target = event?.type === 'mouseover'
+      ? { left: event.clientX, right: event.clientX, top: event.clientY, bottom: event.clientY + rem }   // the pointer's tip, and its own height below it
+      : link.getBoundingClientRect();
+    const { x, y } = placeBeside(target, size, bounds, CURSOR_GAP_REM * rem);
+    peek.style.top = `${y - room.top}px`;
+    peek.style.left = `${x - room.left}px`;
+  } else {
+    // Beside the text: in the side column, level with the link
+    peek.style.top = `${clamp(rects[0].top, bounds.top, bounds.bottom - size.height) - room.top}px`;
+    peek.style.left = '';
+  }
   peek.classList.add('is-visible');
 }
 
