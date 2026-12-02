@@ -32,7 +32,7 @@ for (const project of PROJECTS) {
 const token = name => parseFloat(css.match(new RegExp(`${name}:\\s*(\\d+)px`))?.[1]);
 const [mobile, phone, small, wide] = ['--bp-mobile', '--bp-phone', '--bp-small', '--bp-wide'].map(token);
 if (![mobile, phone, small, wide].every(Boolean)) problems.push('styles.css must declare --bp-mobile, --bp-phone, --bp-small and --bp-wide in :root');
-const allowed = new Map([[mobile, '--bp-mobile'], [mobile + 1, '--bp-mobile + 1 (the min-width side)'], [phone, '--bp-phone'], [small, '--bp-small'], [wide, '--bp-wide']]);
+const allowed = new Map([[mobile, '--bp-mobile'], [mobile + 1, '--bp-mobile + 1 (the min-width side)'], [phone, '--bp-phone'], [small, '--bp-small'], [small + 1, '--bp-small + 1 (the min-width side)'], [wide + 1, '--bp-wide + 1 (the min-width side)'], [wide, '--bp-wide']]);
 const files = [['styles.css', css], ['index.html', html],
   ...readdirSync(new URL('../js/', import.meta.url), { recursive: true }).filter(f => f.endsWith('.js') && !f.includes('image-manifest')).map(f => [`js/${f}`, read(`js/${f}`)])];
 for (const [name, text] of files) {

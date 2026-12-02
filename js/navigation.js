@@ -12,7 +12,7 @@ import { setMode } from './mode.js';
 // =====================================================
 const scrollArea = $('#scrollArea');
 // One tile of the project grid. The hover preview beside an essay uses it too (js/knowledge/peek.js).
-export const projectTile = project => `<a href="#${esc(project.id)}" class="grid-item"><div class="media">${img(project.thumbnail, { alt: project.alt, sizes: '(min-width: 800px) 40vw, 100vw', lazy: false })}<div class="grid-caption"><h3>${esc(project.title)}</h3><p class="grid-desc">${esc(project.description)}</p></div></div></a>`;
+export const projectTile = project => `<a href="#${esc(project.id)}" class="grid-item"><div class="media">${img(project.thumbnail, { alt: project.alt, sizes: '(min-width: 1001px) 30vw, (min-width: 801px) 45vw, 100vw', lazy: false })}<div class="grid-caption"><h3>${esc(project.title)}</h3><p class="grid-desc">${esc(project.description)}</p></div></div></a>`;
 const navRoot = $('#projectNavItems');
 const gridRoot = $('#projectGrid');
 if (navRoot) {
@@ -136,6 +136,23 @@ function syncHover(sources, targets) {
 
 syncHover(navLinks, gridItems);
 syncHover(gridItems, navLinks);
+
+// Hovering a sidebar link whose tile is out of view: once the pointer stops, scroll the grid (the same animation as the other scrolls) to bring the tile into view.
+const HOVER_SETTLE_MS = 150;
+navLinks.forEach(link => {
+  const tile = gridItems.find(item => item.getAttribute('href') === link.getAttribute('href'));
+  if (!tile) return;
+  let timer;
+  const reveal = () => {
+    if (isMobile.matches || !projectGrid.classList.contains('is-open')) return;
+    const area = scrollArea.getBoundingClientRect(), box = tile.getBoundingClientRect();
+    if (box.top >= area.top && box.bottom <= area.bottom) return;   // already in view
+    animateScrollTo(scrollArea, scrollArea.scrollTop + box.top - area.top - (parseFloat(getComputedStyle(scrollArea).paddingTop) || 0));
+  };
+  const settle = () => { clearTimeout(timer); timer = setTimeout(reveal, HOVER_SETTLE_MS); };
+  on(link, 'mousemove', settle);
+  on(link, 'mouseleave', () => clearTimeout(timer));
+});
 
 
 // =====================================================

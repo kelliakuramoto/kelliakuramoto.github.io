@@ -112,7 +112,9 @@ Breakpoints override tokens (see section 10) instead of overriding rules.
   --rule: var(--line-width) solid var(--line);      /* the red lines */
   --focus-ring: 0.125rem solid var(--hover);
   --focus-offset: 0.2rem;
-  --left-width: 32%;
+  --home-cols: 12;                                  /* the Create page's columns: the Consume board is 4 columns of 3, Knowledge is 3 | 6 | 3, so 12 divides evenly */
+  --home-side: 4;                                   /* the sidebar takes this many columns (a third of the 12); the content gets the rest, and its two project tiles take 4 each */
+  --left-width: calc(var(--gutter) + var(--home-side) * (100% - 2 * var(--gutter) - (var(--home-cols) - 1) * var(--grid-gap)) / var(--home-cols) + (var(--home-side) - 1) * var(--grid-gap));   /* where the sidebar ends, at its red line (the photo lightbox starts there) */
   --screen-max: 1920px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -127,7 +129,9 @@ Breakpoints override tokens (see section 10) instead of overriding rules.
   --motion-fade: 0.6s;
   --motion-view: 0.8s;
   --motion-book: 900ms;
+  --motion-scroll: 1.8s;                             /* every scroll animation (js/scroll.js): slower than the fades, and eased at both ends */
   --ease-out: ease-out;
+  --ease-scroll: cubic-bezier(0.65, 0, 0.35, 1);    /* starts gently, glides, and settles gently */
   --ease-book: cubic-bezier(0.5, 0, 0.25, 1);
 }
 
@@ -137,6 +141,7 @@ Breakpoints override tokens (see section 10) instead of overriding rules.
     --motion-fade: 0s;
     --motion-view: 0s;
     --motion-book: 0ms;
+    --motion-scroll: 0s;
   }
 }
 
@@ -300,8 +305,13 @@ body[data-mode="consume"] .consume,
 
 /* CREATE: sidebar + content side by side */
 .layout {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(var(--home-cols), minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  column-gap: var(--grid-gap);
+  padding-inline: var(--gutter);   /* the same edges and gap as the Consume board and Knowledge, so the columns line up */
   height: calc(100vh - var(--toggle-h) - var(--safe-top));
+  height: calc(100dvh - var(--toggle-h) - var(--safe-top));   /* the visible height on phones, where the address bar comes and goes */
   overflow: hidden;             /* each panel scrolls itself */
 }
 
@@ -363,9 +373,9 @@ body.my-mind-open :is(.layout, .consume) {
 .sidebar {
   position: sticky;
   top: 0;
-  width: var(--left-width);
-  height: 100%;
-  flex-shrink: 0;
+  grid-column: span var(--home-side);
+  min-height: 0;
+  margin-left: calc(var(--gutter) * -1);   /* reaches the screen edge, so its red lines run the full width */
   padding-block: var(--gutter);
   display: flex;
   flex-direction: column;
@@ -439,15 +449,24 @@ body.my-mind-open :is(.layout, .consume) {
 /* Content: the only thing that scrolls on desktop */
 .content {
   position: relative;
-  flex: 1;
-  height: 100%;
-  padding: var(--gutter);
+  grid-column: span calc(var(--home-cols) - var(--home-side));
+  display: grid;
+  grid-template-columns: subgrid;   /* what is inside lines up with the page's columns */
+  grid-auto-rows: max-content;
+  align-content: start;
+  min-height: 0;
+  padding-block: var(--gutter);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
 
+.content > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
 .content section {
-  margin: 0 auto var(--section-gap);
+  margin: 0 0 var(--section-gap);   /* no auto side margins: in the content grid they would shrink the section to its content */
   scroll-margin-top: var(--gutter);
 }
 
@@ -464,14 +483,16 @@ body.my-mind-open :is(.layout, .consume) {
   }
 
   .layout {
+    display: flex;
     flex-direction: column;
     height: auto;
+    padding-inline: 0;
     overflow: visible;
   }
 
   .sidebar {
     position: relative;
-    width: 100%;
+    margin-left: 0;
     height: auto;
     padding-block: var(--grid-gap) calc(var(--grid-gap) - var(--space-s));   /* the same space as the gap between tiles (each link has its own space-s below it) */
     border-right: 0;
@@ -479,10 +500,12 @@ body.my-mind-open :is(.layout, .consume) {
   }
 
   .content {
+    display: block;
     height: auto;
-    padding-top: var(--grid-gap);   /* the same space under the red line as between the tiles */
+    padding: var(--grid-gap) var(--gutter) var(--gutter);   /* the same space under the red line as between the tiles */
     overflow-y: visible;
   }
+
 }
 
 /* Zero-specificity defaults for content: any component class below overrides them without a fight */
@@ -520,6 +543,15 @@ body.my-mind-open :is(.layout, .consume) {
   overflow: visible;
 }
 
+/* Beside the sidebar the content has no side padding of its own (the layout's is outside it), so a closed project or the grid
+   fading out sits where it was and keeps its width instead of shrinking by a gutter on each side */
+@media (min-width: 801px) {
+  .project,
+  .project-grid {
+    inset-inline: 0;
+  }
+}
+
 /* [ CONSUME ] and the Knowledge section name sit in an h2 but look like [ CLOSE ] */
 [data-detail-home],
 #myMindReaderType {
@@ -550,10 +582,9 @@ body.my-mind-open :is(.layout, .consume) {
   gap: var(--grid-gap);
 }
 
-/* Overview: 2x2 tiles */
+/* Overview: two tiles across, or one when the panel is narrower than two 15rem tiles and the gap (the same pattern as .definitions) */
 .project-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 0 auto;
+  grid-template-columns: repeat(auto-fill, minmax(max(15rem, (100% - var(--grid-gap)) / 2), 1fr));
 }
 
 .grid-item {
@@ -616,8 +647,8 @@ body.my-mind-open :is(.layout, .consume) {
   --ratio: 5 / 4;
 }
 
-/* Mobile: rows can name a smaller column count with --cols-sm (e.g. 4 columns become 2) */
-@media (max-width: 800px) {
+/* Narrow content (the six-column layout and below): rows can name a smaller column count with --cols-sm (e.g. 4 columns become 2) */
+@media (max-width: 1000px) {
   .case-study-row {
     grid-template-columns: repeat(var(--cols-sm, var(--cols, 1)), minmax(0, 1fr));
   }
@@ -2038,9 +2069,10 @@ html, .content, .consume, .my-mind-view, .consume-detail, .d4-links { scrollbar-
     The widths are the --bp-* tokens in section 1; media queries can't read variables, so the numbers are repeated
     (scripts/check-site.mjs fails when they drift).
     ===================================================== */
-@media (max-width: 1000px) {   /* --bp-wide */
+@media (max-width: 1000px) {   /* --bp-wide: six columns, half for the sidebar, so the sidebar text stays wide enough */
   :root {
-    --left-width: 40%;
+    --home-cols: 6;
+    --home-side: 3;
   }
 }
 

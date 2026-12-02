@@ -4,9 +4,10 @@ const scrollArea = $('#scrollArea');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 // ---- Scroll animation ------------------------------------------
-// Same duration and ease-out as the CSS fades (--motion-view).
+// Duration and curve are the tokens --motion-scroll and --ease-scroll in styles.css.
 // (Native smooth scrolling can't be given a duration or curve, so this is done by hand.)
-const SCROLL_MS = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--motion-view')) * 1000;
+const rootStyle = getComputedStyle(document.documentElement);
+const SCROLL_MS = parseFloat(rootStyle.getPropertyValue('--motion-scroll')) * 1000;
 
 // Builds an easing function from CSS-style cubic-bezier control points.
 // The curve is defined by x(t) and y(t), so Newton's method solves for the t
@@ -26,8 +27,8 @@ function cubicBezier(x1, y1, x2, y2) {
     return sample(...B, t);
   };
 }
-// CSS `ease-out` is cubic-bezier(0, 0, 0.58, 1)
-const easeOut = cubicBezier(0, 0, 0.58, 1);
+// The curve from --ease-scroll, written as cubic-bezier(x1, y1, x2, y2)
+const easeScroll = cubicBezier(...rootStyle.getPropertyValue('--ease-scroll').match(/-?[\d.]+/g).map(Number));
 
 // Id of the running animation frame, so it can be cancelled
 let scrollFrame;
@@ -90,7 +91,7 @@ export function animateScrollTo(container, top) {
   const t0 = performance.now();
   const step = now => {
     const p = Math.min((now - t0) / SCROLL_MS, 1);
-    write(start + change * easeOut(p));
+    write(start + change * easeScroll(p));
     if (p < 1) scrollFrame = requestAnimationFrame(step);
   };
   scrollFrame = requestAnimationFrame(step);
