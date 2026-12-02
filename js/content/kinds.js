@@ -73,13 +73,10 @@ const CARDS = {
   }),   // a question may hold [[links]]: cards show just the words
 };
 
-// 'full' in thoughts.js spans both columns on a detail page; 'three-quarters' spans them at three quarters of the width
-const widthClass = item => item.width === 'full' ? 'media-card--full' : item.width === 'three-quarters' ? 'media-card--full media-card--three-quarters' : '';
-const thoughtFor = (item, open, className = widthClass(item)) => thoughtCard({
+const thoughtFor = (item, open) => thoughtCard({
   blocks: thoughtBlocks(item), date: item.date, dateLabel: item.date && formatDate(item.date, 'short'),
   attrs: open ? thoughtAttrs(item) : '',
   format: richText,   // [[links]] in a thought work on a detail page too
-  className,
 });
 
 // A thought has no page of its own: clicking it opens the detail page of the media it belongs to (when that has one).
@@ -244,7 +241,7 @@ const attachedCards = ({ quotes, media, definitions, thoughts, questions }) => [
 ];
 
 // The detail page content, laid out like an essay: title, deck, then the attached cards.
-// The cards are written in a plain order; js/detail.js (layoutD4) places them so the columns come out as even as possible.
+// The cards are written in a plain order; js/consume-detail-columns/layout.js places them so the columns come out as even as possible.
 export function detailHTML(item) {
   const parts = detailParts(item);
   const cards = [
@@ -253,9 +250,9 @@ export function detailHTML(item) {
   ];
   const why = item.description;
   // Four columns, like the Consume board: the card as it is on the board, then the links in two columns, then room for a reference.
-  return `<div class="d4">
-    <div class="d4-card">${deskFrame(cardFor(item, false), refKey(item.kind, item.id), attachedKinds(item))}${why ? `<div class="d4-why"><p>${richText(why)}</p></div>` : ''}</div>
-    <div class="d4-links consume-detail-cards"><div class="consume-detail-board">${cards.join('')}</div></div>
-    <aside class="d4-ref" aria-label="Reference"></aside>
+  return `<div class="consume-detail-columns">
+    <div class="consume-detail-columns-card">${deskFrame(cardFor(item, false), refKey(item.kind, item.id), attachedKinds(item))}${why ? `<div class="consume-detail-columns-why"><p>${richText(why)}</p></div>` : ''}</div>
+    <div class="consume-detail-columns-links consume-detail-cards"><div class="consume-detail-board">${cards.join('')}</div></div>
+    <aside class="consume-detail-columns-ref" aria-label="Reference"></aside>
   </div>`;
 }

@@ -41,7 +41,7 @@ const marked = (words, phrase, text) => {
   return i === -1 ? text(words) : `${text(words.slice(0, i))}<mark>${text(phrase)}</mark>${text(words.slice(i + phrase.length))}`;
 };
 
-// width: 'half' (default, one Consume column), 'three-quarters' (three quarters of the text) or 'full' (the whole text) on an image or thought block
+// width: 'half' (default, one Consume column), 'three-quarters' (three quarters of the text) or 'full' (the whole text) on an image block
 const fullWidth = block => (block.width === 'full' ? ' is-full' : block.width === 'three-quarters' ? ' is-three-quarters' : '');
 
 const BLOCKS = {
@@ -84,7 +84,6 @@ const BLOCKS = {
   thought: {
     page: (block, text) => thoughtCard({
       blocks: thoughtBlocks(block), format: text, date: block.date, dateLabel: block.date && formatDate(block.date, 'short'),
-      className: fullWidth(block).trim(),
     }),
   },
 };
@@ -118,7 +117,7 @@ export function pageBlocks(blocks, { text }) {
   }
   return parts
     .map(part => part.transcript
-      ? thoughtCard({ blocks: part.transcript, format: text, className: fullWidth(part.transcript[0]).trim() })
+      ? thoughtCard({ blocks: part.transcript, format: text })
       : drawing(part.block.type, 'page', pageParagraph)(part.block, text))
     .join('');
 }

@@ -389,7 +389,7 @@ body.my-mind-open :is(.layout, .consume) {
 }
 
 .sidebar nav {
-  margin-top: var(--space-m);
+  margin-top: var(--space-l);   /* the same 2rem as between the groups (see `nav a + h3` below) */
 }
 
 /* .highlighted is set from JS while the matching grid tile is hovered */
@@ -414,6 +414,11 @@ body.my-mind-open :is(.layout, .consume) {
 .sidebar nav a.active,
 .definitions-nav a.active {
   font-weight: var(--font-medium);
+}
+
+/* A new group heading ("in Life") sits 2rem below the last question above it: the link's own bottom padding counts toward the gap */
+.sidebar nav a + h3 {
+  margin-top: calc(var(--space-l) - var(--space-s));
 }
 
 /* About text: name, job and city each get their own accent */
@@ -1102,7 +1107,7 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   white-space: pre-line;   /* "\n" in a definition becomes a line break */
 }
 
-/* Consume detail page: js/detail.js places the related items (see .d4 below); the cards react to the width of this box, not to the window */
+/* Consume detail page: js/consume-detail-columns/layout.js places the related items (see .consume-detail-columns below); the cards react to the width of this box, not to the window */
 .consume-detail-cards {
   container-type: inline-size;
 }
@@ -1601,17 +1606,15 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   grid-column: 2;
 }
 
-/* Images and thoughts in an essay are one Consume column wide (width: 'half', the default), centered in the text; width: 'full' fills the text. The text is two columns plus the gap,
-    so one column is (text width - gap) / 2. At one column they fill the text (see the mobile rules below). */
-.my-mind-prose > .my-mind-inline-image:not(.is-full, .is-three-quarters),
-.my-mind-prose > .media-card:not(.is-full, .is-three-quarters) .media-thought {
+/* Images in an essay are one Consume column wide (width: 'half', the default), centered in the text; width: 'full' fills the text. The text is two columns plus the gap,
+    so one column is (text width - gap) / 2. At one column they fill the text (see the mobile rules below). Thoughts always fill the text. */
+.my-mind-prose > .my-mind-inline-image:not(.is-full, .is-three-quarters) {
   max-width: calc((100% - var(--grid-gap)) / 2);
   margin-inline: auto;
 }
 
 /* width: 'three-quarters' sits between: three quarters of the text, centered */
-.my-mind-prose > .my-mind-inline-image.is-three-quarters,
-.my-mind-prose > .media-card.is-three-quarters .media-thought {
+.my-mind-prose > .my-mind-inline-image.is-three-quarters {
   max-width: 75%;
   margin-inline: auto;
 }
@@ -1672,9 +1675,7 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   }
 
   .my-mind-prose > .my-mind-inline-image:not(.is-full),
-  .my-mind-prose > .media-card:not(.is-full) .media-thought,
-  .my-mind-prose > .my-mind-inline-image.is-three-quarters,
-  .my-mind-prose > .media-card.is-three-quarters .media-thought {
+  .my-mind-prose > .my-mind-inline-image.is-three-quarters {
     max-width: none;
   }
 
@@ -1978,35 +1979,35 @@ html.dot-active * {
 .consume-detail { overflow: hidden; display: flex; flex-direction: column; padding-bottom: 0; }   /* the red line runs down to the bottom bar */
 .consume-detail-content { flex: 1; min-height: 0; padding-bottom: 0; }
 
-.d4 {
+.consume-detail-columns {
   height: 100%;
   display: grid;
-  grid-template-columns: repeat(var(--d4-cols, 4), minmax(0, 1fr));   /* js/detail.js sets this to the Consume board's column count */
+  grid-template-columns: repeat(var(--consume-detail-columns, 4), minmax(0, 1fr));   /* js/consume-detail-columns/layout.js sets this to the Consume board's column count */
   grid-template-rows: minmax(0, 1fr);
   column-gap: var(--grid-gap);
   max-width: var(--screen-max);
   margin: 0 auto;
 }
 
-.d4-card {
+.consume-detail-columns-card {
   grid-row: 1; grid-column: 1;
   min-width: 0; min-height: 0;
   overflow-y: auto; scrollbar-width: none;
   padding: 0 0 2rem;   /* the same bottom space as the related items, so both columns end in the same place */
 }
-.d4-card::-webkit-scrollbar, .d4-links::-webkit-scrollbar, .d4-ref::-webkit-scrollbar { display: none; }
+.consume-detail-columns-card::-webkit-scrollbar, .consume-detail-columns-links::-webkit-scrollbar, .consume-detail-columns-ref::-webkit-scrollbar { display: none; }
 
 /* the item this page is about shows no sticky notes: its connections are the cards beside it */
-.d4-card .sticky-note { display: none; }
+.consume-detail-columns-card .sticky-note { display: none; }
 
 /* [ BACK TO THE TOP ] (js/navigation.js) sits under the related items, inside the scrolling column */
-.d4 .consume-detail-board > .back-to-top { top: 100%; left: 50%; transform: translateX(-50%); margin: var(--space-xl) 0 0; }
-.d4 .consume-detail-board:has(> .back-to-top:not([hidden])) { margin-bottom: calc(var(--space-xl) + 3rem); }
+.consume-detail-columns .consume-detail-board > .back-to-top { top: 100%; left: 50%; transform: translateX(-50%); margin: var(--space-xl) 0 0; }
+.consume-detail-columns .consume-detail-board:has(> .back-to-top:not([hidden])) { margin-bottom: calc(var(--space-xl) + 3rem); }
 
-.d4-why { margin-top: 1.5rem; }
-.d4-why p { margin: 0 0 1rem; color: var(--body); line-height: 1.5; white-space: pre-line; }   /* "\n" in a description becomes a line break */
+.consume-detail-columns-why { margin-top: 1.5rem; }
+.consume-detail-columns-why p { margin: 0 0 1rem; color: var(--body); line-height: 1.5; white-space: pre-line; }   /* "\n" in a description becomes a line break */
 
-.d4-links {
+.consume-detail-columns-links {
   grid-row: 1; grid-column: 2 / -1;
   align-self: stretch; min-width: 0; min-height: 0;
   overflow-y: auto; scrollbar-width: none;
@@ -2014,38 +2015,38 @@ html.dot-active * {
 }
 
 
-.d4 { position: relative; }
-.d4-ref {
+.consume-detail-columns { position: relative; }
+.consume-detail-columns-ref {
   position: absolute; grid-row: auto; grid-column: auto;
   z-index: 3; min-width: 0;
   pointer-events: none;
   opacity: 0;
   transition: opacity var(--motion-view) var(--ease-out);   /* the same fade as the hover preview on the essay pages (.consume-peek) */
 }
-.d4-ref.is-on { opacity: 1; }
-.d4-ref:empty { display: none; }
+.consume-detail-columns-ref.is-on { opacity: 1; }
+.consume-detail-columns-ref:empty { display: none; }
 
 /* The related items fill the three columns after the card (two when narrow, one on a phone). Each is one column wide, or two when marked wide;
-   js/detail.js (layoutD4) places them. */
-.d4 .consume-detail-board { position: relative; }
-.d4 .consume-detail-board > * { position: absolute; margin: 0; }
-/* the spacing is the grid gap, set by js/detail.js: no card brings a margin of its own (a wide card's margin-top would double it) */
-.d4 .consume-detail-board > .media-card.media-card, .d4 .consume-detail-board > .media-flash.media-flash { margin: 0; }
+   js/consume-detail-columns/layout.js places them. */
+.consume-detail-columns .consume-detail-board { position: relative; }
+.consume-detail-columns .consume-detail-board > * { position: absolute; margin: 0; }
+/* the spacing is the grid gap, set by js/consume-detail-columns/layout.js: no card brings a margin of its own (a wide card's margin-top would double it) */
+.consume-detail-columns .consume-detail-board > .media-card.media-card, .consume-detail-columns .consume-detail-board > .media-flash.media-flash { margin: 0; }
 
 /* A reference link is hovered: the other related items step aside and the reference shows next to the card */
-.d4-links .consume-detail-board > * { transition: opacity var(--motion-view) var(--ease-out); }
-.d4.is-peeking .d4-links .consume-detail-board > :not(.is-peek-source) { opacity: 0; }
+.consume-detail-columns-links .consume-detail-board > * { transition: opacity var(--motion-view) var(--ease-out); }
+.consume-detail-columns.is-peeking .consume-detail-columns-links .consume-detail-board > :not(.is-peek-source) { opacity: 0; }
 /* item plus one column of related items: the item steps aside so the reference can take its column */
-.d4.is-two .d4-card { transition: opacity var(--motion-view) var(--ease-out); }
-.d4.is-two.is-peeking:not(.is-peeking-desc) .d4-card { opacity: 0; }   /* not for a link in the item's own description */
+.consume-detail-columns.is-two .consume-detail-columns-card { transition: opacity var(--motion-view) var(--ease-out); }
+.consume-detail-columns.is-two.is-peeking:not(.is-peeking-desc) .consume-detail-columns-card { opacity: 0; }   /* not for a link in the item's own description */
 
 /* One Consume column (the board's count at a phone width): the item, then its related items, stacked */
-.consume-detail:has(.d4.is-stacked) { overflow: auto; display: block; }
-.d4.is-stacked { height: auto; grid-template-rows: none; grid-template-columns: minmax(0, 1fr); row-gap: var(--grid-gap); }
-.d4.is-stacked .d4-card, .d4.is-stacked .d4-links, .d4.is-stacked .d4-ref { grid-row: auto; grid-column: 1; }
-.d4.is-stacked .d4-card { overflow: visible; margin: 0; padding: 0; max-width: none; }   /* one column: the item is the full width of the page */
-.d4.is-stacked .d4-links { overflow: visible; }
-.d4.is-stacked .d4-ref { display: none; }
+.consume-detail:has(.consume-detail-columns.is-stacked) { overflow: auto; display: block; }
+.consume-detail-columns.is-stacked { height: auto; grid-template-rows: none; grid-template-columns: minmax(0, 1fr); row-gap: var(--grid-gap); }
+.consume-detail-columns.is-stacked .consume-detail-columns-card, .consume-detail-columns.is-stacked .consume-detail-columns-links, .consume-detail-columns.is-stacked .consume-detail-columns-ref { grid-row: auto; grid-column: 1; }
+.consume-detail-columns.is-stacked .consume-detail-columns-card { overflow: visible; margin: 0; padding: 0; max-width: none; }   /* one column: the item is the full width of the page */
+.consume-detail-columns.is-stacked .consume-detail-columns-links { overflow: visible; }
+.consume-detail-columns.is-stacked .consume-detail-columns-ref { display: none; }
 
 /* Scrolling any page: the bar's top line turns light gray and a red line fills along it to show progress */
 .bottom-bar-toggle::before {
@@ -2058,8 +2059,8 @@ body.is-scrollable .bottom-bar-toggle::before { opacity: 1; transform: scaleX(va
 body.is-scrollable.is-scrolled .bottom-bar-toggle { border-top-color: var(--border); }
 
 /* No browser scrollbars anywhere: that line is the scroll bar (js/scroll-progress.js) */
-html, .content, .consume, .my-mind-view, .consume-detail, .d4-links { scrollbar-width: none; }
-:is(html, .content, .consume, .my-mind-view, .consume-detail, .d4-links)::-webkit-scrollbar { display: none; }
+html, .content, .consume, .my-mind-view, .consume-detail, .consume-detail-columns-links { scrollbar-width: none; }
+:is(html, .content, .consume, .my-mind-view, .consume-detail, .consume-detail-columns-links)::-webkit-scrollbar { display: none; }
 .bottom-bar-toggle { transition: border-color var(--motion-view) var(--ease-out); }
 
 /* =====================================================
