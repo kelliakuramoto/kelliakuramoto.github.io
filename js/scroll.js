@@ -76,6 +76,37 @@ export function backToTop(scroller, host) {
   }
 }
 
+// Puts `target` `offset` pixels below the top of `scroller` (an element that scrolls), and keeps it there while the page settles around it: pictures
+// above it load, fonts arrive, columns are placed (js/consume-detail-columns/layout.js sends 'columns:placed'). `root` is the page that holds
+// the pictures and sends those events. It gives up as soon as the reader wheels, touches or presses a key, or after a while.
+const ALIGN_MS = 10000;
+const USER_SCROLL = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+export function alignTo(scroller, target, offset, root = scroller) {
+  let done = false;
+  const images = [...root.querySelectorAll('img')].filter(img => !img.complete);
+  const stop = () => {
+    done = true;
+    clearTimeout(timer);
+    root.removeEventListener('columns:placed', align);
+    sizes.disconnect();
+    USER_SCROLL.forEach(type => scroller.removeEventListener(type, stop));
+    images.forEach(img => img.removeEventListener('load', align));
+  };
+  function align() {
+    if (done) return;
+    if (!target.isConnected) { stop(); return; }
+    scroller.scrollTo({ top: scroller.scrollTop + target.getBoundingClientRect().top - scroller.getBoundingClientRect().top - offset, behavior: 'instant' });   // instant: the page may scroll smoothly otherwise
+  }
+  const sizes = new ResizeObserver(align);   // anything above the target changing height moves it
+  [scroller, ...scroller.children].forEach(el => sizes.observe(el));
+  const timer = setTimeout(stop, ALIGN_MS);
+  images.forEach(img => img.addEventListener('load', align, { once: true }));
+  root.addEventListener('columns:placed', align);
+  USER_SCROLL.forEach(type => scroller.addEventListener(type, stop, { passive: true }));   // the reader takes over
+  document.fonts?.ready.then(align);
+  align();
+}
+
 // Animate `container` (the window, or the scrollable right panel) to `top`
 export function animateScrollTo(container, top) {
   const isWindow = container === window;

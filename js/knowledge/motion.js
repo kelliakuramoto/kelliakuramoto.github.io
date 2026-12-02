@@ -16,17 +16,22 @@ export function instant(change) {
   els.forEach(el => { el.style.transition = ''; });
 }
 
-// Page -> page while the reader is already open: fade out, swap, fade in, over the same time and ease-out
-// as the overview <-> reader crossfade. From the overview (or a hidden layer) the CSS crossfade does the work.
-export function present(render) {
-  if (!reader.classList.contains('is-open') || !isOpen() || !VIEW_MS) { render(); return; }
+// Fades `elements()` out, runs `change` while they are invisible, then fades them back in: half the time each, with the same ease-out as the
+// overview <-> reader crossfade. `elements` is a function because the change can replace them (the right-hand side of a question page).
+export function fadeSwap(elements, change) {
   const half = VIEW_MS / 2;
-  const fade = (from, to, fill) => [readerType, readerContent].map(el =>
+  const fade = (from, to, fill) => elements().map(el =>
     el.animate([{ opacity: from }, { opacity: to }], { duration: half, easing: EASE_OUT, fill }));
   const out = fade(1, 0, 'forwards');
   out[0].finished.then(() => {
-    render();
+    change();
     fade(0, 1, 'none');
     out.forEach(animation => animation.cancel());
   });
+}
+
+// Page -> page while the reader is already open: fade out, swap, fade in. From the overview (or a hidden layer) the CSS crossfade does the work.
+export function present(render) {
+  if (!reader.classList.contains('is-open') || !isOpen() || !VIEW_MS) { render(); return; }
+  fadeSwap(() => [readerType, readerContent], render);
 }

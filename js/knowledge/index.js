@@ -6,7 +6,8 @@ import { renderCollections } from './collections.js';
 import { questionsReady } from './questions.js';
 import { LAYER_MS, instant } from './motion.js';
 import { hashFor, setUrl } from './urls.js';
-import { closeQuestion, closeReader, goBack, openPage } from './reader.js';
+import { closeReader, goBack, openPage } from './reader.js';
+import { closeQuestion } from './question-page.js';
 import './peek.js';
 
 // =====================================================

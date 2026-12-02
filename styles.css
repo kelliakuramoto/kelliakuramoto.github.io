@@ -1662,12 +1662,59 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   .my-mind-reader-content {
     width: min(64%, 48rem);
   }
+
+  /* Six columns: the overview is three sections of two columns (the essays are square previews, see js/knowledge/collections.js) */
+  .my-mind-overview {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
-/* Mobile: Knowledge stacks into one column; the Consume card floats above the toggle bar instead of beside the essay */
+/* Six columns and under: the hover preview is anchored to the link (js/knowledge/peek.js), above or below it, over the text. It is two columns wide
+   (the width of a Consume board column at this size) with --space-m of white round it. */
+@media (max-width: 1000px) {
+  .essay-aside,
+  .essay-aside.is-left {
+    grid-row: 1;
+  }
+
+  .consume-peek {
+    inset-inline: auto;
+    width: calc((100% - var(--grid-gap)) / 2 + 2 * var(--space-m));
+    padding: var(--space-m);
+    background: var(--bg);
+  }
+}
+
+/* Six columns, before it stacks: an essay or experiment is four columns wide */
+@media (min-width: 801px) and (max-width: 1000px) {
+  .my-mind-reader-content {
+    width: 100%;
+    max-width: var(--screen-max);
+  }
+
+  .essay {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .essay > :first-child,
+  .essay-aside,
+  .essay-aside.is-left {
+    grid-column: 2 / span 4;
+  }
+}
+
+/* Mobile: Knowledge stacks into one column; the preview is anchored to its link, as at six columns */
 @media (max-width: 800px) {
   .my-mind-overview, .essay {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The three sections stay stacked; the essays and experiments in them sit two across (the cards bring their own space below) */
+  #myMindEssays, #myMindExperiments {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+    align-items: start;
   }
 
   .my-mind-reader-content {
@@ -1679,24 +1726,10 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
     max-width: none;
   }
 
-  /* No room beside the essay: the Consume card floats bottom right, above the toggle bar */
   .essay > :first-child,
-  .essay-aside {
-    grid-column: auto;
-  }
-
-  .essay-aside {
-    position: fixed;
-    right: var(--gutter);
-    bottom: calc(var(--toggle-h) + var(--space-m));
-    width: 50%;
-  }
-
-  .consume-peek {
-    position: static;
-    padding: var(--space-s);
-    background: var(--bg);
-    box-shadow: var(--shadow-cover);
+  .essay-aside,
+  .essay-aside.is-left {
+    grid-column: 1;
   }
 }
 
@@ -2036,6 +2069,7 @@ html.dot-active * {
 /* A reference link is hovered: the other related items step aside and the reference shows next to the card */
 .consume-detail-columns-links .consume-detail-board > * { transition: opacity var(--motion-view) var(--ease-out); }
 .consume-detail-columns.is-peeking .consume-detail-columns-links .consume-detail-board > :not(.is-peek-source) { opacity: 0; }
+
 /* item plus one column of related items: the item steps aside so the reference can take its column */
 .consume-detail-columns.is-two .consume-detail-columns-card { transition: opacity var(--motion-view) var(--ease-out); }
 .consume-detail-columns.is-two.is-peeking:not(.is-peeking-desc) .consume-detail-columns-card { opacity: 0; }   /* not for a link in the item's own description */

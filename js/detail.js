@@ -4,6 +4,7 @@ import { get, refKey } from './content/index.js';
 import { detailHTML, detailTarget, hasDetail } from './content/kinds.js';
 import { questionsReady } from './knowledge/questions.js';
 import { initDetailColumns } from './consume-detail-columns/index.js';
+import { alignTo } from './scroll.js';
 
 // =====================================================
 // CONSUME DETAIL PAGE
@@ -55,15 +56,7 @@ function scrollToItem(el, ref) {
   // On the four-column page the related items scroll in their own column; on a phone the whole page does
   const links = el.querySelector('.consume-detail-columns-links');
   const scroller = links && getComputedStyle(links).overflowY !== 'visible' ? links : el;
-  let reading = false;
-  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(type => scroller.addEventListener(type, () => { reading = true; }, { once: true, passive: true }));
-  const until = performance.now() + 1500;
-  const align = () => {
-    if (reading || !el.isConnected || performance.now() > until) return;
-    scroller.scrollTo({ top: scroller.scrollTop + card.getBoundingClientRect().top - scroller.getBoundingClientRect().top - scroller.clientHeight / 3, behavior: 'instant' });   // instant: the page may scroll smoothly otherwise
-    requestAnimationFrame(align);
-  };
-  align();
+  alignTo(scroller, card, scroller.clientHeight / 3, el);
   return true;
 }
 

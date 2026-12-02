@@ -64,6 +64,7 @@ export function layoutColumns(area) {
     const heights = best.heights;
     boardEl.dataset.colw = colW;
     boardEl.style.height = `${Math.max(0, ...heights) - gap}px`;
+    boardEl.dispatchEvent(new CustomEvent('columns:placed', { bubbles: true }));   // a page scrolled to a card lines it up again (alignTo in js/scroll.js)
   };
   let queued = false;
   const again = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; place(); }); };
