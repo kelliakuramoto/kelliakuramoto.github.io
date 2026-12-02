@@ -63,7 +63,7 @@ const CARDS = {
   }),
   experiment: (item, open) => bookCard({
     title: item.title, by: item.byline, color: item.color || '#e8e8e8', image: item.image,
-    ink: 'var(--text)', attrs: open ? refAttrs(item) : '',
+    ink: 'var(--text)', attrs: open ? refAttrs(item) : '', className: 'media-card--experiment',   // an experiment's image is a square
   }),
   thought: (item, open) => thoughtFor(item, open),
   definition: (item, open) => essayCard({ title: item.word, sub: plain(item.text.split('\n')[0]), attrs: open ? refAttrs(item) : '' }),

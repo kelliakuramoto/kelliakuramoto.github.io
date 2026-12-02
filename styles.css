@@ -944,6 +944,20 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   height: auto;
 }
 
+/* Experiments, wherever they show (overview, previews, related lists): the image is a square that fills its frame, not a portrait cover */
+.media-card--experiment .media-book {
+  --ratio: 1;
+}
+
+.media-card--experiment .media-book .media-cover,
+.media-card--experiment .media-book .media-cover-img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  box-shadow: none;
+}
+
 /* Podcast */
 .media-podcast {
   --ratio: 1;
@@ -1735,7 +1749,16 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: var(--grid-gap);
-    align-items: start;
+    align-items: stretch;   /* the cards in a row are as tall as the tallest, and the line under each sits at the bottom of the row, so every gap between rows is the same */
+  }
+
+  #myMindEssays > .media-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #myMindEssays > .media-card > .media-essay {
+    flex: 1;
   }
 
   .my-mind-reader-content {

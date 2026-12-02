@@ -155,7 +155,7 @@ export const deskFrame = (card, seed, kinds = []) => {
   // The notes sit on a layer the size of the COVER (not the whole card, which also holds the title underneath), so notes along the
   // left and right edges never run down past the cover. A cover with no known shape (a quote) uses the whole card.
   const media = root.querySelector(':scope > .media-frame');
-  const shape = media?.classList.contains('media-book') ? '4 / 5' : media?.classList.contains('media-podcast') ? '1'
+  const shape = media?.classList.contains('media-book') ? (root.classList.contains('media-card--experiment') ? '1' : '4 / 5') : media?.classList.contains('media-podcast') ? '1'
     : /--ratio:\s*([^;"]+)/.exec(media?.getAttribute('style') || '')?.[1]?.trim();
   root.insertAdjacentHTML('afterbegin', `<span class="sticky-notes"${shape ? ` style="--cover-shape:${esc(shape)}"` : ''} aria-hidden="true">${html}</span>`);
   root.classList.add('has-sticky-notes');
