@@ -1,18 +1,18 @@
 import { $ } from '../dom.js';
-import { articleCard } from '../cards.js';
+import { essayCard } from '../cards.js';
 import { all } from '../content/index.js';
 import { cardFor, refAttrs } from '../content/kinds.js';
 
 // =====================================================
-// COLLECTIONS: the lists on the Knowledge overview (the definitions row, articles, experiments; questions are in questions.js).
+// COLLECTIONS: the lists on the Knowledge overview (the definitions row, essays, experiments; questions are in questions.js).
 // =====================================================
 
 // Every definition, read from the graph each time (so a definition added to data/definitions.js just appears).
 // A function rather than a constant, because the graph is the single source of truth.
 export const DEFINITIONS = () => all('definition');
 
-// The single row that opens the definitions: the same articleCard as the articles below it
-const definitionsRow = () => articleCard({
+// The single row that opens the definitions: the same essayCard as the essays below it
+const definitionsRow = () => essayCard({
   title: 'Shortcuts to my shared language',
   sub: `${DEFINITIONS().length} concepts to help you understand my mind`,
   attrs: refAttrs({ kind: 'definition', id: DEFINITIONS()[0].id, title: 'Shortcuts to my shared language' }),
@@ -27,8 +27,8 @@ export function renderInto(selector, items, toHTML) {
 const newestFirst = (a, b) => (b.date || '').localeCompare(a.date || '');
 
 export function renderCollections() {
-  const articles = all('article').sort(newestFirst).map(item => cardFor(item)).join('');
-  const root = $('#knowledgeArticles');
-  if (root) root.innerHTML = definitionsRow() + articles;   // definitions always sit on top
-  renderInto('#knowledgeExperiments', all('experiment'), cardFor);
+  const essays = all('essay').sort(newestFirst).map(item => cardFor(item)).join('');
+  const root = $('#myMindEssays');
+  if (root) root.innerHTML = definitionsRow() + essays;   // definitions always sit on top
+  renderInto('#myMindExperiments', all('experiment'), cardFor);
 }

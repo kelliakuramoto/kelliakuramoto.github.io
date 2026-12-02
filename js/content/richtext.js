@@ -9,9 +9,9 @@ import { PROJECTS } from '../project-data.js';
 //   [[definition:free-bread]]                  link to that item; shows its default words
 //   [[book:letters-to-a-young-poet]]           media items are written by their `type` in library.js
 //   [[definition:free-bread|the free bread]]   same, but you choose the words
-//   [[article:life-is-a-sprint#INVEST in your life|the words]]   opens an essay or experiment scrolled to one of its headings (a `heading` or `subheading` block;
+//   [[essay:life-is-a-sprint#INVEST in your life|the words]]   opens an essay or experiment scrolled to one of its headings (a `heading` or `subheading` block;
 //                                              the heading is written as it reads, capitals and punctuation don't matter; the words after | are optional)
-// The kind is always written (definition, article, experiment, or a media type: book, podcast, poem, quote), the same 'kind:id' as `parent` and `links`.
+// The kind is always written (definition, essay, experiment, or a media type: book, podcast, poem, quote), the same 'kind:id' as `parent` and `links`.
 // A link without a kind, like [[free-bread]], is not turned into a link: it stays as typed and check-content.mjs reports it.
 //   [[url:https://example.com|the words]]      a link to any web page, opens in a new tab (http and https only)
 //   [[url:https://example.com]]                same, and the words are the address without https://
@@ -37,13 +37,13 @@ import { PROJECTS } from '../project-data.js';
 const DEFAULT_WORDS = {
   definition: item => item.word.toLowerCase(),
   media: item => item.title || item.episode || item.id,
-  article: item => item.title,
+  essay: item => item.title,
   experiment: item => item.title,
   question: item => item.text,
 };
 
 // Which CSS class colours the link, per kind (the styles already exist in styles.css).
-const LINK_CLASS = { definition: 'term-link', media: 'consume-link', thought: 'consume-link', article: 'essay-link', experiment: 'essay-link', question: 'essay-link' };
+const LINK_CLASS = { definition: 'term-link', media: 'consume-link', thought: 'consume-link', essay: 'essay-link', experiment: 'essay-link', question: 'essay-link' };
 
 // The default link words for an item, e.g. wordsFor(book) -> "Letters to a Young Poet".
 // Not escaped: pass it through esc() before putting it in HTML.

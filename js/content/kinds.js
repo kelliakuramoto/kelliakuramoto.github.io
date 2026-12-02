@@ -1,5 +1,5 @@
 import { esc, formatDate } from '../dom.js';
-import { articleCard, bookCard, imageCard, podcastCard, quoteCard, textCard, flashCard, deskFrame } from '../cards.js';
+import { essayCard, bookCard, imageCard, podcastCard, quoteCard, textCard, flashCard, deskFrame } from '../cards.js';
 import { thoughtCard } from '../blocks.js';
 import { all, connections, parseRef, refKey, resolve } from './graph.js';
 import { richText, URL_TOKEN, urlWords } from './richtext.js';
@@ -24,7 +24,7 @@ const plain = text => text
   .replace(/\*{1,3}(\S(?:.*?\S)?)\*{1,3}/g, '$1');   // **bold** and *italic* show as plain words
 
 // The attributes that make a card clickable, the same for EVERY kind:
-//   refAttrs(essay) -> 'data-ref="article:no-advice" tabindex="0" role="button" aria-label="Open: ..."'
+//   refAttrs(essay) -> 'data-ref="essay:no-advice" tabindex="0" role="button" aria-label="Open: ..."'
 // The single click handler in js/knowledge/index.js looks for data-ref and opens that page.
 export const refAttrs = item =>
   `data-ref="${refKey(item.kind, item.id)}" tabindex="0" role="button" aria-label="Open: ${esc(plain(item.title || item.word || item.text))}"`;
@@ -48,25 +48,25 @@ const MEDIA_CARDS = {
 // (adds data-ref); false makes it display-only (the Consume board, hover previews).
 // The small line above a preview card, by kind (also the reading page's label, see reader.js)
 export const KIND_LABELS = {
-  article: 'WHAT I THINK I KNOW',
+  essay: 'WHAT I THINK I KNOW',
   experiment: 'WHAT I WANT TO KNOW',
   question: 'WHAT I DON’T KNOW',
 };
 
 const CARDS = {
   media: item => MEDIA_CARDS[item.type](item),
-  article: (item, open, preview) => articleCard({
+  essay: (item, open, preview) => essayCard({
     title: item.title, sub: item.subheader, date: item.date,
     dateLabel: item.date && formatDate(item.date, 'short'),
     attrs: open ? refAttrs(item) : '',
-    ...(preview && { label: KIND_LABELS.article, className: 'c-card--preview' }),   // previews are squares with a label on top
+    ...(preview && { label: KIND_LABELS.essay, className: 'media-card--preview' }),   // previews are squares with a label on top
   }),
   experiment: (item, open) => bookCard({
     title: item.title, by: item.byline, color: item.color || '#e8e8e8', image: item.image,
     ink: 'var(--text)', attrs: open ? refAttrs(item) : '',
   }),
   thought: (item, open) => thoughtFor(item, open),
-  definition: (item, open) => articleCard({ title: item.word, sub: plain(item.text.split('\n')[0]), attrs: open ? refAttrs(item) : '' }),
+  definition: (item, open) => essayCard({ title: item.word, sub: plain(item.text.split('\n')[0]), attrs: open ? refAttrs(item) : '' }),
   question: (item, open, preview) => textCard({
     text: plain(item.text), attrs: open ? refAttrs(item) : '',
     ...(preview && { label: KIND_LABELS.question }),
@@ -74,7 +74,7 @@ const CARDS = {
 };
 
 // 'full' in thoughts.js spans both columns on a detail page; 'three-quarters' spans them at three quarters of the width
-const widthClass = item => item.width === 'full' ? 'c-card--full' : item.width === 'three-quarters' ? 'c-card--full c-card--three-quarters' : '';
+const widthClass = item => item.width === 'full' ? 'media-card--full' : item.width === 'three-quarters' ? 'media-card--full media-card--three-quarters' : '';
 const thoughtFor = (item, open, className = widthClass(item)) => thoughtCard({
   blocks: thoughtBlocks(item), date: item.date, dateLabel: item.date && formatDate(item.date, 'short'),
   attrs: open ? thoughtAttrs(item) : '',
@@ -93,7 +93,7 @@ const thoughtAttrs = item => {
 };
 
 // THE card for any item, whatever its kind.
-//   cardFor(essay)          clickable article row (Knowledge lists)
+//   cardFor(essay)          clickable essay row (Knowledge lists)
 //   cardFor(book, false)    plain card with no click behaviour (Consume board)
 //   cardFor(essay, true, true)   the preview version: a label on top, and a square for an essay (hover previews, Consume detail pages, "Used in a sentence")
 // Can be passed straight to .map(): items.map(cardFor) works.
@@ -115,9 +115,9 @@ export const peekFor = (item, block) => block && item.kind === 'thought'
 // Section titles for the "connected" lists, looked up as CONNECTION_LABELS[kind of the page][kind of the target].
 //   '_' is the fallback for any kind not listed. This is only copy: edit the words freely.
 const CONNECTION_LABELS = {
-  definition: { media: 'Origin', article: 'Used in a sentence', _: 'Related' },
-  media:      { article: 'Written about in', definition: 'Concepts', _: 'Related' },
-  _:          { media: 'References', definition: 'Concepts', article: 'See also', experiment: 'See also', question: 'Questions', thought: 'Thoughts', _: 'Related' },
+  definition: { media: 'Origin', essay: 'Used in a sentence', _: 'Related' },
+  media:      { essay: 'Written about in', definition: 'Concepts', _: 'Related' },
+  _:          { media: 'References', definition: 'Concepts', essay: 'See also', experiment: 'See also', question: 'Questions', thought: 'Thoughts', _: 'Related' },
 };
 
 // The heading for one group of connections, e.g. labelFor('definition', 'media') -> "Origin".
@@ -152,10 +152,10 @@ export function connectionsHTML(item, { kinds } = {}) {
 
 // ---- "Peek into my mind" ------------------------------------------------
 // Button labels by kind, used when a media item connects to more than one page.
-const PEEK_LABELS = { article: 'ESSAY', definition: 'CONCEPT', experiment: 'EXPERIMENT', question: 'QUESTION' };
+const PEEK_LABELS = { essay: 'ESSAY', definition: 'CONCEPT', experiment: 'EXPERIMENT', question: 'QUESTION' };
 
 // The buttons for the "Peek into my mind" overlay on a Consume card: one per page it connects to.
-//   peekLinks(book) -> [{ ref: 'article:no-advice', label: 'PEEK INTO MY MIND' }]
+//   peekLinks(book) -> [{ ref: 'essay:no-advice', label: 'PEEK INTO MY MIND' }]
 // An item with no connections returns [], so it gets no overlay at all.
 export function peekLinks(item) {
   const links = connections(item, { kinds: Object.keys(PEEK_LABELS) });
@@ -182,7 +182,7 @@ export function detailParts(item) {
     definitions: linked.filter(o => o.kind === 'definition'),
     thoughts: linked.filter(o => o.kind === 'thought'),
     questions: linked.filter(o => o.kind === 'question'),
-    pages: linked.filter(o => o.kind === 'article' || o.kind === 'experiment'),
+    pages: linked.filter(o => o.kind === 'essay' || o.kind === 'experiment'),
   };
 }
 

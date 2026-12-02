@@ -21,7 +21,7 @@ js/cursor.js            custom cursor (mouse only)
 js/password-gate.js     restricted content
 js/supabase.js          the Supabase client
 
-js/cards.js             the card system: image, quote, book, podcast, article, text, flash cards
+js/cards.js             the card system: image, quote, book, podcast, essay, text, flash cards
 js/blocks.js            how a block of writing is drawn, for an essay page and for a thought card (one table, BLOCKS)
 js/consume.js           the Consume board          js/detail.js   a Consume item's detail page
 
@@ -65,8 +65,8 @@ After changing content, run `node scripts/check-content.mjs`.
 ## Linking (declare once, both sides know)
 
 In any text: `[[free-bread]]`, `[[id|custom words]]`, `[[media:the-score]]` (add the prefix only if ids clash).
-To open an essay or experiment at one of its headings: `[[article:life-is-a-sprint#INVEST in your life|these words]]` (the heading is written as it reads; `node scripts/check-content.mjs` reports a heading that doesn't exist).
-On any item: `links: ['definition:operating-system', 'article:no-advice']`.
+To open an essay or experiment at one of its headings: `[[essay:life-is-a-sprint#INVEST in your life|these words]]` (the heading is written as it reads; `node scripts/check-content.mjs` reports a heading that doesn't exist).
+On any item: `links: ['definition:operating-system', 'essay:no-advice']`.
 Every link carries `data-ref="kind:id"`, so one click handler opens every kind of page and one hover handler shows every preview.
 
 ## Questions (Supabase)
@@ -74,5 +74,5 @@ Every link carries `data-ref="kind:id"`, so one click handler opens every kind o
 Questions are stored in Supabase and register into the graph after they load, so an essay can `[[link]]` to a question by its id
 (the id is the last part of the question's address: `#mymind/question/<id>`).
 A question links out the same way: write `[[book:the-score|these words]]` inside its text, or add a `links text[]` column to
-`questions` and list `book:the-score`, `article:no-advice`... in it. Either way both sides know: the question is listed on that
+`questions` and list `book:the-score`, `essay:no-advice`... in it. Either way both sides know: the question is listed on that
 Consume item's detail page, and hovering the link inside an essay or experiment previews the question.

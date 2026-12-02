@@ -4,19 +4,19 @@ import { supabase } from '../supabase.js';
 import { overview, readerContent } from './state.js';
 
 // ---- Responses (visitors) ---------------------------------------
-// A question opens in the reader like an article: the question is the title, the form sits under it,
+// A question opens in the reader like an essay: the question is the title, the form sits under it,
 // and the approved responses are thought cards below the form. Only approved responses are shown.
 
 // Responses are drawn as thought cards: the visitor's words in the Mido handwriting, with no date.
 const responseHTML = r => thoughtCard({ blocks: [{ type: 'paragraph', text: r.body }] });
 
-export const responsesSection = (q, board = '<p class="c-sub">Loading…</p>') => `
+export const responsesSection = (q, board = '<p class="media-sub">Loading…</p>') => `
   <form class="response-form" data-question-id="${esc(q.id)}">
     <textarea maxlength="1000" placeholder="Waiting for your mind to marinate..." aria-label="Your response" required></textarea>
     <button type="submit">[ SHARE ]</button>
-    <p class="c-sub" role="status"></p>
+    <p class="media-sub" role="status"></p>
   </form>
-  <div id="knowledgeResponses">${board}</div>`;
+  <div id="myMindResponses">${board}</div>`;
 
 // The responses as HTML. A question page fetches them first and fades in complete, instead of the cards popping in after the fade.
 export async function responsesBoard(questionId) {
@@ -28,7 +28,7 @@ export async function responsesBoard(questionId) {
 
 export async function loadResponses(questionId) {
   const html = await responsesBoard(questionId);
-  const target = $('#knowledgeResponses');
+  const target = $('#myMindResponses');
   if (target) target.innerHTML = html;
 }
 

@@ -6,8 +6,8 @@ const scrollable = el => el && visible(el) && /auto|scroll/.test(getComputedStyl
 function scroller() {
   const detail = [...document.querySelectorAll('.consume-detail.is-open')].pop();
   const links = detail?.querySelector('.d4-links');
-  const responses = document.querySelector('.knowledge-overview.is-question > .questions-main');   // a question's responses scroll on their own
-  const candidates = [document.body.classList.contains('knowledge-open') && responses, detail && (scrollable(links) ? links : detail), ...['#knowledgeView', '#consumeView', '#scrollArea'].map(id => document.querySelector(id))];
+  const responses = document.querySelector('.my-mind-overview.is-question > .questions-main');   // a question's responses scroll on their own
+  const candidates = [document.body.classList.contains('my-mind-open') && responses, detail && (scrollable(links) ? links : detail), ...['#myMindView', '#consumeView', '#scrollArea'].map(id => document.querySelector(id))];
   return candidates.find(scrollable) || (document.scrollingElement.scrollHeight > innerHeight + 1 ? document.scrollingElement : null);
 }
 function progress() {

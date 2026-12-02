@@ -10,7 +10,7 @@
 //           and don't change it once something links to it.
 //   url     external link (not for quotes)
 //   description  a sentence or two on why it is here, shown under the item on its Consume detail page
-//   links   ['definition:operating-system', 'article:no-advice', ...] connect it to anything.
+//   links   ['definition:operating-system', 'essay:no-advice', ...] connect it to anything.
 //           Essays that write [[book:this-id]] (the item's own `type`) are connected automatically; you don't repeat them here.
 // WHAT CONNECTIONS DO ON THE CONSUME BOARD
 //   An item with anything attached (quotes, definitions, thoughts, questions, essays, experiments) gets:

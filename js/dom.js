@@ -15,7 +15,7 @@ export const esc = value => String(value == null ? '' : value).replace(/[&<>"']/
 export const formatDate = (iso, month) =>
   new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', { month, day: 'numeric', year: 'numeric' });
 
-// Puts `next` (like '#mymind/article/x') in the address bar as a new history entry, or replaces the current one.
+// Puts `next` (like '#mymind/essay/x') in the address bar as a new history entry, or replaces the current one.
 // Does nothing when it is already there (e.g. we arrived via Back / a pasted link). Returns whether it changed.
 export function setHash(next, { replace = false } = {}) {
   if (location.hash === next) return false;

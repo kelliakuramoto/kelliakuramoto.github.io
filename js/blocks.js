@@ -32,7 +32,7 @@ const pageList = tag => (block, text) => `<${tag}>${(block.items || []).map(item
 
 const cardList = tag => ({ items = [] }, text) => {
   const lines = items.map(item => String(item).trim()).filter(Boolean);
-  return lines.length ? `<${tag} class="c-thought-list">${lines.map(line => `<li>${text(line)}</li>`).join('')}</${tag}>` : '';
+  return lines.length ? `<${tag} class="media-thought-list">${lines.map(line => `<li>${text(line)}</li>`).join('')}</${tag}>` : '';
 };
 
 // A quote's words through `text` (so [[links]] and **bold** work), with the `highlight` words marked. No match: no mark.
@@ -46,13 +46,13 @@ const fullWidth = block => (block.width === 'full' ? ' is-full' : block.width ==
 
 const BLOCKS = {
   paragraph: { page: pageParagraph, card: cardParagraph },
-  // data-heading is what a [[article:id#heading]] link scrolls to (js/knowledge/reader.js)
+  // data-heading is what a [[essay:id#heading]] link scrolls to (js/knowledge/reader.js)
   heading: { page: (block, text) => `<h2 data-heading="${anchorOf(block.text || '')}">${text(block.text || '')}</h2>` },
   subheading: { page: (block, text) => `<h3 data-heading="${anchorOf(block.text || '')}">${text(block.text || '')}</h3>` },
-  underline: { page: (block, text) => `<p><span class="knowledge-underline">${text(block.text || '')}</span></p>` },
-  divider: { page: () => '<hr class="knowledge-divider">' },
+  underline: { page: (block, text) => `<p><span class="my-mind-underline">${text(block.text || '')}</span></p>` },
+  divider: { page: () => '<hr class="my-mind-divider">' },
   image: {
-    page: block => `<figure class="knowledge-inline-image${fullWidth(block)}"><img src="${esc(block.src || '')}" alt="${esc(block.alt || '')}">${block.caption ? `<figcaption>${esc(block.caption)}</figcaption>` : ''}</figure>`,
+    page: block => `<figure class="my-mind-inline-image${fullWidth(block)}"><img src="${esc(block.src || '')}" alt="${esc(block.alt || '')}">${block.caption ? `<figcaption>${esc(block.caption)}</figcaption>` : ''}</figure>`,
   },
   list: { page: pageList('ul'), card: cardList('ul') },
   'numbered-list': { page: pageList('ol'), card: cardList('ol') },
@@ -60,13 +60,13 @@ const BLOCKS = {
   // On the page: a quote block. On a thought card: the quote card's type, with its `highlight` words marked.
   // A quote with a `url` (http or https) opens that page in a new tab when clicked.
   quote: {
-    page: (block, text) => `<blockquote class="knowledge-quote">${text(block.text || '')}</blockquote>`,
+    page: (block, text) => `<blockquote class="my-mind-quote">${text(block.text || '')}</blockquote>`,
     card: ({ text: raw = '', highlight: phrase, url = '' }, text) => {
       const words = raw.trim();
       if (!words) return '';
       const quote = `<blockquote>${marked(words, phrase, text)}</blockquote>`;
       return /^https?:\/\//i.test(url)
-        ? `<a class="c-thought-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${quote}</a>`
+        ? `<a class="media-thought-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${quote}</a>`
         : quote;
     },
   },
@@ -76,7 +76,7 @@ const BLOCKS = {
   transcript: {
     card: ({ text: raw = '', speaker = '' }, text) => {
       const words = raw.trim();
-      return words ? `<p class="c-thought-transcript"><span>${speaker.trim() ? `${esc(speaker.trim())}:` : ''}</span><span>${text(words)}</span></p>` : '';
+      return words ? `<p class="media-thought-transcript"><span>${speaker.trim() ? `${esc(speaker.trim())}:` : ''}</span><span>${text(words)}</span></p>` : '';
     },
   },
 
@@ -94,7 +94,7 @@ const drawing = (type, where, fallback) => (Object.hasOwn(BLOCKS, type) && BLOCK
 // ---- THE thought card ----
 // What is written on a sheet of paper: the thought's blocks, then its date at the bottom (also handwriting).
 const thoughtWriting = ({ blocks, date, dateLabel, format = esc }) =>
-  `${blocks.map(block => drawing(block.type, 'card', cardParagraph)(block, format)).join('')}${date ? `<time class="c-thought-date" datetime="${esc(date)}">${esc(dateLabel || date)}</time>` : ''}`;
+  `${blocks.map(block => drawing(block.type, 'card', cardParagraph)(block, format)).join('')}${date ? `<time class="media-thought-date" datetime="${esc(date)}">${esc(dateLabel || date)}</time>` : ''}`;
 
 // { blocks: [{ type: 'paragraph' | 'quote' | 'transcript' | 'list' | 'numbered-list', text, highlight?, url?, speaker?, items? }], date?, dateLabel?, format? }
 // A thought: writing on a quote-card-shaped sheet. `format` turns text into HTML (default: escaped plain text);
@@ -103,7 +103,7 @@ export function thoughtCard({ blocks, date, dateLabel, format, ...options }) {
   // Every "Name:" in a card shares one column, as wide as the longest name (Geist Mono, so `ch` is exact).
   const names = blocks.filter(b => b.type === 'transcript' && b.speaker?.trim()).map(b => b.speaker.trim().length + 1);
   const style = names.length ? ` style="--speaker-w: ${Math.max(...names)}ch"` : '';
-  return wrap(`<div class="c-media c-thought"${style}>${thoughtWriting({ blocks, date, dateLabel, format })}</div>`, options);
+  return wrap(`<div class="media-frame media-thought"${style}>${thoughtWriting({ blocks, date, dateLabel, format })}</div>`, options);
 }
 
 // ---- THE page of blocks ----

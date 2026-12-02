@@ -184,7 +184,7 @@ on(document, 'click', event => {
   if (!link) return;
   event.preventDefault();
   cameFrom = location.hash.startsWith('#mymind')
-    ? { hash: location.hash, scroll: $('#knowledgeView').scrollTop, mode: document.body.dataset.mode }
+    ? { hash: location.hash, scroll: $('#myMindView').scrollTop, mode: document.body.dataset.mode }
     : null;
   setMode('create');
   showDetail(link.dataset.project);
@@ -232,7 +232,7 @@ syncHover(gridItems, navLinks);
 // =====================================================
 // 2. CREATE / Consume toggle
 // =====================================================
-const modeBtns = $$('.mode-btn');
+const modeBtns = $$('.bottom-bar-btn');
 
 // CSS reads body[data-mode] to crossfade the views; aria-pressed marks the active button
 function setMode(mode, { url = true } = {}) {
@@ -259,7 +259,7 @@ modeBtns.forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode))
 // =====================================================
 // ESCAPE closes the open case study, like its [ CLOSE ] (the lightbox, Knowledge and the Consume pages answer Escape themselves)
 document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape' || e.defaultPrevented || document.body.classList.contains('knowledge-open')) return;
+  if (e.key !== 'Escape' || e.defaultPrevented || document.body.classList.contains('my-mind-open')) return;
   if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) return;
   if (document.querySelector('.modal:not([aria-hidden="true"]), .consume-detail.is-open')) return;
   document.querySelector('.project.is-open .close-btn:not(.back-to-top)')?.click();
@@ -274,7 +274,7 @@ document.addEventListener('keydown', e => {
 
   // Don't steal arrows from typing, or from the carousels and photobook,
   // which use ← → to turn their own pages
-  if (e.target instanceof Element && e.target.closest('input, textarea, [contenteditable], .car, .fb, .modal')) return;   // <- edited line
+  if (e.target instanceof Element && e.target.closest('input, textarea, [contenteditable], .carousel, .photobook-viewer, .modal')) return;   // <- edited line
 
   setMode(e.key === 'ArrowLeft' ? 'create' : 'consume');
 });

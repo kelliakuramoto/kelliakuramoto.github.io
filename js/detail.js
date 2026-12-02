@@ -18,7 +18,7 @@ import { backToTop, projectTile } from './navigation.js';
 
 const base = $('#consumeDetail');
 const board = $('#consumeView');
-const knowledge = $('#knowledgeView');
+const knowledge = $('#myMindView');
 
 // The open pages, bottom to top. The first is the markup in index.html; a page opened from another one is a copy of it on top,
 // so it fades in over the page it came from, and closing it fades back to that page exactly as it was (scroll position and all).
@@ -35,7 +35,7 @@ const hashFor = ref => `#consume/${ref.replace(':', '/')}`;
 const DETAIL_HASH = /^#consume\/media\/([^/]+)$/;
 
 // A thought marked 'full' (thoughts.js) spans two columns of the page
-const FULL = 'c-card--full';
+const FULL = 'media-card--full';
 
 // ---- Four-column page -------------------------------------
 // Column 1 is the card as it is on the board, columns 2-3 scroll with the links, column 4 shows a reference while a link is hovered.
@@ -59,7 +59,7 @@ function layoutD4(area) {
     const colW = (width - gap * (slots - 1)) / slots;
     const wide = card => card.classList.contains(FULL) && cols > 1;
     // A thought marked 'full' (thoughts.js) spans two columns; 'three-quarters' spans two at three quarters of their width, centred; the rest are one column
-    const quarters = card => card.classList.contains('c-card--three-quarters');
+    const quarters = card => card.classList.contains('media-card--three-quarters');
     cards.forEach(card => { card.style.width = `${wide(card) ? (colW * 2 + gap) * (quarters(card) ? 0.75 : 1) : colW}px`; });
     const sizes = cards.map(card => Math.round(card.offsetHeight)).join();
     const signature = `${width}|${sizes}`;
@@ -125,7 +125,7 @@ function initD4(el) {
     refBox.innerHTML = project ? projectTile(project) : peekFor(item, link.dataset.block);
     const gap = parseFloat(getComputedStyle(links.querySelector('.consume-detail-board')).columnGap) || 0;
     const board = links.querySelector('.consume-detail-board');
-    const dr = d4.getBoundingClientRect(), br = board.getBoundingClientRect(), inDesc = !!link.closest('.d4-why'), home = inDesc ? null : link.closest('.c-card') || link, hr = (home || link).getBoundingClientRect();
+    const dr = d4.getBoundingClientRect(), br = board.getBoundingClientRect(), inDesc = !!link.closest('.d4-why'), home = inDesc ? null : link.closest('.media-card') || link, hr = (home || link).getBoundingClientRect();
     const w = parseFloat(board.dataset.colw) || (dr.width - 3 * gap) / 4;   // as wide as a related-items column
     // Next to the card that holds the link, in whichever of the three columns is free beside it: the column after it, or the one before when it sits last
     const step = w + gap, cols = Math.max(1, Math.round((br.width + gap) / step));
@@ -165,7 +165,7 @@ function newLayerElement() {
   const el = base.cloneNode(true);
   el.removeAttribute('id');
   el.querySelectorAll('[id]').forEach(child => child.removeAttribute('id'));
-  el.classList.remove('is-open', 'is-over-knowledge');
+  el.classList.remove('is-open', 'is-over-my-mind');
   el.style.setProperty('--layer', layers.length);   // stacks above the page beneath it (see .consume-detail in styles.css)
   base.after(el);
   return el;
@@ -198,7 +198,7 @@ function open(ref, trigger, { updateUrl = true, over = false, focus = null } = {
   const item = get(ref);
   if (!item || !hasDetail(item)) return false;
   if (top()?.ref === ref) {   // already the page on top: it just comes to the front
-    top().el.classList.toggle('is-over-knowledge', over);
+    top().el.classList.toggle('is-over-my-mind', over);
     top().over = over;
     knowledge.inert = over;
     scrollToItem(top().el, focus);
@@ -215,7 +215,7 @@ function open(ref, trigger, { updateUrl = true, over = false, focus = null } = {
   layers.forEach(other => { other.el.inert = true; });   // only the page on top can be tabbed to or clicked
   layers.push(layer);
   el.inert = false;
-  el.classList.toggle('is-over-knowledge', over);
+  el.classList.toggle('is-over-my-mind', over);
   el.setAttribute('aria-hidden', 'false');
   document.body.classList.add('consume-detail-open');
   board.inert = true;   // nothing behind the page can be tabbed to or clicked while it is open
@@ -251,7 +251,7 @@ function closeTop({ updateUrl = true } = {}) {
   // once it has faded out: a copy is thrown away; the page in index.html is just put back as it was
   setTimeout(() => {
     if (el !== base) el.remove();
-    else if (!layers.includes(layer) && !el.classList.contains('is-open')) el.classList.remove('is-over-knowledge');
+    else if (!layers.includes(layer) && !el.classList.contains('is-open')) el.classList.remove('is-over-my-mind');
   }, (parseFloat(getComputedStyle(el).transitionDuration) || 0) * 1000 + 50);
   layer.returnFocus?.focus?.({ preventScroll: true });
 }
@@ -264,7 +264,7 @@ function closeAll({ updateUrl = true } = {}) {
 
 on(document, 'click', event => {
   const card = event.target.closest('[data-detail]');
-  if (card && !event.target.closest('[data-ref]')) open(card.dataset.detail, card, { over: document.body.classList.contains('knowledge-open'), focus: card.dataset.focus });   // a link inside the card does its own thing
+  if (card && !event.target.closest('[data-ref]')) open(card.dataset.detail, card, { over: document.body.classList.contains('my-mind-open'), focus: card.dataset.focus });   // a link inside the card does its own thing
 });
 // A link to a book, podcast or poem that has a page on Consume opens that page and nothing else: its web address is taken off the link
 // just before it can be clicked, so nothing can follow it (some viewers open an address even after the click was cancelled).
@@ -285,17 +285,17 @@ on(document, 'click', event => {
   if (!target || event.button || event.metaKey || event.ctrlKey || event.shiftKey) return;
   event.preventDefault();   // do not follow the link: the page opens instead
   const child = target !== item && refKey(item.kind, item.id);   // a link to something on the page (a thought, a quote): scroll to it
-  open(refKey(target.kind, target.id), link, { over: document.body.classList.contains('knowledge-open'), focus: child });
+  open(refKey(target.kind, target.id), link, { over: document.body.classList.contains('my-mind-open'), focus: child });
 });
 // Cards are article[role=button]: Enter / Space open them too
 on(document, 'keydown', event => {
   const card = event.target.closest?.('[data-detail], .consume-detail [data-ref], .consume-link[data-ref]:not([href])');   // cards on the board, cards on the page that open Knowledge, and essay links with no web address
   if (card === event.target && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); card.click(); }
-  if (event.key === 'Escape' && isOpen() && (top().over || !document.body.classList.contains('knowledge-open'))) closeTop();
+  if (event.key === 'Escape' && isOpen() && (top().over || !document.body.classList.contains('my-mind-open'))) closeTop();
 });
 on(document, 'click', event => { if (event.target.closest('[data-detail-close]')) closeTop(); });
 // [ CONSUME ] goes straight to the board: the same as picking CONSUME in the toggle, which also closes every page and Knowledge
-on(document, 'click', event => { if (event.target.closest('[data-detail-home]')) $('.mode-btn[data-mode="consume"]').click(); });
+on(document, 'click', event => { if (event.target.closest('[data-detail-home]')) $('.bottom-bar-btn[data-mode="consume"]').click(); });
 on(document, 'mode:changed', () => closeAll());
 
 // ---- Deep links ---------------------------------------------------
@@ -317,7 +317,7 @@ function routeFromHash() {
     while (layers.length - 1 > beneath) closeTop({ updateUrl: false });
     return;
   }
-  if (document.body.dataset.mode !== 'consume') $('.mode-btn[data-mode="consume"]')?.click();
+  if (document.body.dataset.mode !== 'consume') $('.bottom-bar-btn[data-mode="consume"]')?.click();
   if (!open(ref, null, { updateUrl: false })) {
     closeAll({ updateUrl: false });
     history.replaceState(null, '', location.pathname + location.search);

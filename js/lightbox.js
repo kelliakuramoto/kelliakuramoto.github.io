@@ -11,11 +11,11 @@ import { isMobile } from './navigation.js';
 //
 // Images that open it automatically (including ones added later):
 //   anything in the Create panel or the Knowledge view EXCEPT
-//   carousels, cards (.c-card: Consume, Knowledge, Photography), modals,
+//   carousels, cards (.media-card: Consume, Knowledge, Photography), modals,
 //   images inside links or buttons, and anything marked class="no-zoom".
 // =====================================================
-const ROOTS = '#scrollArea, #knowledgeView';
-const EXCLUDE = '.car, .c-card, .modal, a, button, .no-zoom';
+const ROOTS = '#scrollArea, #myMindView';
+const EXCLUDE = '.carousel, .media-card, .modal, a, button, .no-zoom';
 
 const isZoomable = el =>
   el instanceof HTMLImageElement && el.closest(ROOTS) && !el.closest(EXCLUDE);
@@ -40,14 +40,14 @@ const title = $('.photo-heading', modal);
 let trigger = null;   // what opened it, so focus can return there
 
 const carouselMarkup = (photos, start) => `
-  <div class="car" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Images" data-start="${start}">
-    <div class="car-stage">${photos
-      .map(photo => `<img class="car-slide" src="${esc(photo.src)}" alt="${esc(photo.alt || '')}">`)
+  <div class="carousel" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Images" data-start="${start}">
+    <div class="carousel-stage">${photos
+      .map(photo => `<img class="carousel-slide" src="${esc(photo.src)}" alt="${esc(photo.alt || '')}">`)
       .join('')}</div>
-    <div class="fb-bar">
-      <button type="button" class="car-prev" aria-label="Previous image">[ BACK ]</button>
-      <span class="fb-count" aria-live="polite"></span>
-      <button type="button" class="car-next" aria-label="Next image">[ NEXT ]</button>
+    <div class="photobook-bar">
+      <button type="button" class="carousel-prev" aria-label="Previous image">[ BACK ]</button>
+      <span class="photobook-count" aria-live="polite"></span>
+      <button type="button" class="carousel-next" aria-label="Next image">[ NEXT ]</button>
     </div>
   </div>`;
 
@@ -58,13 +58,13 @@ export function openLightbox({ photos, start = 0, heading = '', trigger: opener 
   modal.classList.toggle('modal--single', photos.length === 1);
 
   // A fresh carousel every time, already on the right image (data-start)
-  $('.car', modal)?.remove();
+  $('.carousel', modal)?.remove();
   panel.insertAdjacentHTML('beforeend', carouselMarkup(photos, start));
   initCarousels(modal);
 
   void modal.offsetWidth;   // flush styles so the first image appears instantly, not as a crossfade
   setOverlay(modal, true);
-  $('.car', modal).focus({ preventScroll: true });   // so ← → work straight away
+  $('.carousel', modal).focus({ preventScroll: true });   // so ← → work straight away
 }
 
 export function closeLightbox() {

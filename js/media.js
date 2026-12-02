@@ -14,12 +14,12 @@ export function initVideos(root = document) {
 }
 
 export function initCarousels(root = document) {
-  $$('.car', root).forEach(car => {
+  $$('.carousel', root).forEach(car => {
     if (car.dataset.carouselInitialized === 'true') return;
-    const slides = $$('.car-slide', car);
-    const count = car.querySelector('.fb-count');
-    const previous = car.querySelector('.car-prev');
-    const next = car.querySelector('.car-next');
+    const slides = $$('.carousel-slide', car);
+    const count = car.querySelector('.photobook-count');
+    const previous = car.querySelector('.carousel-prev');
+    const next = car.querySelector('.carousel-next');
 
     if (!slides.length || !count || !previous || !next) return;
     car.dataset.carouselInitialized = 'true';
@@ -30,7 +30,7 @@ export function initCarousels(root = document) {
       slides.forEach((slide, slideIndex) => slide.classList.toggle('active', slideIndex === index));
       count.textContent = `${index + 1} / ${slides.length}`;
 
-      // Lets whoever owns the carousel react to a slide change (bubbles up from .car)
+      // Lets whoever owns the carousel react to a slide change (bubbles up from .carousel)
       car.dispatchEvent(new CustomEvent('carousel:change', { bubbles: true, detail: { index } }));
     };
 
@@ -48,11 +48,11 @@ export function initCarousels(root = document) {
 // Carousel markup, the same structure as the hand-written ones in index.html.
 // `slides` are HTML strings; `start` is the slide to open on.
 export const carouselHTML = ({ slides, label, start = 0 }) => `
-  <div class="car" tabindex="0" role="region" aria-roledescription="carousel" aria-label="${esc(label)}" data-start="${start}">
-    <div class="car-stage">${slides.map(slide => `<div class="car-slide">${slide}</div>`).join('')}</div>
-    <div class="fb-bar">
-      <button type="button" class="car-prev" aria-label="Previous">[ BACK ]</button>
-      <span class="fb-count" aria-live="polite"></span>
-      <button type="button" class="car-next" aria-label="Next">[ NEXT ]</button>
+  <div class="carousel" tabindex="0" role="region" aria-roledescription="carousel" aria-label="${esc(label)}" data-start="${start}">
+    <div class="carousel-stage">${slides.map(slide => `<div class="carousel-slide">${slide}</div>`).join('')}</div>
+    <div class="photobook-bar">
+      <button type="button" class="carousel-prev" aria-label="Previous">[ BACK ]</button>
+      <span class="photobook-count" aria-live="polite"></span>
+      <button type="button" class="carousel-next" aria-label="Next">[ NEXT ]</button>
     </div>
   </div>`;

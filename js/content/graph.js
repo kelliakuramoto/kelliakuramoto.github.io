@@ -4,7 +4,7 @@
 //
 // THE MODEL
 //   Every piece of content is a NODE with a kind and an id. Its key is "kind:id":
-//     "article:no-advice"   "definition:free-bread"   "media:letters-to-a-young-poet"
+//     "essay:no-advice"   "definition:free-bread"   "media:letters-to-a-young-poet"
 //   Nodes are joined by EDGES, which come from three places and are ALWAYS two-way:
 //     1. `links: ['definition:operating-system', 'free-bread']` written on an item   (explicit)
 //     2. [[kind:id]] / [[kind:id|words]] written inside any of the item's texts (inline; the kind is always written)
@@ -12,7 +12,7 @@
 //        it means "I belong to this media item"; the Consume board never shows an item that has a `parent`, see onBoard in kinds.js)
 //   You declare a connection once, on whichever side is convenient, and BOTH items know about it.
 //   HOW TO NAME AN ITEM when you write a link: media items by their `type` in library.js (book:, podcast:, poem:, quote:),
-//   everything else by its kind (definition:, article:, experiment:, thought:). Example: 'book:letters-to-a-young-poet'.
+//   everything else by its kind (definition:, essay:, experiment:, thought:). Example: 'book:letters-to-a-young-poet'.
 //   HOUSE RULE: for any parent/child relationship, write it on the CHILD, pointing at its parent. The child can be a media item
 //   (quote, book, podcast, poem), a thought or a definition; the parent is always a media item. `parent: 'book:id'` means "I belong
 //   to this item": the child is never a card on the Consume board and shows on the parent's page. `links:` is the plain two-way
@@ -23,8 +23,8 @@
 //
 // HOW YOU USE IT (from other files)
 //   register(kind, items, options)   fill the graph          (done once, in content/index.js)
-//   all(kind)                        every item of a kind    all('article')
-//   get('article:no-advice')         one item by key         (or get('article', 'no-advice'))
+//   all(kind)                        every item of a kind    all('essay')
+//   get('essay:no-advice')         one item by key         (or get('essay', 'no-advice'))
 //   connections(item, options)       everything linked to an item, either direction
 //   relations(item)                  every connection explained: who wrote it, which way, how  (used by scripts/check-content.mjs)
 //   validate()                       list of broken links    (used by scripts/check-content.mjs)
@@ -36,11 +36,11 @@ let edges = null;          // Map(key -> Set(key)). null means "something change
 const problems = [];       // broken links found while building the edges (reported by validate())
 const setupProblems = [];  // duplicate or missing ids found while registering (reported by validate())
 
-// Builds the key used everywhere to name one item: refKey('article', 'no-advice') -> "article:no-advice".
+// Builds the key used everywhere to name one item: refKey('essay', 'no-advice') -> "essay:no-advice".
 export const refKey = (kind, id) => `${kind}:${id}`;
 
 // Splits a reference string into its parts.
-//   "article:no-advice" -> { kind: 'article', id: 'no-advice' }
+//   "essay:no-advice" -> { kind: 'essay', id: 'no-advice' }
 //   "no-advice"         -> { kind: null,      id: 'no-advice' }   (kind unknown: resolve() will search every kind)
 //   anything else       -> null
 export function parseRef(ref) {
@@ -50,7 +50,7 @@ export function parseRef(ref) {
 
 // The pattern for an inline link inside text. The kind is always written, like `parent` and `links`:
 //   [[kind:id]]   [[kind:id|words]]
-// A link to one heading of an essay or experiment adds #heading after the id: [[article:life-is-a-sprint#INVEST in your life|words]]
+// A link to one heading of an essay or experiment adds #heading after the id: [[essay:life-is-a-sprint#INVEST in your life|words]]
 // Capture groups: 1 = kind, 2 = id, 3 = heading (optional), 4 = custom link words (optional).
 // A bracket pair without a kind, like [[id]], does not match: it stays as typed on the page and validate() reports it.
 export const TOKEN = /\[\[([a-z]+):([\w-]+)(?:#([^\]|]+))?(?:\|([^\]]+))?\]\]/g;
@@ -73,7 +73,7 @@ const slug = text => String(text).toLowerCase()
 
 // REGISTER one kind of content. Calling it again for the same kind replaces what was there
 // (that is how Supabase questions are added once they have loaded).
-//   kind     'article', 'definition', 'media', ... (any lowercase word)
+//   kind     'essay', 'definition', 'media', ... (any lowercase word)
 //   items    the array from a data file
 //   texts    texts(item) -> the strings inside an item that may contain [[links]]
 //   idOf     idOf(item)  -> what to build an id from when the item has none
@@ -104,18 +104,18 @@ export function register(kind, items, { texts = () => [], idOf = () => '' } = {}
 }
 
 // Every item of one kind, in the order they were written in the data file.
-//   all('article') -> [essay, essay, ...]      all('nothing') -> []
+//   all('essay') -> [essay, essay, ...]      all('nothing') -> []
 export const all = kind => [...(kinds.get(kind)?.items.values() || [])];
 
 // Looks up ONE item. Two spellings, same result (null if it does not exist):
-//   get('article:no-advice')      get('article', 'no-advice')
+//   get('essay:no-advice')      get('essay', 'no-advice')
 export function get(a, b) {
   const { kind, id } = b === undefined ? (parseRef(a) || {}) : { kind: a, id: b };
   return kinds.get(kind)?.items.get(id) || null;
 }
 
 // How a reference to an item is WRITTEN in links, parent and [[inline]] links. Media items are written by their `type` in
-// library.js (book, podcast, poem, quote); every other kind is written by its kind (definition, article, experiment, thought).
+// library.js (book, podcast, poem, quote); every other kind is written by its kind (definition, essay, experiment, thought).
 //   writtenRef(book) -> "book:letters-to-a-young-poet"      writtenRef(definition) -> "definition:free-bread"
 // (Internally every media item is still stored as "media:<id>", see refKey; you never write that form.)
 export const writtenRef = item => `${item.kind === 'media' ? item.type : item.kind}:${item.id}`;
@@ -146,7 +146,7 @@ export function resolve(kind, id) {
   return hits.length ? { item: hits[0], ambiguous: hits.length > 1 } : null;
 }
 
-// The key of an item that has already been registered ("article:no-advice").
+// The key of an item that has already been registered ("essay:no-advice").
 const nodeKey = item => refKey(item.kind, item.id);
 
 // Records a two-way connection between two keys. Connecting something to itself is ignored.
@@ -216,7 +216,7 @@ function build() {
 
 // EVERYTHING CONNECTED TO `item`, in either direction (it links there, or that links here).
 //   connections(definition)                                  all neighbours
-//   connections(media, { kinds: ['article', 'definition'] })  only those kinds
+//   connections(media, { kinds: ['essay', 'definition'] })  only those kinds
 //   connections(essay, { filter: item => ... })              only what the predicate allows
 // Order is stable: by kind (in registration order), then in data-file order.
 export function connections(item, { kinds: only, filter } = {}) {

@@ -7,7 +7,7 @@
 // =====================================================
 (() => {
   const $ = id => document.getElementById(id);
-  const fb = $('fb'), book = $('fbBook'), prev = $('fbPrev'), next = $('fbNext'), count = $('fbCount');
+  const fb = $('photobookViewer'), book = $('photobookBook'), prev = $('photobookPrev'), next = $('photobookNext'), count = $('photobookCount');
   if (!book) return;
 
   // N = total pages, START = first image number
@@ -24,7 +24,7 @@
   const settle = lf => { lf.style.zIndex = lf.classList.contains('f') ? lf.i : N - lf.i; };
 
   // Cast shadows on the pages under the turning leaf
-  const shR = mk('fb-sh r'), shL = mk('fb-sh l');
+  const shR = mk('photobook-sh r'), shL = mk('photobook-sh l');
   shR.style.zIndex = shL.style.zIndex = N + 1;
   // Fade a shadow in and back out over one flip (skipped for reduced motion)
   const pulse = (el, peak) => still || el.animate(
@@ -34,12 +34,12 @@
 
   // Build the book: a background, two shadow layers, then one element per leaf
   const frag = document.createDocumentFragment();
-  frag.append(mk('fb-base all'), mk('fb-base r'), shR, shL);
+  frag.append(mk('photobook-base all'), mk('photobook-base r'), shR, shL);
   for (let i = 0; i < N; i++) {
-    const lf = mk('fb-leaf'), fr = mk('fb-pg r');   // fr = front of the leaf (right-hand page)
+    const lf = mk('photobook-leaf'), fr = mk('photobook-pg r');   // fr = front of the leaf (right-hand page)
     lf.i = i; lf.fr = fr;
     lf.append(fr);
-    if (i < N - 1) lf.append(lf.bk = mk('fb-pg l')); // bk = back of the leaf (left-hand page); the last leaf has none
+    if (i < N - 1) lf.append(lf.bk = mk('photobook-pg l')); // bk = back of the leaf (left-hand page); the last leaf has none
     lf.ontransitionend = e => { if (e.target === lf && e.propertyName === 'transform') settle(lf); };
     settle(lf);
     leaves.push(lf);

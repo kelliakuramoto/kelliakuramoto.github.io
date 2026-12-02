@@ -7,7 +7,7 @@ import { all, connections, relations, validate, writtenRef } from '../js/content
 const problems = validate();
 console.log(problems.length ? `\n${problems.length} problem(s):\n - ${problems.join('\n - ')}\n` : '\nNo broken links.\n');
 
-for (const kind of ['article', 'definition', 'media', 'experiment', 'thought']) {
+for (const kind of ['essay', 'definition', 'media', 'experiment', 'thought']) {
   for (const item of all(kind)) {
     const links = connections(item).map(writtenRef);
     if (links.length) console.log(`${writtenRef(item)}  ->  ${links.join(', ')}`);

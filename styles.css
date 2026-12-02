@@ -8,7 +8,7 @@
 6.  Boards                 Consume board + Photography board
 7.  Mode toggle            [ CREATE ] logo [ CONSUME ]
 8.  Photobook + carousel
-9.  Knowledge              overview columns, article rows, reader
+9.  Knowledge              overview columns, essay rows, reader
 10. Responsive             all breakpoints in one place (1000 / 800 / 500)
 */
 
@@ -67,12 +67,12 @@ Breakpoints override tokens (see section 10) instead of overriding rules.
   --text-heading: 1rem;                             /* titles and section headings (h2, h3, h4) */
   --text-lead: 1.25rem;                             /* larger statement text and quotes */
   --text-hand: var(--text-lead);                    /* handwriting in thoughts: paragraphs and list items */
-  --text-deck: clamp(1.25rem, 2vw, 1.5rem);          /* article subtitle */
-  --text-article: clamp(1rem, 1.25vw, 1.25rem);  /* article body */
-  --text-article-heading: 1.5em;                   /* article h2 (em: scales with article body) */
-  --text-article-subheading: 1.25em;                /* article h3 (em) */
-  --text-article-quote: 1.25em;                     /* article pull quote (em) */
-  --text-display: clamp(2rem, 3vw, 3rem);         /* article title */
+  --text-deck: clamp(1.25rem, 2vw, 1.5rem);          /* essay subtitle */
+  --text-essay: clamp(1rem, 1.25vw, 1.25rem);  /* essay body */
+  --text-essay-heading: 1.5em;                   /* essay h2 (em: scales with essay body) */
+  --text-essay-subheading: 1.25em;                /* essay h3 (em) */
+  --text-essay-quote: 1.25em;                     /* essay pull quote (em) */
+  --text-display: clamp(2rem, 3vw, 3rem);         /* essay title */
 
   --font-light: 300;
   --font-regular: 400;
@@ -180,9 +180,9 @@ a[href^="mailto:"] {
 }
 
 /* Small muted supporting text: dates, bylines, captions */
-.c-article-copy time,
-.knowledge-byline,
-.knowledge-inline-image figcaption {
+.media-essay-copy time,
+.my-mind-byline,
+.my-mind-inline-image figcaption {
   font-size: var(--text-caption);
   color: var(--muted);
 }
@@ -217,8 +217,8 @@ button:disabled {
 /* Text buttons: [ CLOSE ] [ ENTER PASSWORD ] [ CREATE ] [ BACK ] [ NEXT ] */
 .close-btn,
 .password-btn,
-.mode-btn,
-.fb-bar button {
+.bottom-bar-btn,
+.photobook-bar button {
   letter-spacing: var(--tracking-ui);
   white-space: nowrap;
 }
@@ -248,9 +248,9 @@ button:disabled {
 .consume-detail,
 .project,
 .project-grid,
-.knowledge-view,
-.knowledge-overview,
-.knowledge-reader, .modal {
+.my-mind-view,
+.my-mind-overview,
+.my-mind-reader, .modal {
   --fade: var(--motion-view);
   opacity: 0;
   visibility: hidden;
@@ -266,7 +266,7 @@ body[data-mode="consume"] .consume,
 .project.is-open,
 .project-grid.is-open,
 .consume-detail.is-open,
-.knowledge-view.is-open, .modal.is-open {
+.my-mind-view.is-open, .modal.is-open {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
@@ -274,10 +274,10 @@ body[data-mode="consume"] .consume,
               transform var(--fade) var(--ease-out);
 }
 
-/* Knowledge overview / reader live inside .knowledge-view, so they must inherit its
+/* Knowledge overview / reader live inside .my-mind-view, so they must inherit its
     visibility and pointer-events. */
-.knowledge-overview.is-open,
-.knowledge-reader.is-open {
+.my-mind-overview.is-open,
+.my-mind-reader.is-open {
   opacity: 1;
   visibility: inherit;
   pointer-events: inherit;
@@ -295,14 +295,14 @@ body[data-mode="consume"] .consume,
 /* CONSUME and KNOWLEDGE: full-screen panels between the top inset and the toggle bar */
 .consume,
 .consume-detail,
-.knowledge-view {
+.my-mind-view {
   position: fixed;
   inset: var(--safe-top) 0 var(--toggle-h);
   padding: var(--gutter);
   overflow: auto;
 }
 
-.knowledge-view {
+.my-mind-view {
   z-index: var(--z-overlay);
   background: var(--bg);
 }
@@ -314,7 +314,7 @@ body[data-mode="consume"] .consume,
 }
 
 /* Opened from a link inside an essay: the detail page goes on top of the Knowledge layer */
-.consume-detail.is-over-knowledge {
+.consume-detail.is-over-my-mind {
   z-index: calc(var(--z-overlay) + 10 + var(--layer, 0));
 }
 
@@ -331,13 +331,13 @@ body[data-mode="consume"].consume-detail-open {
 
 /* No page scroll behind a full-screen panel, and nothing behind it can be clicked */
 body[data-mode="consume"],
-body.knowledge-open {
+body.my-mind-open {
   overflow: hidden;
 }
 
 /* The page underneath stays put while Knowledge fades in over it (like a case study over the grid),
    and only switches off once the fade has finished. */
-body.knowledge-open :is(.layout, .consume) {
+body.my-mind-open :is(.layout, .consume) {
   visibility: hidden;
   pointer-events: none;
   transition: visibility 0s linear var(--motion-view);
@@ -447,8 +447,8 @@ body.knowledge-open :is(.layout, .consume) {
 /* Closed projects, the grid and the Knowledge overview / reader stack on top of each other and collapse after the fade */
 .project,
 .project-grid,
-.knowledge-overview,
-.knowledge-reader {
+.my-mind-overview,
+.my-mind-reader {
   position: absolute;
   inset: var(--gutter) var(--gutter) auto;
   max-height: 0;
@@ -457,8 +457,8 @@ body.knowledge-open :is(.layout, .consume) {
 
 .project.is-open,
 .project-grid.is-open,
-.knowledge-overview.is-open,
-.knowledge-reader.is-open {
+.my-mind-overview.is-open,
+.my-mind-reader.is-open {
   position: relative;
   inset: auto;
   max-height: 100000px;         /* a length, not "none", or the delayed collapse won't work */
@@ -467,7 +467,7 @@ body.knowledge-open :is(.layout, .consume) {
 
 /* [ CONSUME ] and the Knowledge section name sit in an h2 but look like [ CLOSE ] */
 [data-detail-home],
-#knowledgeReaderType {
+#myMindReaderType {
   font-weight: var(--font-light);
 }
 
@@ -488,7 +488,7 @@ body.knowledge-open :is(.layout, .consume) {
 .project-grid,
 .case-study-grid,
 .case-study-row,
-.knowledge-overview,
+.my-mind-overview,
 .definitions,
 .essay {
   display: grid;
@@ -564,13 +564,13 @@ body.knowledge-open :is(.layout, .consume) {
 
 /* =====================================================
     5. CARDS
-    One card system (js/cards.js): a .c-media block on top, a title/sub block underneath.
+    One card system (js/cards.js): a .media-frame block on top, a title/sub block underneath.
     Used by the Consume board, the Photography board and the Knowledge view.
     Tell a card what shape it is with --ratio.
     ===================================================== */
-/* Any grey frame an image or text sits in (.media: project images, .c-media: cards) */
+/* Any grey frame an image or text sits in (.media: project images, .media-frame: cards) */
 .media,
-.c-media {
+.media-frame {
   position: relative;
   overflow: hidden;
   background: var(--surface);
@@ -578,7 +578,7 @@ body.knowledge-open :is(.layout, .consume) {
 }
 
 .media img,
-.c-media img {
+.media-frame img {
   display: block;
   width: 100%;
   height: 100%;
@@ -591,7 +591,7 @@ body.knowledge-open :is(.layout, .consume) {
   margin: 0;
 }
 
-.c-card {
+.media-card {
   display: block;
   break-inside: avoid;
   margin: 0 0 var(--grid-gap);
@@ -599,58 +599,58 @@ body.knowledge-open :is(.layout, .consume) {
   text-decoration: none;
 }
 
-.c-card[data-ref^="article:"],
-.c-card[data-ref^="definition:"],
-.c-card[data-ref^="question:"] {
+.media-card[data-ref^="essay:"],
+.media-card[data-ref^="definition:"],
+.media-card[data-ref^="question:"] {
   margin-bottom: 1rem;
 }
 
-.c-media {
+.media-frame {
   margin: 0 0 var(--space-s);
 }
 
-.c-media:last-child {
+.media-frame:last-child {
   margin-bottom: 0;
 }
 
-.c-title {
+.media-title {
   transition: color var(--motion-view) var(--ease-out);
 }
 
-.c-card:is(:hover, :focus-visible) .c-title {
+.media-card:is(:hover, :focus-visible) .media-title {
   color: var(--hover);
   transition: none;
 }
 
-.c-sub {
+.media-sub {
   margin: 0;
   color: var(--muted);
 }
 
-/* Clickable cards (Knowledge articles and experiments) */
-.c-card[role="button"] {
+/* Clickable cards (Knowledge essays and experiments) */
+.media-card[role="button"] {
   cursor: pointer;
 }
 
-/* Article card (articleCard in cards.js): title, subheader and date */
-.c-article {
+/* Essay card (essayCard in cards.js): title, subheader and date */
+.media-essay {
   padding: 0 0 var(--space-m);
   border-bottom: var(--line-width) solid var(--border);
 }
 
-.c-article-copy {
+.media-essay-copy {
   display: grid;
   gap: var(--space-s);
   min-width: 0;
 }
 
 /* Quote */
-.c-quote {
+.media-quote {
   padding: var(--space-l);
 }
 
-.c-quote blockquote,
-.c-thought blockquote {
+.media-quote blockquote,
+.media-thought blockquote {
   margin: 0;
   font-size: var(--text-body);
   font-weight: var(--font-light);
@@ -658,76 +658,76 @@ body.knowledge-open :is(.layout, .consume) {
 }
 
 /* "\n" in a quote inside a thought becomes a line break, like in its paragraphs */
-.c-thought blockquote {
+.media-thought blockquote {
   white-space: pre-line;
 }
 
 /* Preview cards (hover previews, Consume detail pages, "Used in a sentence"): a small muted label on top, same size and colour as the date */
-.c-label {
+.media-label {
   font-size: var(--text-caption);
   color: var(--muted);
 }
 
 /* Wherever a preview shows (also the lists on the Definitions page), it has the full outline all the way round, like the hover preview */
-.c-card--preview .c-article,
-.c-question-card {
+.media-card--preview .media-essay,
+.media-question-card {
   padding: var(--card-pad);
   border: var(--line-width) solid var(--border);
   background: var(--bg);
 }
 
 /* An essay preview is a square: label, title, subheader, and the date pinned to the bottom */
-.c-card--preview .c-article {
+.media-card--preview .media-essay {
   display: flex;
   flex-direction: column;
   aspect-ratio: 1 / 1;
 }
 
-.c-card--preview .c-article-copy {
+.media-card--preview .media-essay-copy {
   flex: 1;
   grid-template-rows: none;
   display: flex;
   flex-direction: column;
 }
 
-.c-card--preview .c-title {
+.media-card--preview .media-title {
   font-size: 1.25rem;
   line-height: 1.3;
   text-wrap: balance;
 }
 
-.c-card--preview .c-article-copy time {
+.media-card--preview .media-essay-copy time {
   margin-top: auto;
 }
 
 /* A question preview is as tall as its text, with the label on top */
-.c-question-card {
+.media-question-card {
   display: flex;
   flex-direction: column;
   gap: var(--space-s);
   min-width: 0;
 }
 
-.c-question-card .c-question {
+.media-question-card .media-question {
   font-size: var(--text-heading);
   font-weight: var(--font-light);
 }
 
 /* Question: plain text that turns blue on hover, like the card titles */
-.c-question {
+.media-question {
   margin: 0;
   transition: color var(--motion-view) var(--ease-out);
 }
 
-.c-card[role="button"]:is(:hover, :focus-visible) .c-question {
+.media-card[role="button"]:is(:hover, :focus-visible) .media-question {
   color: var(--hover);
   transition: none;
 }
 
 /* Green highlight, shared by the quote <mark>, inline links in text, and the About page */
 .about-job,
-.c-quote mark,
-.c-thought mark {
+.media-quote mark,
+.media-thought mark {
   color: inherit;
   text-decoration: none;
   transition: color var(--motion-view) var(--ease-out);
@@ -769,25 +769,25 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 }
 
 /* In the handwriting (Mido Light) the text box is taller than the letters, so the line would sit too low: lift it to just under the writing */
-.c-thought :is(p:not(.c-thought-transcript), li) .essay-link.external-link {
+.media-thought :is(p:not(.media-thought-transcript), li) .essay-link.external-link {
   background-position: 0 80%;
 }
 
 /* Book: generated colour cover, or a real cover image at the same size */
-.c-book {
+.media-book {
   --ratio: 4 / 5;
   display: grid;
   place-items: center;
 }
 
-.c-cover,
-.c-book .c-cover-img {
+.media-cover,
+.media-book .media-cover-img {
   width: 56%;
   aspect-ratio: 2 / 3;
   box-shadow: var(--shadow-cover);
 }
 
-.c-cover {
+.media-cover {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -795,27 +795,27 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   color: var(--white);
 }
 
-.c-cover span {
+.media-cover span {
   opacity: 0.8;
 }
 
-.c-book .c-cover-img {
+.media-book .media-cover-img {
   height: auto;
 }
 
 /* Podcast */
-.c-podcast {
+.media-podcast {
   --ratio: 1;
 }
 
-.c-progress {
+.media-progress {
   position: absolute;
   inset: auto 0 0;
   height: 0.2rem;
   background: rgb(var(--ink) / 0.08);
 }
 
-.c-progress i {
+.media-progress i {
   display: block;
   height: 100%;
   background: var(--accent);
@@ -823,12 +823,12 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 
 /* Peek (peekFrame in cards.js): the same fade-in overlay as the case study tiles.
   The overlay ignores clicks, so the card underneath stays clickable; only its button is live. */
-.c-peek-frame {
+.media-peek-frame {
   position: relative;
   break-inside: avoid;
 }
 
-.c-peek {
+.media-peek {
   position: absolute;
   inset: 0;
   display: flex;
@@ -845,25 +845,25 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
               visibility 0s linear var(--motion-view);
 }
 
-.c-peek-frame:is(:hover, :focus-within) .c-peek {
+.media-peek-frame:is(:hover, :focus-within) .media-peek {
   opacity: 1;
   visibility: visible;
   transition: opacity var(--motion-view) var(--ease-out);
 }
 
-.c-peek button {
+.media-peek button {
   pointer-events: auto;
   letter-spacing: var(--tracking-ui);
   white-space: nowrap;
 }
 
 /* Thought (thoughtCard in blocks.js): a quote-card-shaped block with the same grey background as a quote, written in Mido Light */
-.c-thought {
+.media-thought {
   padding: var(--space-l);
   color: var(--paper-ink);
 }
 
-.c-thought p {
+.media-thought p {
   margin: 0;
   font-family: var(--font-hand);
   font-size: var(--text-hand);
@@ -872,14 +872,14 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 }
 
 /* A quote block inside a thought (type: 'quote'): the quote card's type, with space between it and the handwriting */
-.c-thought :is(blockquote, .c-thought-link) + p,
-.c-thought p + :is(blockquote, .c-thought-link),
-.c-thought :is(blockquote, .c-thought-link) + :is(blockquote, .c-thought-link) {
+.media-thought :is(blockquote, .media-thought-link) + p,
+.media-thought p + :is(blockquote, .media-thought-link),
+.media-thought :is(blockquote, .media-thought-link) + :is(blockquote, .media-thought-link) {
   margin-top: var(--space-l);
 }
 
 /* A transcript line (type: 'transcript'): Geist Mono, "Name:" in its own column with the words beside it, so wrapped lines hang under the words */
-.c-thought .c-thought-transcript {
+.media-thought .media-thought-transcript {
   font-family: var(--font-mono);
   font-size: var(--text-body);
   line-height: 1.5;
@@ -890,18 +890,18 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   text-align: left;
 }
 
-.c-thought .c-thought-transcript:not(:first-child),
-.c-thought :is(blockquote, .c-thought-link, p) + .c-thought-transcript {
+.media-thought .media-thought-transcript:not(:first-child),
+.media-thought :is(blockquote, .media-thought-link, p) + .media-thought-transcript {
   margin-top: var(--space-m);
 }
 
 /* A paragraph after the conversation: a gap, like a quote after a paragraph */
-.c-thought .c-thought-transcript + p:not(.c-thought-transcript) {
+.media-thought .media-thought-transcript + p:not(.media-thought-transcript) {
   margin-top: var(--space-l);
 }
 
 /* A list or numbered-list block inside a thought: the essay's list, in handwriting on the thought's sheet */
-.c-thought .c-thought-list {
+.media-thought .media-thought-list {
   margin: 0;
   padding-left: 1.5em;
   font-family: var(--font-hand);
@@ -909,28 +909,28 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   line-height: 1.35;
 }
 
-.c-thought .c-thought-list li + li {
+.media-thought .media-thought-list li + li {
   margin-top: var(--space-s);
 }
 
-.c-thought > * + .c-thought-list,
-.c-thought > .c-thought-list + * {
+.media-thought > * + .media-thought-list,
+.media-thought > .media-thought-list + * {
   margin-top: var(--space-l);
 }
 
 /* A quote with a link: the whole quote is the link, and turns the hover colour like the other links */
-.c-thought-link {
+.media-thought-link {
   display: block;
   color: inherit;
   text-decoration: none;
 }
 
-.c-thought-link:is(:hover, :focus-visible) blockquote {
+.media-thought-link:is(:hover, :focus-visible) blockquote {
   color: var(--hover);
 }
 
 /* The date, written at the bottom of the sheet */
-.c-thought-date {
+.media-thought-date {
   display: block;
   margin-top: var(--space-m);
   text-align: right;
@@ -942,13 +942,13 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 
 /* Definition: an index card (flashCard in cards.js). The word on top, a red line, then the definition on blue ruled lines.
    One shape, 5:4, everywhere it appears: the Definitions page, the Consume detail page and the essay hover preview. It grows if the text is longer. */
-.c-flash {
+.media-flash {
   width: 100%;
   max-width: none;
   margin: 0;
 }
 
-.c-flash-inner {
+.media-flash-inner {
   --lh: 1.75rem;                 /* one ruled line */
   --pad: var(--card-pad);
   aspect-ratio: 5 / 4;
@@ -958,27 +958,27 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   border: var(--line-width) solid var(--border);
 }
 
-.c-flash-word {
+.media-flash-word {
   padding: var(--pad) var(--pad) var(--space-s);
   font-size: var(--text-body);
   font-weight: var(--font-medium);
   line-height: var(--lh);
 }
 
-.c-flash-rule {
+.media-flash-rule {
   margin: 0;
   border: 0;
   border-top: 0.125rem solid var(--line);
 }
 
 /* The ruled lines fill the rest of the card; the text has the same line height, so every line sits on one */
-.c-flash-body {
+.media-flash-body {
   flex: 1;
   padding: 0 var(--pad) var(--lh);
   background: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--lh) - 0.0625rem), var(--ruled) calc(var(--lh) - 0.0625rem), var(--ruled) var(--lh));
 }
 
-.c-flash-def {
+.media-flash-def {
   padding-top: var(--lh);        /* the definition starts one line below the red line */
   font-size: var(--text-body);
   font-weight: var(--font-light);
@@ -1048,7 +1048,7 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 /* =====================================================
     7. MODE TOGGLE
     ===================================================== */
-.mode-toggle {
+.bottom-bar-toggle {
   position: fixed;
   inset: auto 0 0;
   z-index: var(--z-toggle);
@@ -1062,32 +1062,32 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   border-top: var(--line-width) solid var(--line);
 }
 
-.mode-btn {
+.bottom-bar-btn {
   min-width: 8rem;              /* equal widths keep the logo centred */
   font-weight: var(--font-light);
   text-align: center;
 }
 
 /* Brackets show only on the selected tab; they keep their space so nothing shifts */
-.mode-btn .br {
+.bottom-bar-btn .br {
   visibility: hidden;
 }
 
-.mode-btn[aria-pressed="true"] {
+.bottom-bar-btn[aria-pressed="true"] {
   color: var(--hover);
   font-weight: var(--font-medium);
 }
 
-.mode-btn[aria-pressed="true"] .br {
+.bottom-bar-btn[aria-pressed="true"] .br {
   visibility: visible;
 }
 
 /* The logo is a button that opens Knowledge */
-.mode-logo-button {
+.bottom-bar-logo-button {
   display: flex;
 }
 
-.mode-logo {
+.bottom-bar-logo {
   display: block;
   height: 2rem;
   width: auto;
@@ -1097,7 +1097,7 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
     8. PHOTOBOOK + CAROUSEL
     js/photobook.js reads --motion-book for its flip timing.
     ===================================================== */
-.fb, #photoSections {
+.photobook-viewer, #photoSections {
   width: 100%; 
   margin: var(--space-l) 0;
   outline: none;
@@ -1105,7 +1105,7 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 }
 
 /* The book slides left when closed so the cover sits centred */
-.fb-book {
+.photobook-book {
   position: relative;
   aspect-ratio: 2;              /* width : height of the open book */
   perspective: 2000px;
@@ -1113,12 +1113,12 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   transition: transform var(--motion-book) var(--ease-book);
 }
 
-.fb-book.cover {
+.photobook-book.cover {
   transform: translateX(-25%);
 }
 
 /* Page-coloured backing with a drop shadow (.all = open book, .r = cover only) */
-.fb-base {
+.photobook-base {
   position: absolute;
   top: 0;
   height: 100%;
@@ -1127,27 +1127,27 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   transition: opacity var(--motion-fade);
 }
 
-.fb-base.all {
+.photobook-base.all {
   left: 0;
   width: 100%;
 }
 
-.fb-base.r {
+.photobook-base.r {
   left: 50%;
   width: 50%;
   opacity: 0;
 }
 
-.cover .fb-base.all {
+.cover .photobook-base.all {
   opacity: 0;
 }
 
-.cover .fb-base.r {
+.cover .photobook-base.r {
   opacity: 1;
 }
 
 /* Centre gutter line (z-index sits above every leaf, which JS stacks from 1 to 18) */
-.fb-book::after {
+.photobook-book::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -1157,12 +1157,12 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   transition: opacity var(--motion-fade);
 }
 
-.fb-book.cover::after {
+.photobook-book.cover::after {
   opacity: 0;
 }
 
 /* Shadows cast onto the pages under the turning leaf (animated from JS) */
-.fb-sh {
+.photobook-sh {
   position: absolute;
   top: 0;
   width: 50%;
@@ -1171,18 +1171,18 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   pointer-events: none;
 }
 
-.fb-sh.r {
+.photobook-sh.r {
   left: 50%;
   background: linear-gradient(90deg, rgb(var(--ink) / 0.35), transparent 75%);
 }
 
-.fb-sh.l {
+.photobook-sh.l {
   left: 0;
   background: linear-gradient(270deg, rgb(var(--ink) / 0.35), transparent 75%);
 }
 
 /* One sheet of paper; rotates around the spine when flipped (.f) */
-.fb-leaf {
+.photobook-leaf {
   position: absolute;
   left: 50%;
   top: 0;
@@ -1193,25 +1193,25 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   transition: transform var(--motion-book) var(--ease-book);
 }
 
-.fb-leaf.f {
+.photobook-leaf.f {
   transform: rotateY(-180deg);
 }
 
 /* One side of a sheet (.r front, .l back); the image is set from JS */
-.fb-pg {
+.photobook-pg {
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
   background: var(--bg) 100% 0 / 200% 100% no-repeat;
 }
 
-.fb-pg.l {
+.photobook-pg.l {
   background-position: 0 0;
   transform: rotateY(180deg);
 }
 
-.fb-pg::before,
-.fb-pg::after {
+.photobook-pg::before,
+.photobook-pg::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -1219,28 +1219,28 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 }
 
 /* Spine crease */
-.fb-pg::before {
+.photobook-pg::before {
   background: linear-gradient(90deg, rgb(var(--ink) / 0.05), transparent 6%);
 }
 
 /* Lighting: the page darkens as it turns away */
-.fb-pg::after {
+.photobook-pg::after {
   background: linear-gradient(90deg, rgb(var(--ink) / 0.1), rgb(var(--ink) / 0.5));
   opacity: 0;
   transition: opacity var(--motion-book) var(--ease-book);
 }
 
-.fb-pg.l::after,
-.f .fb-pg.r::after {
+.photobook-pg.l::after,
+.f .photobook-pg.r::after {
   opacity: 1;
 }
 
-.f .fb-pg.l::after {
+.f .photobook-pg.l::after {
   opacity: 0;
 }
 
 /* [ BACK ]  1 / 16  [ NEXT ] (shared with the carousel) */
-.fb-bar {
+.photobook-bar {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1249,29 +1249,29 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 }
 
 /* Definitions: the terms on the left do the navigating, so no BACK / NEXT bar */
-.definitions .fb-bar {
+.definitions .photobook-bar {
   display: none;
 }
 
-.fb-count {
+.photobook-count {
   min-width: 5.5em;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
 
 /* Carousel: js/media.js toggles .active on one slide */
-.car {
+.carousel {
   margin: 0 auto;
   outline: none;
   user-select: none;
 }
 
 /* Slides stack in one grid cell and crossfade, same pattern as the views in section 3 */
-.car-stage {
+.carousel-stage {
   display: grid;
 }
 
-.car-slide {
+.carousel-slide {
   grid-area: 1 / 1;
   align-self: start;
   margin: 0;
@@ -1282,7 +1282,7 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
               visibility 0s linear var(--motion-view);
 }
 
-.car-slide.active {
+.carousel-slide.active {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
@@ -1291,42 +1291,42 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 
 /* =====================================================
     9. KNOWLEDGE
-    Questions are quote cards, articles are article cards, experiments are book cards (section 5).
+    Questions are quote cards, essays are essay cards, experiments are book cards (section 5).
     Only the overview columns and the reader are Knowledge-specific.
     ===================================================== */
 /* The middle column is as wide as two Consume board columns plus the gap between them, (page - gap) / 2, so the side columns match a Consume column too */
-.knowledge-overview, .definitions, .essay {
+.my-mind-overview, .definitions, .essay {
   grid-template-columns: minmax(0, 1fr) calc((100% - var(--grid-gap)) / 2) minmax(0, 1fr);
   align-items: start;
   max-width: var(--screen-max);
   margin: 0 auto;
 }
 
-.knowledge-column {
+.my-mind-column {
   min-width: 0;
 }
 
-.knowledge-column-title {
+.my-mind-column-title {
   margin: 0 0 var(--space-l);
   text-transform: uppercase;
 }
 
 /* Reader */
-.knowledge-reader.is-open {
+.my-mind-reader.is-open {
   min-height: 100%;
 }
 
-.knowledge-reader-header, .knowledge-article-header {
+.my-mind-reader-header, .my-mind-essay-header {
   margin-bottom: var(--space-l);
 }
 
-/* .knowledge-reader-content {
+/* .my-mind-reader-content {
   width: min(72%, 50rem);
   margin: 0 auto;
   padding: 0 0 var(--section-gap);
 } */
 
-.knowledge-reader-content {
+.my-mind-reader-content {
   width: 100%;
   width: calc((min(100%, var(--screen-max)) - var(--grid-gap)) / 2);   /* two Consume columns + the gap */
   margin: 0 auto;
@@ -1344,7 +1344,7 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 }
 
 /* Definitions: three columns, the same width as the Knowledge overview */
-.knowledge-reader-content.is-wide {
+.my-mind-reader-content.is-wide {
   width: 100%;
   max-width: var(--screen-max);
 }
@@ -1364,34 +1364,34 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   white-space: pre-line;
 }
 
-.knowledge-article-header h1 {
+.my-mind-essay-header h1 {
   margin: 0 0 var(--space-m);
   font-size: var(--text-display);
   font-weight: var(--font-regular);
   letter-spacing: var(--tracking-tight);
 }
 
-.knowledge-deck {
+.my-mind-deck {
   margin: 0 0 var(--space-m);
   font-size: var(--text-deck);
   color: var(--muted);
 }
 
-.knowledge-byline {
+.my-mind-byline {
   margin-bottom: var(--space-l);
 }
 
-.knowledge-inline-image {
+.my-mind-inline-image {
   margin: var(--space-l) 0;
 }
 
-.knowledge-inline-image img {
+.my-mind-inline-image img {
   display: block;
   width: 100%;
   height: auto;
 }
 
-.knowledge-inline-image figcaption {
+.my-mind-inline-image figcaption {
   margin-top: var(--space-s);
 }
 
@@ -1447,34 +1447,34 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   color: var(--muted);
 }
 
-/* Article body: sizes in em so headings and quotes scale with the prose size */
-.knowledge-prose {
-  font-size: var(--text-article);
+/* Essay body: sizes in em so headings and quotes scale with the prose size */
+.my-mind-prose {
+  font-size: var(--text-essay);
 }
 
-.knowledge-prose p, .knowledge-prose :is(ul, ol) {
+.my-mind-prose p, .my-mind-prose :is(ul, ol) {
   margin: 0 0 var(--space-l);
 }
 
 /* A thought card inside the reader (a response, or a thought block in an essay) keeps its own spacing, not the paragraph margin above */
-.knowledge-prose .c-thought p {
+.my-mind-prose .media-thought p {
   margin-bottom: 0;
 }
 
-.knowledge-prose h2 {
+.my-mind-prose h2 {
   margin: var(--space-l) 0 var(--space-m);
-  font-size: var(--text-article-heading);
+  font-size: var(--text-essay-heading);
 }
 
-.knowledge-quote {
+.my-mind-quote {
   margin: var(--space-l) 0;
   padding: var(--space-xs) 0 var(--space-xs) var(--space-m);
   border-left: 0.2em solid var(--accent);
-  font-size: var(--text-article-quote);
+  font-size: var(--text-essay-quote);
   font-weight: var(--font-light);
 }
 
-.knowledge-underline {
+.my-mind-underline {
   text-decoration: underline solid var(--accent) 0.12em;
   text-underline-offset: 0.18em;
 }
@@ -1487,15 +1487,15 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 
 /* Images and thoughts in an essay are one Consume column wide (width: 'half', the default), centered in the text; width: 'full' fills the text. The text is two columns plus the gap,
     so one column is (text width - gap) / 2. At one column they fill the text (see the 800px block). */
-.knowledge-prose > .knowledge-inline-image:not(.is-full, .is-three-quarters),
-.knowledge-prose > .c-card:not(.is-full, .is-three-quarters) .c-thought {
+.my-mind-prose > .my-mind-inline-image:not(.is-full, .is-three-quarters),
+.my-mind-prose > .media-card:not(.is-full, .is-three-quarters) .media-thought {
   max-width: calc((100% - var(--grid-gap)) / 2);
   margin-inline: auto;
 }
 
 /* width: 'three-quarters' sits between: three quarters of the text, centered */
-.knowledge-prose > .knowledge-inline-image.is-three-quarters,
-.knowledge-prose > .c-card.is-three-quarters .c-thought {
+.my-mind-prose > .my-mind-inline-image.is-three-quarters,
+.my-mind-prose > .media-card.is-three-quarters .media-thought {
   max-width: 75%;
   margin-inline: auto;
 }
@@ -1527,46 +1527,46 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   transition: opacity var(--motion-view) var(--ease-out);
 }
 
-.consume-peek .c-card {
+.consume-peek .media-card {
   margin: 0;
 }
 
 /* Essay and question preview: the same full outline and spacing as the definition card */
-.consume-peek :is(.c-article, .c-question-card, .c-question:only-child) {
+.consume-peek :is(.media-essay, .media-question-card, .media-question:only-child) {
   padding: var(--card-pad);
   border: var(--line-width) solid var(--border);
   background: var(--bg);
 }
 
 /* The same outlined card on the Consume detail page as in the hover preview, on white */
-.consume-detail-board :is(.c-article, .c-question-card, .c-question:only-child) {
+.consume-detail-board :is(.media-essay, .media-question-card, .media-question:only-child) {
   padding: var(--card-pad);
   border: var(--line-width) solid var(--border);
   background: #fff;
 }
 
-.knowledge-divider {
+.my-mind-divider {
   margin: 2.5em 0;
   border: 0;
   border-top: var(--line-width) solid var(--border);
 }
 
 /* Question cards open the reader, so the quote reacts like a card title */
-.c-card[role="button"]:is(:hover, :focus-visible) .c-quote blockquote {
+.media-card[role="button"]:is(:hover, :focus-visible) .media-quote blockquote {
   color: var(--hover);
   transition: none;
 }
 
 /* A Consume quote with notes attached: the quote keeps its colour on hover; the person's name turns blue instead */
-.c-card[data-detail]:is(:hover, :focus-visible) > .c-media.c-quote blockquote {
+.media-card[data-detail]:is(:hover, :focus-visible) > .media-frame.media-quote blockquote {
   color: var(--text);
 }
 
-.c-card[data-detail]:has(> .c-media.c-quote) > div > .c-sub {
+.media-card[data-detail]:has(> .media-frame.media-quote) > div > .media-sub {
   transition: color var(--motion-view) var(--ease-out);
 }
 
-.c-card[data-detail]:has(> .c-media.c-quote):is(:hover, :focus-visible) > div > .c-sub {
+.media-card[data-detail]:has(> .media-frame.media-quote):is(:hover, :focus-visible) > div > .media-sub {
   color: var(--hover);
   transition: none;
 }
@@ -1578,47 +1578,47 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 }
 
 /* A question: the overview stays as it is. Its first column is the question list (the open one bold, like the Definitions list),
-   the articles and experiments columns step aside, and the form and responses fill the columns to the right */
-.knowledge-overview .questions-main { grid-column: 2 / -1; opacity: 0; visibility: hidden; pointer-events: none; max-height: 0; overflow: hidden;
+   the essays and experiments columns step aside, and the form and responses fill the columns to the right */
+.my-mind-overview .questions-main { grid-column: 2 / -1; opacity: 0; visibility: hidden; pointer-events: none; max-height: 0; overflow: hidden;
   transition: none; }
-.knowledge-overview.is-question .questions-main { opacity: 1; visibility: visible; pointer-events: auto; max-height: none; overflow: visible; }
-.knowledge-overview.is-question > .knowledge-column:not(:first-child):not(.questions-main) { opacity: 0; visibility: hidden; pointer-events: none; max-height: 0; overflow: hidden;
+.my-mind-overview.is-question .questions-main { opacity: 1; visibility: visible; pointer-events: auto; max-height: none; overflow: visible; }
+.my-mind-overview.is-question > .my-mind-column:not(:first-child):not(.questions-main) { opacity: 0; visibility: hidden; pointer-events: none; max-height: 0; overflow: hidden;
   transition: none; }
-.knowledge-overview .questions-main .response-board { columns: 2 14rem; }
+.my-mind-overview .questions-main .response-board { columns: 2 14rem; }
 /* Four columns like the Consume board: the question list, the form and responses in two, and what the question links to in the fourth */
-.knowledge-overview .questions-main { display: grid; grid-template-columns: subgrid; column-gap: var(--grid-gap); align-content: start; }
+.my-mind-overview .questions-main { display: grid; grid-template-columns: subgrid; column-gap: var(--grid-gap); align-content: start; }
 .questions-main > .questions-bar { grid-column: 1 / -1; }
 .questions-linked { display: flex; flex-direction: column; gap: var(--grid-gap); min-width: 0; }
-.questions-linked > .c-card { margin: 0; }
+.questions-linked > .media-card { margin: 0; }
 .questions-responses { min-width: 0; }
-.knowledge-overview [data-ref^="question:"].active { font-weight: var(--font-medium); color: var(--hover); }
+.my-mind-overview [data-ref^="question:"].active { font-weight: var(--font-medium); color: var(--hover); }
 /* the [ CLOSE ] sits in the heading row, so the form starts level with the first question */
 .questions-bar { display: flex; justify-content: flex-end; }
 .questions-bar .close-btn { font-weight: var(--font-light); }   /* the same weight as every other [ CLOSE ] */
 /* With a question open the list stays put and only the responses scroll (the scroll line in the bottom bar follows them), like a Consume detail page */
 @media (min-width: 801px) {
   /* the question area sits in the same cells as the two columns it replaces, so they crossfade in place */
-  .knowledge-overview > .knowledge-column { grid-row: 1; }
-  .knowledge-overview .questions-main { grid-row: 1; }
-  .knowledge-overview > .knowledge-column:nth-child(1) { grid-column: 1; }
-  .knowledge-overview > .knowledge-column:nth-child(2) { grid-column: 2; }
-  .knowledge-overview > .knowledge-column:nth-child(3) { grid-column: 3; }
-  .knowledge-view:has(.knowledge-overview.is-question) { overflow: hidden; padding-bottom: 0; }
-  .knowledge-overview.is-question.is-open { height: 100%; grid-template-rows: minmax(0, 1fr); }
-  .knowledge-overview.is-question > .knowledge-column:first-child,
-  .knowledge-overview.is-question > .questions-main { align-self: stretch; min-height: 0; overflow-y: auto; scrollbar-width: none; padding-bottom: 2rem; }
-  .knowledge-overview.is-question > .knowledge-column:first-child::-webkit-scrollbar,
-  .knowledge-overview.is-question > .questions-main::-webkit-scrollbar { display: none; }
+  .my-mind-overview > .my-mind-column { grid-row: 1; }
+  .my-mind-overview .questions-main { grid-row: 1; }
+  .my-mind-overview > .my-mind-column:nth-child(1) { grid-column: 1; }
+  .my-mind-overview > .my-mind-column:nth-child(2) { grid-column: 2; }
+  .my-mind-overview > .my-mind-column:nth-child(3) { grid-column: 3; }
+  .my-mind-view:has(.my-mind-overview.is-question) { overflow: hidden; padding-bottom: 0; }
+  .my-mind-overview.is-question.is-open { height: 100%; grid-template-rows: minmax(0, 1fr); }
+  .my-mind-overview.is-question > .my-mind-column:first-child,
+  .my-mind-overview.is-question > .questions-main { align-self: stretch; min-height: 0; overflow-y: auto; scrollbar-width: none; padding-bottom: 2rem; }
+  .my-mind-overview.is-question > .my-mind-column:first-child::-webkit-scrollbar,
+  .my-mind-overview.is-question > .questions-main::-webkit-scrollbar { display: none; }
 }
-@media (max-width: 800px) { .knowledge-overview .questions-main { grid-column: 1 / -1; } .knowledge-overview.is-question > .knowledge-column:not(:first-child):not(.questions-main) { display: none; } }
+@media (max-width: 800px) { .my-mind-overview .questions-main { grid-column: 1 / -1; } .my-mind-overview.is-question > .my-mind-column:not(:first-child):not(.questions-main) { display: none; } }
 
 /* The response form sits above the responses; the same gap as between cards */
 .response-form {
   margin: 0 0 var(--grid-gap);
 }
 
-#knowledgeResponses .c-quote blockquote,
-#knowledgeResponses .c-thought p {
+#myMindResponses .media-quote blockquote,
+#myMindResponses .media-thought p {
   white-space: pre-line;   /* keeps line breaks visitors type */
   overflow-wrap: anywhere;
 }
@@ -1651,7 +1651,7 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 }
 
 /* The carousel fills the space between the header and the bar */
-.modal.modal--photo .car {
+.modal.modal--photo .carousel {
   flex: 1;
   min-height: 0;
   width: 100%;
@@ -1660,7 +1660,7 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 }
 
 /* The image area has one fixed height, so every photo is the same height */
-.modal.modal--photo .car-stage {
+.modal.modal--photo .carousel-stage {
   flex: 1;
   min-height: 0;
   max-height: 90vh;
@@ -1668,7 +1668,7 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   justify-items: center;   /* narrower (portrait) photos sit in the middle */
 }
 
-.modal.modal--photo .car-slide {
+.modal.modal--photo .carousel-slide {
   height: 100%;
   width: auto;
   max-width: 100%;
@@ -1681,7 +1681,7 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 /* While a modal is closed its slides can't be clicked (so the page behind can scroll), and they stay
    visible until the modal has finished fading out, so the image fades with the rest of the lightbox.
    (An active slide sets visibility: visible itself, so it needs this to be hidden along with the modal.) */
-.modal:not(.is-open) .car-slide {
+.modal:not(.is-open) .carousel-slide {
   visibility: hidden;
   pointer-events: none;
   transition: opacity var(--motion-view) var(--ease-out),
@@ -1689,12 +1689,12 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 }
 
 /* A single image has nothing to step through */
-.modal--single .fb-bar {
+.modal--single .photobook-bar {
   display: none;
 }
 
 /* In the Knowledge view there is no sidebar to keep visible, so the lightbox spans the full width */
-body.knowledge-open .modal--photo {
+body.my-mind-open .modal--photo {
   left: 0;
 }
 
@@ -1713,7 +1713,7 @@ img.is-zoomable {
     --left-width: 40%;
   }
 
-  .knowledge-reader-content {
+  .my-mind-reader-content {
     width: min(64%, 48rem);
   }
 }
@@ -1759,18 +1759,18 @@ img.is-zoomable {
     grid-template-columns: repeat(var(--cols-sm, var(--cols, 1)), minmax(0, 1fr));
   }
 
-  .knowledge-overview, .essay {
+  .my-mind-overview, .essay {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .knowledge-reader-content {
+  .my-mind-reader-content {
     width: 100%;
   }
 
-  .knowledge-prose > .knowledge-inline-image:not(.is-full),
-  .knowledge-prose > .c-card:not(.is-full) .c-thought,
-  .knowledge-prose > .knowledge-inline-image.is-three-quarters,
-  .knowledge-prose > .c-card.is-three-quarters .c-thought {
+  .my-mind-prose > .my-mind-inline-image:not(.is-full),
+  .my-mind-prose > .media-card:not(.is-full) .media-thought,
+  .my-mind-prose > .my-mind-inline-image.is-three-quarters,
+  .my-mind-prose > .media-card.is-three-quarters .media-thought {
     max-width: none;
   }
 
@@ -1851,17 +1851,17 @@ html.dot-active * {
     STICKY NOTES (Consume cards with things attached)
     Small notes tucked behind the cover. On hover or focus they slide out of the top, right and left edges, a hint that the card opens.
     ===================================================== */
-.c-card.has-notes {
+.media-card.has-sticky-notes {
   position: relative;
   cursor: pointer;
 }
 
-.c-card.has-notes > .c-media {
+.media-card.has-sticky-notes > .media-frame {
   z-index: 1;                       /* the cover sits on top of the notes */
 }
 
 /* The layer the notes sit on: the whole card, or just the cover when its shape is known (--cover-shape, set in deskFrame) */
-.c-notes {
+.sticky-notes {
   position: absolute;
   top: 0;
   left: 0;
@@ -1870,12 +1870,12 @@ html.dot-active * {
   pointer-events: none;
 }
 
-.c-notes[style*="--cover-shape"] {
+.sticky-notes[style*="--cover-shape"] {
   bottom: auto;
   aspect-ratio: var(--cover-shape);
 }
 
-.c-note {
+.sticky-note {
   --size: 2.6rem;
   --peek: 1rem;                     /* how far a note slides out */
   --tuck: 0.5rem;                   /* how far it sits behind the cover at rest */
@@ -1893,25 +1893,25 @@ html.dot-active * {
   transition: transform var(--motion-view) var(--ease-out), opacity var(--motion-view) var(--ease-out);
 }
 
-.c-note--top   { top: 0;   transform: translateY(var(--tuck)) rotate(var(--tilt)); }
-.c-note--left  { left: 0;  transform: translateX(var(--tuck)) rotate(var(--tilt)); }
-.c-note--right { right: 0; transform: translateX(calc(var(--tuck) * -1)) rotate(var(--tilt)); }
+.sticky-note--top   { top: 0;   transform: translateY(var(--tuck)) rotate(var(--tilt)); }
+.sticky-note--left  { left: 0;  transform: translateX(var(--tuck)) rotate(var(--tilt)); }
+.sticky-note--right { right: 0; transform: translateX(calc(var(--tuck) * -1)) rotate(var(--tilt)); }
 
-.c-card.has-notes:is(:hover, :focus-visible, :active) .c-note {
+.media-card.has-sticky-notes:is(:hover, :focus-visible, :active) .sticky-note {
   opacity: 1;
 }
 
-.c-card.has-notes:is(:hover, :focus-visible, :active) .c-note--top   { transform: translateY(calc(var(--peek) * -1)) rotate(var(--tilt)); }
-.c-card.has-notes:is(:hover, :focus-visible, :active) .c-note--left  { transform: translateX(calc(var(--peek) * -1)) rotate(var(--tilt)); }
-.c-card.has-notes:is(:hover, :focus-visible, :active) .c-note--right { transform: translateX(var(--peek)) rotate(var(--tilt)); }
+.media-card.has-sticky-notes:is(:hover, :focus-visible, :active) .sticky-note--top   { transform: translateY(calc(var(--peek) * -1)) rotate(var(--tilt)); }
+.media-card.has-sticky-notes:is(:hover, :focus-visible, :active) .sticky-note--left  { transform: translateX(calc(var(--peek) * -1)) rotate(var(--tilt)); }
+.media-card.has-sticky-notes:is(:hover, :focus-visible, :active) .sticky-note--right { transform: translateX(var(--peek)) rotate(var(--tilt)); }
 
 /* One colour per kind of thing attached */
-.c-note--quote      { --paper: #bfe9b6; }
-.c-note--definition { --paper: #ffbccb; }
-.c-note--thought    { --paper: #a9dcff; }
-.c-note--question   { --paper: #ffd0a0; }
-.c-note--page       { --paper: #ffe98a; }
-.c-note--media      { --paper: #d9c7f5; }
+.sticky-note--quote      { --paper: #bfe9b6; }
+.sticky-note--definition { --paper: #ffbccb; }
+.sticky-note--thought    { --paper: #a9dcff; }
+.sticky-note--question   { --paper: #ffd0a0; }
+.sticky-note--page       { --paper: #ffe98a; }
+.sticky-note--media      { --paper: #d9c7f5; }
 
 
 
@@ -1941,7 +1941,7 @@ html.dot-active * {
 .d4-card::-webkit-scrollbar, .d4-links::-webkit-scrollbar, .d4-ref::-webkit-scrollbar { display: none; }
 
 /* the item this page is about shows no sticky notes: its connections are the cards beside it */
-.d4-card .c-note { display: none; }
+.d4-card .sticky-note { display: none; }
 
 /* [ BACK TO THE TOP ] (js/navigation.js) sits under the related items, inside the scrolling column */
 .d4 .consume-detail-board > .back-to-top { top: 100%; left: 50%; transform: translateX(-50%); margin: var(--space-xl) 0 0; }
@@ -1974,7 +1974,7 @@ html.dot-active * {
 .d4 .consume-detail-board { position: relative; }
 .d4 .consume-detail-board > * { position: absolute; margin: 0; }
 /* the spacing is the grid gap, set by js/detail.js: no card brings a margin of its own (a wide card's margin-top would double it) */
-.d4 .consume-detail-board > .c-card.c-card, .d4 .consume-detail-board > .c-flash.c-flash { margin: 0; }
+.d4 .consume-detail-board > .media-card.media-card, .d4 .consume-detail-board > .media-flash.media-flash { margin: 0; }
 
 /* A reference link is hovered: the other related items step aside and the reference shows next to the card */
 .d4-links .consume-detail-board > * { transition: opacity var(--motion-view) var(--ease-out); }
@@ -1992,16 +1992,16 @@ html.dot-active * {
 .d4.is-stacked .d4-ref { display: none; }
 
 /* Scrolling any page: the bar's top line turns light gray and a red line fills along it to show progress */
-.mode-toggle::before {
+.bottom-bar-toggle::before {
   content: ""; position: absolute; left: 0; right: 0; top: calc(var(--line-width) * -1); height: var(--line-width);
   background: var(--line); transform-origin: left; transform: scaleX(0); opacity: 0; pointer-events: none;
   transition: opacity var(--motion-view) var(--ease-out);   /* fades in and out with the page, like every other open and close */
 }
-body.is-scrollable .mode-toggle::before { opacity: 1; transform: scaleX(var(--page-p, 0)); }
-body.is-scrollable.is-scrolled .mode-toggle { border-top-color: var(--border); }
+body.is-scrollable .bottom-bar-toggle::before { opacity: 1; transform: scaleX(var(--page-p, 0)); }
+body.is-scrollable.is-scrolled .bottom-bar-toggle { border-top-color: var(--border); }
 
 /* No browser scrollbars anywhere: that line is the scroll bar (js/scroll-progress.js) */
-html, .content, .consume, .knowledge-view, .consume-detail, .d4-links { scrollbar-width: none; }
-:is(html, .content, .consume, .knowledge-view, .consume-detail, .d4-links)::-webkit-scrollbar { display: none; }
-.mode-toggle { transition: border-color var(--motion-view) var(--ease-out); }
+html, .content, .consume, .my-mind-view, .consume-detail, .d4-links { scrollbar-width: none; }
+:is(html, .content, .consume, .my-mind-view, .consume-detail, .d4-links)::-webkit-scrollbar { display: none; }
+.bottom-bar-toggle { transition: border-color var(--motion-view) var(--ease-out); }
 

@@ -15,7 +15,7 @@ import { unlock } from './access.js';
 import { responsesBoard, responsesSection } from './responses.js';
 
 // =====================================================
-// READER: the pages that open over the Knowledge overview (an article, an experiment, a question, the definitions deck).
+// READER: the pages that open over the Knowledge overview (an essay, an experiment, a question, the definitions deck).
 //   openPage(kind, id, trigger)   THE way to open any page, whatever its kind
 //   goBack()                      [ CLOSE ]: back to the page you came from, or the overview
 //   closeReader()                 straight back to the overview
@@ -31,7 +31,7 @@ const linked = richText;
 
 // Swaps the overview for the reader and focuses [ CLOSE ].
 // Scroll: animated to the top when coming from the overview, otherwise set at once (the old page is already hidden)
-// or restored to `top` when returning to a page, or set to a heading (a [[article:id#heading]] link), or to the first place the page
+// or restored to `top` when returning to a page, or set to a heading (a [[essay:id#heading]] link), or to the first place the page
 // links to `mention` (opened from a Consume page: see scrollToMention).
 function showReader(label, wide = false, top = 0, heading = null, mention = null) {
   const fromOverview = isOpen() && !reader.classList.contains('is-open');
@@ -66,12 +66,12 @@ const scrollToHeading = anchor =>
 // The first link in the text to `ref` ("media:the-score"), a third of the way down so the words around it show. Opened from a Consume page,
 // the essay lands where that item is mentioned. An essay that only lists the item (links: / parent:) has no such link and opens at the top.
 const scrollToMention = ref =>
-  scrollToElement($$('.knowledge-prose .ref-link[data-ref]', readerContent).find(el => el.dataset.ref === ref), view.clientHeight / 3);
+  scrollToElement($$('.my-mind-prose .ref-link[data-ref]', readerContent).find(el => el.dataset.ref === ref), view.clientHeight / 3);
 
 // ---- Going back ---------------------------------------------------
-// Opening something from a page that is already open (an article from the definitions, a definition from an
-// article, a definition from Consume...) shows it as a second layer. [ CLOSE ] then returns to the page you
-// came from, on the same article / definition and scroll position, instead of the Knowledge overview.
+// Opening something from a page that is already open (an essay from the definitions, a definition from an
+// essay, a definition from Consume...) shows it as a second layer. [ CLOSE ] then returns to the page you
+// came from, on the same essay / definition and scroll position, instead of the Knowledge overview.
 //   current  what the reader shows now: { kind, id } or null for the overview
 //   trail    the pages to go back to: { kind, id, scroll }, or 'outside' when Knowledge itself was opened from
 //            somewhere else (Consume), so closing the last page closes the whole layer
@@ -96,9 +96,9 @@ export function goBack() {
 }
 
 // THE way to open any page in the reader, whatever its kind:
-//   openPage('article', 'no-advice', triggerElement)
-//   openPage('article', 'life-is-a-sprint', triggerElement, null, 'invest-in-your-life')   opens it scrolled to that heading
-//   openPage('article', 'no-advice', triggerElement, null, null, 'media:the-score')   opens it where it first links to that item
+//   openPage('essay', 'no-advice', triggerElement)
+//   openPage('essay', 'life-is-a-sprint', triggerElement, null, 'invest-in-your-life')   opens it scrolled to that heading
+//   openPage('essay', 'no-advice', triggerElement, null, null, 'media:the-score')   opens it where it first links to that item
 // It picks the right screen (the definitions deck for definitions, the reader for the rest),
 // and refuses (returns false) when the item does not exist, has no page of its own (media),
 // `back` is only used by [ CLOSE ] to return to a page.
@@ -120,22 +120,22 @@ function openReader(kind, id, trigger, back = null, heading = null, mention = nu
   enter({ kind, id, heading }, trigger, back);
   present(() => {
 
-    // Articles and questions have a date; experiments get no byline
+    // Essays and questions have a date; experiments get no byline
     const byline = item.date
-    ? `<div class="knowledge-byline"><time datetime="${esc(item.date)}">${formatDate(item.date, 'long')}</time></div>`
+    ? `<div class="my-mind-byline"><time datetime="${esc(item.date)}">${formatDate(item.date, 'long')}</time></div>`
     : '';
 
     const header = `
-      <header class="knowledge-article-header">
+      <header class="my-mind-essay-header">
         <h1>${esc(item.title || item.text)}</h1>
-        <p class="knowledge-deck">${esc(item.subheader || item.byline || '')}</p>
+        <p class="my-mind-deck">${esc(item.subheader || item.byline || '')}</p>
         ${byline}
       </header>`;
-    const prose = `<div class="knowledge-prose">${pageBlocks(item.blocks || [], { text: linked })}</div>`;
+    const prose = `<div class="my-mind-prose">${pageBlocks(item.blocks || [], { text: linked })}</div>`;
 
     readerContent.innerHTML = `<div class="essay">
-          <div class="knowledge-column">${header}${prose}</div>
-          <aside class="knowledge-column essay-aside" aria-hidden="true"><div class="consume-peek"></div></aside>
+          <div class="my-mind-column">${header}${prose}</div>
+          <aside class="my-mind-column essay-aside" aria-hidden="true"><div class="consume-peek"></div></aside>
         </div>`;
 
     backToTop(view, readerContent);   // [ BACK TO THE TOP ] when the page is taller than the screen
@@ -148,11 +148,11 @@ function openReader(kind, id, trigger, back = null, heading = null, mention = nu
 // A question does not open the reader. The overview stays exactly where it is: the question list is its first column,
 // the other two columns step aside, and the form and the responses take their place, like a case study on the home page.
 const questionPanel = () => {
-  let panel = $('#knowledgeQuestionPanel');
+  let panel = $('#myMindQuestionPanel');
   if (!panel) {
     panel = document.createElement('div');
-    panel.id = 'knowledgeQuestionPanel';
-    panel.className = 'knowledge-column questions-main';
+    panel.id = 'myMindQuestionPanel';
+    panel.className = 'my-mind-column questions-main';
     overview.append(panel);
   }
   return panel;
@@ -161,7 +161,7 @@ const questionPanel = () => {
 // The right-hand side of the overview changes like every other page: what is showing fades out, the change is made while it is
 // invisible, then the new side fades in (the same two halves as present() in motion.js).
 const rightSide = () => overview.classList.contains('is-question') ? [questionPanel()]
-  : $$('.knowledge-overview > .knowledge-column:not(:first-child):not(.questions-main)');
+  : $$('.my-mind-overview > .my-mind-column:not(:first-child):not(.questions-main)');
 function swapRight(change) {
   if (!isOpen() || !VIEW_MS) { change(); return; }
   const half = VIEW_MS / 2;
@@ -203,7 +203,7 @@ async function openQuestion(item, trigger, back = null) {
   }
   swapRight(() => {
     panel.innerHTML = `
-      <h2 class="knowledge-column-title questions-bar"><button type="button" class="close-btn" data-question-close>[ CLOSE ]</button></h2>
+      <h2 class="my-mind-column-title questions-bar"><button type="button" class="close-btn" data-question-close>[ CLOSE ]</button></h2>
       <div class="questions-responses">${responsesSection(item, board)}</div>
       <aside class="questions-linked" aria-label="Linked">${linked}</aside>`;
     panel.scrollTop = 0;
@@ -236,27 +236,27 @@ export function closeReader() {
 
 // The right column: whatever connects to this term (media it came from, essays that use it, ...).
 // Nothing to maintain: connections come from the graph (js/content/graph.js).
-const EXAMPLE_KINDS = ['article', 'experiment', 'question', 'thought', 'definition'];   // everything except media, which is where the word came from
+const EXAMPLE_KINDS = ['essay', 'experiment', 'question', 'thought', 'definition'];   // everything except media, which is where the word came from
 const columnHTML = (title, text, connected) => {
   const body = text ? `<p class="definitions-text">${richText(text)}</p>` : '';
-  return `<h2 class="knowledge-column-title">${title}</h2>${body}${connected}`;   // the title is always there, even when the column is empty
+  return `<h2 class="my-mind-column-title">${title}</h2>${body}${connected}`;   // the title is always there, even when the column is empty
 };
 const originHTML = term => columnHTML('Origin', term.origin, connectionsHTML(term, { kinds: ['media'] }));
 const exampleHTML = term => columnHTML('Used in a sentence', term.example, connectionsHTML(term, { kinds: EXAMPLE_KINDS }));
 
-// Four equal .knowledge-column sections, the same grid as the Consume board.
+// Four equal .my-mind-column sections, the same grid as the Consume board.
 //   left   every term as a Consume quote card; clicking one moves the carousel
 //   middle the flash card carousel
 //   origin   the term's origin text, plus any media it came from (filled in by the carousel:change handler below)
 //   example  the term's example text, plus the essays and experiments that use it
 const definitionsPage = start => `
   <div class="definitions">
-    <nav class="knowledge-column definitions-nav" aria-label="Terms">
-      <h2 class="knowledge-column-title">Words</h2>
+    <nav class="my-mind-column definitions-nav" aria-label="Terms">
+      <h2 class="my-mind-column-title">Words</h2>
       ${DEFINITIONS().map((term, i) => `<a href="#${esc(term.id)}" data-term-index="${i}">${esc(term.word)}</a>`).join('')}
     </nav>
-    <section class="knowledge-column" aria-label="Definition">
-      <h2 class="knowledge-column-title">Definition</h2>
+    <section class="my-mind-column" aria-label="Definition">
+      <h2 class="my-mind-column-title">Definition</h2>
       ${carouselHTML({
         label: 'Definitions',
         start,
@@ -266,10 +266,10 @@ const definitionsPage = start => `
         })),
       })}
     </section>
-    <aside class="knowledge-column" aria-label="Origin">
+    <aside class="my-mind-column" aria-label="Origin">
       <div data-origin></div>
     </aside>
-    <aside class="knowledge-column" aria-label="Example">
+    <aside class="my-mind-column" aria-label="Example">
       <div data-example></div>
     </aside>
   </div>`;
@@ -283,7 +283,7 @@ function openDefinitions(id, trigger, back = null) {
     readerContent.innerHTML = definitionsPage(start);
     initCarousels(readerContent);                              // fires carousel:change, which fills the related column
     showReader(READER_LABELS.definition, true, back?.scroll);   // wide: the three columns use the overview's width
-    $('.car', readerContent).focus({ preventScroll: true });   // so ← → turn the cards
+    $('.carousel', readerContent).focus({ preventScroll: true });   // so ← → turn the cards
   });
 }
 
@@ -305,7 +305,7 @@ on(readerContent, 'carousel:change', event => {
 // A term link in the left column moves the carousel to that definition
 on(readerContent, 'click', event => {
   const termLink = event.target.closest('[data-term-index]');
-  const car = $('.car', readerContent);
+  const car = $('.carousel', readerContent);
   if (!termLink || !car) return;
   event.preventDefault();
   car.show(Number(termLink.dataset.termIndex));

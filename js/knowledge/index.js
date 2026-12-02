@@ -1,6 +1,6 @@
 import { $, on, showOnly, setOverlay } from '../dom.js';
 import { get } from '../content/index.js';
-import { closeButton, hooks, isOpen, knowledgeToggle, modeButtons, nav, OPENABLE, overview, reader, readerContent, readerType, view } from './state.js';
+import { closeButton, hooks, isOpen, myMindToggle, modeButtons, nav, OPENABLE, overview, reader, readerContent, readerType, view } from './state.js';
 import { renderCollections } from './collections.js';
 import { questionsReady } from './questions.js';
 import { LAYER_MS, instant } from './motion.js';
@@ -13,7 +13,7 @@ import './peek.js';
 // This file wires the parts together: opening and closing the layer, links and deep links.
 //   state.js       the elements and the shared 'where am I' state
 //   collections.js the overview lists                                  questions.js   the questions from Supabase
-//   reader.js      the pages (articles, definitions, questions)         peek.js        the hover preview beside an essay
+//   reader.js      the pages (essays, definitions, questions)         peek.js        the hover preview beside an essay
 //   responses.js   visitors' responses to a question
 //   motion.js      the fades between pages                              urls.js        the address bar
 // The content itself lives in js/content/data/ (essays, experiments, definitions, library).
@@ -50,9 +50,9 @@ function setKnowledge(open) {
   if (!open) resetAfterClose();
 
   setOverlay(view, open);
-  document.body.classList.toggle('knowledge-open', open);
-  knowledgeToggle.setAttribute('aria-pressed', String(open));
-  knowledgeToggle.setAttribute('aria-label', open ? 'Close Knowledge view' : 'Open Knowledge view');
+  document.body.classList.toggle('my-mind-open', open);
+  myMindToggle.setAttribute('aria-pressed', String(open));
+  myMindToggle.setAttribute('aria-label', open ? 'Close Knowledge view' : 'Open Knowledge view');
     syncModeButtons();
 
   // Opening shows the current page (or the overview); closing restores the hash from before
@@ -84,13 +84,13 @@ on(document, 'click', event => {
   const item = link && get(link.dataset.ref);
   if (!item || !OPENABLE.has(item.kind)) return;
   event.preventDefault();
-  const heading = link.dataset.heading || null;   // [[article:id#heading]]: open the page scrolled to that heading
+  const heading = link.dataset.heading || null;   // [[essay:id#heading]]: open the page scrolled to that heading
   const mention = link.closest('.consume-detail')?.dataset.page || null;   // from a Consume page: open the essay where that item is mentioned
   if (isOpen()) { openPage(item.kind, item.id, link, null, heading, mention); return; }
 
   openFromOutside(
     () => openPage(item.kind, item.id, link, null, heading, mention),
-    () => (item.kind === 'definition' ? $('.car', readerContent) : closeButton)?.focus({ preventScroll: true })
+    () => (item.kind === 'definition' ? $('.carousel', readerContent) : closeButton)?.focus({ preventScroll: true })
   );
 });
 
@@ -99,7 +99,7 @@ on(document, 'click', event => {
 // Cards are article[role=button], so they need Enter / Space themselves.
 // (Only when the card itself has focus, so links on a flash card's back still work.)
 on(view, 'keydown', event => {
-  const card = event.target.closest('.c-card[role="button"]');
+  const card = event.target.closest('.media-card[role="button"]');
   if (card === event.target && (event.key === 'Enter' || event.key === ' ')) {
     event.preventDefault();
     card.click();
@@ -117,7 +117,7 @@ on(document, 'keydown', event => {
   if (reader.classList.contains('is-open') || overview.classList.contains('is-question')) goBack();
 });
 on(readerType, 'click', closeReader);   // the section name at the top left goes straight back to the Knowledge overview
-on(knowledgeToggle, 'click', requestKnowledge);
+on(myMindToggle, 'click', requestKnowledge);
 
 // Picking CREATE or CONSUME (click or arrow keys) closes Knowledge and shows that view
 on(document, 'mode:changed', () => setKnowledge(false));
@@ -137,7 +137,7 @@ on(document, 'knowledge:return', async ({ detail: { hash, scroll } }) => {
 
 // ---- Deep links ---------------------------------------------------
 // Runs on page load (a pasted link) and on Back / Forward.
-const KNOWLEDGE_HASH = /^#mymind(?:\/(article|experiment|question|definition)\/([^/]+)(?:\/([^/]+))?)?$/;   // #mymind, #mymind/<kind>/<id>, #mymind/<kind>/<id>/<heading>
+const KNOWLEDGE_HASH = /^#mymind(?:\/(essay|experiment|question|definition)\/([^/]+)(?:\/([^/]+))?)?$/;   // #mymind, #mymind/<kind>/<id>, #mymind/<kind>/<id>/<heading>
 
 async function routeFromHash() {
   const match = KNOWLEDGE_HASH.exec(location.hash);

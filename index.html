@@ -338,17 +338,17 @@
                 </div>
               </div>
               <div class="case-study-row" style="--cols: 1">
-                <!-- Carousel: slides are .car-slide images; buttons and counter are wired up in js/media.js -->
-                <div class="car" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Super fan archetypes">
-                  <div class="car-stage">
-                    <img class="car-slide" src="images/amazon-competitve-analysis1.png" alt="Super fan archetype 1 of 3">
-                    <img class="car-slide" src="images/amazon-competitve-analysis2.png" alt="Super fan archetype 2 of 3">
-                    <img class="car-slide" src="images/amazon-competitve-analysis3.png" alt="Super fan archetype 3 of 3">
+                <!-- Carousel: slides are .carousel-slide images; buttons and counter are wired up in js/media.js -->
+                <div class="carousel" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Super fan archetypes">
+                  <div class="carousel-stage">
+                    <img class="carousel-slide" src="images/amazon-competitve-analysis1.png" alt="Super fan archetype 1 of 3">
+                    <img class="carousel-slide" src="images/amazon-competitve-analysis2.png" alt="Super fan archetype 2 of 3">
+                    <img class="carousel-slide" src="images/amazon-competitve-analysis3.png" alt="Super fan archetype 3 of 3">
                   </div>
-                  <div class="fb-bar">
-                    <button type="button" class="car-prev" aria-label="Previous archetype">[ BACK ]</button>
-                    <span class="fb-count" aria-live="polite"></span>
-                    <button type="button" class="car-next" aria-label="Next archetype">[ NEXT ]</button>
+                  <div class="photobook-bar">
+                    <button type="button" class="carousel-prev" aria-label="Previous archetype">[ BACK ]</button>
+                    <span class="photobook-count" aria-live="polite"></span>
+                    <button type="button" class="carousel-next" aria-label="Next archetype">[ NEXT ]</button>
                   </div>
                 </div>
                 <div>
@@ -388,16 +388,16 @@
                   </div>
                   <div class="case-study-row" style="--cols: 1">
                     <!-- Carousel: the three super fan archetypes -->
-                    <div class="car" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Super fan archetypes">
-                      <div class="car-stage">
-                        <img class="car-slide" src="images/amazon-archetype1.png" alt="Super fan archetype 1 of 3">
-                        <img class="car-slide" src="images/amazon-archetype2.png" alt="Super fan archetype 2 of 3">
-                        <img class="car-slide" src="images/amazon-archetype3.png" alt="Super fan archetype 3 of 3">
+                    <div class="carousel" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Super fan archetypes">
+                      <div class="carousel-stage">
+                        <img class="carousel-slide" src="images/amazon-archetype1.png" alt="Super fan archetype 1 of 3">
+                        <img class="carousel-slide" src="images/amazon-archetype2.png" alt="Super fan archetype 2 of 3">
+                        <img class="carousel-slide" src="images/amazon-archetype3.png" alt="Super fan archetype 3 of 3">
                       </div>
-                      <div class="fb-bar">
-                        <button type="button" class="car-prev" aria-label="Previous archetype">[ BACK ]</button>
-                        <span class="fb-count" aria-live="polite"></span>
-                        <button type="button" class="car-next" aria-label="Next archetype">[ NEXT ]</button>
+                      <div class="photobook-bar">
+                        <button type="button" class="carousel-prev" aria-label="Previous archetype">[ BACK ]</button>
+                        <span class="photobook-count" aria-live="polite"></span>
+                        <button type="button" class="carousel-next" aria-label="Next archetype">[ NEXT ]</button>
                       </div>
                     </div>
                   </div>
@@ -555,12 +555,12 @@
         </div>
 
         <!-- Page-flip book: pages are built and animated by js/photobook.js -->
-        <div class="fb" id="fb" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Photobook">
-          <div class="fb-book" id="fbBook"></div>
-          <div class="fb-bar">
-            <button type="button" id="fbPrev" aria-label="Previous page">[ BACK ]</button>
-            <span class="fb-count" id="fbCount" aria-live="polite"></span>
-            <button type="button" id="fbNext" aria-label="Next page">[ NEXT ]</button>
+        <div class="photobook-viewer" id="photobookViewer" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Photobook">
+          <div class="photobook-book" id="photobookBook"></div>
+          <div class="photobook-bar">
+            <button type="button" id="photobookPrev" aria-label="Previous page">[ BACK ]</button>
+            <span class="photobook-count" id="photobookCount" aria-live="polite"></span>
+            <button type="button" id="photobookNext" aria-label="Next page">[ NEXT ]</button>
           </div>
         </div>
 
@@ -617,43 +617,43 @@
 
   <!-- ========== CONSUME DETAIL: opens over the board when you click a card with things attached. Built by js/detail.js. ========== -->
   <section class="consume-detail" id="consumeDetail" aria-hidden="true" aria-label="Notes on this item">
-    <header class="project-header knowledge-reader-header">
+    <header class="project-header my-mind-reader-header">
       <h2><button type="button" class="close-btn" id="consumeDetailHome" data-detail-home>[ CONSUME ]</button></h2>
       <button type="button" class="close-btn" id="consumeDetailClose" data-detail-close>[ CLOSE ]</button>
     </header>
-    <div class="knowledge-reader-content consume-detail-content is-wide" id="consumeDetailContent"></div>
+    <div class="my-mind-reader-content consume-detail-content is-wide" id="consumeDetailContent"></div>
   </section>
 
-  <!-- ========== KNOWLEDGE VIEW: questions, articles, experiments ========== -->
-  <section class="knowledge-view" id="knowledgeView" aria-label="Knowledge" aria-hidden="true">
-    <div class="knowledge-overview is-open" id="knowledgeOverview">
+  <!-- ========== KNOWLEDGE VIEW: questions, essays, experiments ========== -->
+  <section class="my-mind-view" id="myMindView" aria-label="Knowledge" aria-hidden="true">
+    <div class="my-mind-overview is-open" id="myMindOverview">
 
-      <section class="knowledge-column" aria-labelledby="questionsHeading">
+      <section class="my-mind-column" aria-labelledby="questionsHeading">
         <div class="project-header" id="what-i-dont-know">
-          <h2 class="knowledge-column-title" id="questionsHeading">What I don't know</h2>
+          <h2 class="my-mind-column-title" id="questionsHeading">What I don't know</h2>
         </div>
-        <div id="knowledgeQuestions"></div>
+        <div id="myMindQuestions"></div>
       </section>
 
-      <div class="knowledge-column">
-        <section class="knowledge-column" aria-labelledby="articlesHeading">
-          <h2 class="knowledge-column-title" id="articlesHeading">What I think I know</h2>
-          <div id="knowledgeArticles"></div>
+      <div class="my-mind-column">
+        <section class="my-mind-column" aria-labelledby="essaysHeading">
+          <h2 class="my-mind-column-title" id="essaysHeading">What I think I know</h2>
+          <div id="myMindEssays"></div>
         </section>
       </div>
 
-      <section class="knowledge-column" aria-labelledby="experimentsHeading">
-        <h2 class="knowledge-column-title" id="experimentsHeading">What I want to know</h2>
-        <div id="knowledgeExperiments"></div>
+      <section class="my-mind-column" aria-labelledby="experimentsHeading">
+        <h2 class="my-mind-column-title" id="experimentsHeading">What I want to know</h2>
+        <div id="myMindExperiments"></div>
       </section>
     </div>
 
-    <article class="knowledge-reader" id="knowledgeReader" aria-live="polite">
-      <header class="project-header knowledge-reader-header">
-        <h2><button type="button" class="close-btn" id="knowledgeReaderType">[ ARTICLE ]</button></h2>
-        <button type="button" class="close-btn" id="knowledgeClose">[ CLOSE ]</button>
+    <article class="my-mind-reader" id="myMindReader" aria-live="polite">
+      <header class="project-header my-mind-reader-header">
+        <h2><button type="button" class="close-btn" id="myMindReaderType">[ ESSAY ]</button></h2>
+        <button type="button" class="close-btn" id="myMindClose">[ CLOSE ]</button>
       </header>
-      <div class="knowledge-reader-content" id="knowledgeReaderContent"></div>
+      <div class="my-mind-reader-content" id="myMindReaderContent"></div>
     </article>
   </section>
 
@@ -664,24 +664,24 @@
         <h2 class="photo-heading" id="photoModalTitle"></h2>
         <button type="button" class="close-btn" id="photoModalClose">[ CLOSE ]</button>
       </header>
-      <div class="car" id="photoCar" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Photographs">
-        <div class="car-stage"></div>
-        <div class="fb-bar">
-          <button type="button" class="car-prev" aria-label="Previous photo">[ BACK ]</button>
-          <span class="fb-count" aria-live="polite"></span>
-          <button type="button" class="car-next" aria-label="Next photo">[ NEXT ]</button>
+      <div class="carousel" id="photoCar" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Photographs">
+        <div class="carousel-stage"></div>
+        <div class="photobook-bar">
+          <button type="button" class="carousel-prev" aria-label="Previous photo">[ BACK ]</button>
+          <span class="photobook-count" aria-live="polite"></span>
+          <button type="button" class="carousel-next" aria-label="Next photo">[ NEXT ]</button>
         </div>
       </div>
     </div>
   </div> -->
 
   <!-- ========== Global toggle, fixed to the bottom of every page (switches body[data-mode]) ========== -->
-  <div class="mode-toggle" role="group" aria-label="View">
-    <button type="button" class="mode-btn" data-mode="create" aria-pressed="true"><span class="br" aria-hidden="true">[ </span>CREATE<span class="br" aria-hidden="true"> ]</span></button>
-    <button type="button" class="mode-logo-button" id="knowledgeToggle" aria-label="Open Knowledge view" aria-pressed="false">
-      <img class="mode-logo" src="images/logo.png" alt="">
+  <div class="bottom-bar-toggle" role="group" aria-label="View">
+    <button type="button" class="bottom-bar-btn" data-mode="create" aria-pressed="true"><span class="br" aria-hidden="true">[ </span>CREATE<span class="br" aria-hidden="true"> ]</span></button>
+    <button type="button" class="bottom-bar-logo-button" id="myMindToggle" aria-label="Open Knowledge view" aria-pressed="false">
+      <img class="bottom-bar-logo" src="images/logo.png" alt="">
     </button>
-    <button type="button" class="mode-btn" data-mode="consume" aria-pressed="false"><span class="br" aria-hidden="true">[ </span>CONSUME<span class="br" aria-hidden="true"> ]</span></button>
+    <button type="button" class="bottom-bar-btn" data-mode="consume" aria-pressed="false"><span class="br" aria-hidden="true">[ </span>CONSUME<span class="br" aria-hidden="true"> ]</span></button>
   </div>
 
   <!-- Application behavior is organized into ES modules under js/. -->

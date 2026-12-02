@@ -93,7 +93,7 @@ export const THOUGHTS = [
   },
   { blocks: [
     { type: 'quote', text: '[[url:https://letters.stevejobsarchive.com/volume-1/tim-cook|Tim Cook]]\n\nAnd so when you imagine your future, and the winding path that is laid before you, remember the question you should ask is not “What will happen?” but “Who will I be when it does?"', highlight: 'Who will I be when it does?', id: 'tim-cook-quote', },
-    { type: 'paragraph', text: 'I referenced another quote in my essay [[article:life-is-a-sprint|Life is a Sprint]], that says "I don’t know where I’m going, but I know how to get there". Tim’s quote reminded me of this and my intention to define my life by a [[article:my-meaning-in-life|set of frameworks to help me become the type of person I want to be]]. I’m not sure I believe in setting external, tangible measures of success anymore, at least not for myself. I see them more as byproducts in life, produced in my pursuit of becoming who I hope to be.' }, ],
+    { type: 'paragraph', text: 'I referenced another quote in my essay [[essay:life-is-a-sprint|Life is a Sprint]], that says "I don’t know where I’m going, but I know how to get there". Tim’s quote reminded me of this and my intention to define my life by a [[essay:my-meaning-in-life|set of frameworks to help me become the type of person I want to be]]. I’m not sure I believe in setting external, tangible measures of success anymore, at least not for myself. I see them more as byproducts in life, produced in my pursuit of becoming who I hope to be.' }, ],
     parent: 'poem:letters-to-a-young-creator',
     width: 'half',
   },
@@ -176,7 +176,7 @@ export const THOUGHTS = [
   // },
   { blocks: [
     { type: 'quote', text: 'When you pick a platform, the algorithm gives and takes away. I don’t have to worry about like and dislike buttons, theres no comments on [[url:https://neal.fun|neal.fun]]. And now I’m finding it very grateful, having my own space on the internet.', highlight:'very grateful, having my own space on the internet'},
-    { type: 'paragraph', text: 'I resonate with Neal deeply, it’s why I started publishing my writing on this website instead of platforms like Substack. I didn’t start writing because I wanted to, I started writing because I needed to, I needed my thoughts to be tangible in a form that wasn’t confined to the walls of own mind. [[article:writing-for-the-reader| I write for myself]], as a form of self preservation, evidence that I exist outside my own perception of the world. Its like the question, If a tree falls in a forest and no one is around to hear it, does it make a sound? Honestly, writing is probably the [[question:57db1e83-a04d-4bd9-8e77-134da6c4c23f|most self interested thing I do.]]' }, ],
+    { type: 'paragraph', text: 'I resonate with Neal deeply, it’s why I started publishing my writing on this website instead of platforms like Substack. I didn’t start writing because I wanted to, I started writing because I needed to, I needed my thoughts to be tangible in a form that wasn’t confined to the walls of own mind. [[essay:writing-for-the-reader| I write for myself]], as a form of self preservation, evidence that I exist outside my own perception of the world. Its like the question, If a tree falls in a forest and no one is around to hear it, does it make a sound? Honestly, writing is probably the [[question:57db1e83-a04d-4bd9-8e77-134da6c4c23f|most self interested thing I do.]]' }, ],
     parent: 'podcast:agarwal-less-productive',
     width: 'full',
   },
