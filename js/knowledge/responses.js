@@ -1,6 +1,6 @@
 import { $, esc, on } from '../dom.js';
 import { thoughtCard } from '../blocks.js';
-import { supabase } from '../supabase.js';
+import { getSupabase } from '../supabase.js';
 import { overview, readerContent } from './state.js';
 
 // ---- Responses (visitors) ---------------------------------------
@@ -20,7 +20,9 @@ export const responsesSection = (q, board = '<p class="media-sub">Loading…</p>
 
 // The responses as HTML. A question page fetches them first and fades in complete, instead of the cards popping in after the fade.
 export async function responsesBoard(questionId) {
-  const { data, error } = await supabase.from('responses').select('body').eq('question_id', questionId).order('created_at');
+  let data, error;
+  try { ({ data, error } = await (await getSupabase()).from('responses').select('body').eq('question_id', questionId).order('created_at')); }
+  catch (failure) { error = failure; }
   return error ? '<p>Responses could not be loaded.</p>'
     : data.length ? `<div class="response-board">${data.map(responseHTML).join('')}</div>`
     : '<p>I do not have a penny, but please feel free to leave a thought :-)</p>';
@@ -39,8 +41,9 @@ export async function loadResponses(questionId) {
   const body = form.querySelector('textarea').value.trim();
   if (!body) return;
 
-  const { error } = await supabase.from('responses')
-    .insert({ question_id: form.dataset.questionId, body });
+  let error;
+  try { ({ error } = await (await getSupabase()).from('responses').insert({ question_id: form.dataset.questionId, body })); }
+  catch (failure) { error = failure; }
   status.textContent = error ? 'Something went wrong.' : 'Thanks! Your response will appear once approved.';
   if (!error) form.reset();
 }));
