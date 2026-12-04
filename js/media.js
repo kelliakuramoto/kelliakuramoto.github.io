@@ -13,6 +13,25 @@ export function initVideos(root = document) {
   videos.forEach(video => observer.observe(video));
 }
 
+// On the phone the cards in My Mind swipe: the whole card (border and all) slides out one side while the next slides in from the other, over the same
+// time and ease-out as every other page fade (--motion-view), so it reads as one card replacing another instead of the text dissolving inside a fixed outline.
+// `direction` is 1 for the next card (leaves to the left), -1 for the previous one. The two cards stay one grid gap (--grid-gap) apart while they move.
+const rootStyle = getComputedStyle(document.documentElement);
+const SLIDE_MS = (parseFloat(rootStyle.getPropertyValue('--motion-view')) || 0) * 1000;
+const SLIDE_EASE = rootStyle.getPropertyValue('--ease-out').trim() || 'ease-out';
+function slidesAcross(leaving, entering, direction) {
+  if (!SLIDE_MS) return;
+  const probe = document.createElement('div');   // --grid-gap as pixels, whatever units it is written in
+  probe.style.cssText = 'position:absolute;visibility:hidden;width:var(--grid-gap)';
+  entering.append(probe);
+  const gap = probe.offsetWidth;
+  probe.remove();
+  const distance = entering.offsetWidth + gap;   // a card's width plus the grid gap between the cards
+  const timing = { duration: SLIDE_MS, easing: SLIDE_EASE };
+  leaving.animate([{ transform: 'translateX(0)', opacity: 1 }, { transform: `translateX(${-direction * distance}px)`, opacity: 0 }], timing);
+  entering.animate([{ transform: `translateX(${direction * distance}px)`, opacity: 0 }, { transform: 'translateX(0)', opacity: 1 }], timing);
+}
+
 export function initCarousels(root = document) {
   $$('.carousel', root).forEach(car => {
     if (car.dataset.carouselInitialized === 'true') return;
@@ -25,9 +44,12 @@ export function initCarousels(root = document) {
     car.dataset.carouselInitialized = 'true';
     
     let index = 0;
+    let ready = false;   // the first show() only sets the starting slide, it doesn't slide
     const show = nextIndex => {
+      const previousIndex = index;
       index = (nextIndex + slides.length) % slides.length;
       slides.forEach((slide, slideIndex) => slide.classList.toggle('active', slideIndex === index));
+      if (ready && index !== previousIndex && car.closest('.my-mind-overview')) slidesAcross(slides[previousIndex], slides[index], nextIndex > previousIndex ? 1 : -1);
       count.textContent = `${index + 1} / ${slides.length}`;
       car.dataset.index = index;   // so a list that is rebuilt (the phone breakpoint) can reopen on the same slide
 
@@ -37,6 +59,7 @@ export function initCarousels(root = document) {
 
     car.show = show;   // lets other code jump to a slide: car.show(3)
     show(Number(car.dataset.start) || 0);
+    ready = true;
     previous.addEventListener('click', () => show(index - 1));
     next.addEventListener('click', () => show(index + 1));
     car.addEventListener('keydown', event => {
@@ -51,6 +74,17 @@ export function initCarousels(root = document) {
     let startX = 0, startY = 0;
     car.addEventListener('touchstart', event => { startX = event.touches[0].clientX; startY = event.touches[0].clientY; }, { passive: true });
     car.addEventListener('touchend', event => swipe(event.changedTouches[0].clientX - startX, event.changedTouches[0].clientY - startY), { passive: true });
+
+    // In My Mind a swipe that goes sideways only moves the cards: once it is clearly horizontal the page can't scroll up or down under the finger
+    if (car.closest('.my-mind-overview')) {
+      let axis = '';
+      car.addEventListener('touchstart', () => { axis = ''; }, { passive: true });
+      car.addEventListener('touchmove', event => {
+        const dx = event.touches[0].clientX - startX, dy = event.touches[0].clientY - startY;
+        if (!axis && Math.max(Math.abs(dx), Math.abs(dy)) > 6) axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+        if (axis === 'x' && event.cancelable) event.preventDefault();
+      }, { passive: false });
+    }
 
     let dragging = false, dragged = false;
     car.addEventListener('mousedown', event => {

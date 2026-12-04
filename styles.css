@@ -1894,6 +1894,11 @@ body.my-mind-open :is(#myMindQuestions, #myMindEssays, #myMindExperiments) > .ca
   .my-mind-overview .carousel-slide {
     align-self: stretch;
   }
+
+  /* A card swiping out and in (js/media.js) slides through the page's side margin and off the screen edge, without making the page scroll sideways */
+  .my-mind-view {
+    overflow-x: hidden;
+  }
   .my-mind-overview .carousel-slide > .media-card {
     height: 100%;
   }
