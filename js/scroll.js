@@ -8,6 +8,8 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 // (Native smooth scrolling can't be given a duration or curve, so this is done by hand.)
 const rootStyle = getComputedStyle(document.documentElement);
 const SCROLL_MS = parseFloat(rootStyle.getPropertyValue('--motion-scroll')) * 1000;
+const SCROLL_MS_PER_PX = 0.8;   // extra time per pixel scrolled
+const SCROLL_MAX_MS = 4500;
 
 // Builds an easing function from CSS-style cubic-bezier control points.
 // The curve is defined by x(t) and y(t), so Newton's method solves for the t
@@ -107,7 +109,9 @@ export function alignTo(scroller, target, offset, root = scroller) {
   align();
 }
 
-// Animate `container` (the window, or the scrollable right panel) to `top`
+// Animate `container` (the window, or the scrollable right panel) to `top`. Every scroll on the site goes through here, so they all feel the same:
+// the duration is --motion-scroll plus a little more for every pixel of distance (a long scroll gets longer, up to SCROLL_MAX_MS), on the --ease-scroll curve.
+// Returns how long the scroll will take in ms (0 when it jumps).
 export function animateScrollTo(container, top) {
   const isWindow = container === window;
   const read  = () => (isWindow ? window.scrollY : container.scrollTop);
@@ -117,13 +121,16 @@ export function animateScrollTo(container, top) {
   const change = top - start;
 
   stopScroll();
-  if (reduceMotion.matches || Math.abs(change) < 1) { write(top); return; }
+  if (reduceMotion.matches || Math.abs(change) < 1) { write(top); return 0; }
+
+  const ms = Math.min(SCROLL_MAX_MS, SCROLL_MS + Math.abs(change) * SCROLL_MS_PER_PX);
 
   const t0 = performance.now();
   const step = now => {
-    const p = Math.min((now - t0) / SCROLL_MS, 1);
+    const p = Math.min((now - t0) / ms, 1);
     write(start + change * easeScroll(p));
     if (p < 1) scrollFrame = requestAnimationFrame(step);
   };
   scrollFrame = requestAnimationFrame(step);
+  return ms;
 }

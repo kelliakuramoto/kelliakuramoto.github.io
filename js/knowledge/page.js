@@ -1,7 +1,7 @@
 import { $$, showOnly } from '../dom.js';
 import { animateScrollTo, alignTo } from '../scroll.js';
 import { closeButton, isOpen, nav, overview, reader, readerContent, readerType, view } from './state.js';
-import { instant } from './motion.js';
+import { instant, LAYER_MS } from './motion.js';
 import { hashFor, setUrl } from './urls.js';
 
 // =====================================================
@@ -42,8 +42,31 @@ const scrollToHeading = anchor =>
 
 // The first link in the text to `ref` ("media:the-score"), a third of the way down so the words around it show. Opened from a Consume page,
 // the essay lands where that item is mentioned. An essay that only lists the item (links: / parent:) has no such link and opens at the top.
-const scrollToMention = ref =>
-  scrollToElement($$('.my-mind-prose .ref-link[data-ref]', readerContent).find(el => el.dataset.ref === ref), view.clientHeight / 3);
+// The page opens at the top, and once it has faded in it scrolls down to that place (on every screen size). Touching, wheeling or pressing a key
+// first lets the reader take over. Returns false when there is no such link.
+const scrollToMention = ref => {
+  const target = $$('.my-mind-prose .ref-link[data-ref]', readerContent).find(el => el.dataset.ref === ref);
+  if (!target) return false;
+  const gap = view.clientHeight / 3;
+  const taken = ['wheel', 'touchstart', 'keydown'];
+  let cancelled = false;
+  const cancel = () => {
+    cancelled = true;
+    taken.forEach(type => view.removeEventListener(type, cancel));
+  };
+  taken.forEach(type => view.addEventListener(type, cancel, { passive: true }));
+  view.scrollTop = 0;
+  setTimeout(() => {
+    if (cancelled || !target.isConnected) return cancel();
+    const end = view.scrollTop + target.getBoundingClientRect().top - view.getBoundingClientRect().top - gap;
+    const ms = animateScrollTo(view, end);
+    setTimeout(() => {
+      if (!cancelled && target.isConnected) alignTo(view, target, gap, readerContent);   // images above it may have moved it while it scrolled
+      cancel();
+    }, ms + 50);
+  }, LAYER_MS);
+  return true;
+};
 
 // ---- Going back ---------------------------------------------------
 // Opening something from a page that is already open (an essay from the definitions, a definition from an

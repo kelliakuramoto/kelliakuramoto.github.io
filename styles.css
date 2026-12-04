@@ -1199,7 +1199,20 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   visibility: visible;
 }
 
-/* Tiles settle in: each home tile, Consume card and My Mind card starts a little lower and fades up softly, one after another.
+/* A page that another page opens over fades out while the new one dissolves in, so the two cross-fade like CREATE and CONSUME do, instead of the new
+   page fading in over a page that stays fully visible. `inert` marks a covered page (js/detail.js). The page keeps its background, so nothing beneath it shows through. */
+.consume > *,
+.consume-detail > * {
+  transition: opacity var(--motion-view) var(--ease-out);
+}
+
+.consume[inert] > *,
+.my-mind-view[inert] > *,
+.consume-detail.is-open[inert] > * {
+  opacity: 0;
+}
+
+/* Tiles settle in (every page that opens uses this one animation: the home tiles, the boards, My Mind, the essay / definition / question pages and the Consume detail pages): each starts a little lower and fades up softly, one after another.
    Replays every time the view switches (the animation starts when the body selector begins to match). */
 @keyframes settle {
   from { opacity: 0; transform: translateY(var(--space-m)); }
@@ -1210,6 +1223,8 @@ body[data-mode="create"] .project-grid .grid-item,
 body[data-mode="consume"] .board .board-col > *,
 body.my-mind-open :is(#myMindQuestions, #myMindEssays, #myMindExperiments) > :not(.carousel),
 body.my-mind-open :is(#myMindQuestions, #myMindEssays, #myMindExperiments) > .carousel > .carousel-stage,
+.my-mind-reader.is-open .my-mind-reader-content > :not(.back-to-top),
+.consume-detail.is-open :is(.consume-detail-columns-card, .consume-detail-columns-ref),
 .consume-detail.is-open .consume-detail-board > :not(.back-to-top),
 .project.is-open .photo-board > *,
 .project.is-open .case-study-grid > *,
@@ -1265,6 +1280,8 @@ body.my-mind-open :is(#myMindQuestions, #myMindEssays, #myMindExperiments) > .ca
 .board-col:nth-child(n+4) { --c: 3; }
 #myMindEssays { --c: 1; }
 #myMindExperiments { --c: 2; }
+.consume-detail-columns-links { --c: 1; }
+.consume-detail-columns-ref { --c: 2; }
 
 /* The logo is a button that opens Knowledge */
 .bottom-bar-logo-button {
