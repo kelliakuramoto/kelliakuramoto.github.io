@@ -1418,6 +1418,7 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   margin: 0 auto;
   outline: none;
   user-select: none;
+  touch-action: pan-y;   /* a sideways swipe moves the slides; up and down still scrolls the page */
 }
 
 /* Slides stack in one grid cell and crossfade, same pattern as the views in section 3 */
@@ -1783,6 +1784,94 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 @media (max-width: 500px) {
   #myMindEssays, #myMindExperiments {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* One column (--bp-small, a phone): the three sections are split by full-width red lines like the home page, each as tall as its content, with its items in a carousel */
+@media (max-width: 500px) {
+  .my-mind-overview {
+    row-gap: 0;   /* the sections' own padding is the space round the red lines */
+  }
+
+  .my-mind-overview > .my-mind-column {
+    display: flex;
+    flex-direction: column;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: var(--grid-gap) var(--gutter);
+    border-bottom: var(--rule);
+  }
+
+  .my-mind-overview > .my-mind-column:last-child {
+    border-bottom: 0;
+  }
+
+  /* The first section has no red line above it, so its title starts where the About text starts on the home page */
+  .my-mind-overview > .my-mind-column:first-child {
+    padding-top: 0;
+  }
+
+  /* A list with several items is a carousel (js/knowledge/collections.js): one item at a time, the width of one column, BACK / NEXT or a swipe */
+  .my-mind-overview .carousel {
+    margin: 0;
+  }
+
+  /* The questions and essays are outlined cards, with 1rem between the border and what's inside */
+  #myMindQuestions .media-question,
+  #myMindEssays .media-essay {
+    padding: var(--space-m);
+    border: var(--line-width) solid var(--border);
+  }
+
+  /* The card's own space below would add to the 1rem above BACK / NEXT */
+  .my-mind-overview .carousel-slide > .media-card {
+    margin-bottom: 0;
+  }
+
+  /* Every card is as tall as the tallest in its list, with its text centred up and down (still left-aligned) */
+  .my-mind-overview .carousel-slide {
+    align-self: stretch;
+  }
+  .my-mind-overview .carousel-slide > .media-card {
+    height: 100%;
+  }
+  .my-mind-overview .carousel-slide > .media-card > :is(.media-essay, .media-question) {
+    box-sizing: border-box;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* The count (1 / 8) sits on the section's title line at the right edge; BACK / NEXT stay in the page for the keyboard and screen readers, out of sight.
+     Swipe, drag and the arrow keys move the cards. */
+  .my-mind-overview > .my-mind-column {
+    position: relative;
+  }
+  .my-mind-overview .carousel {
+    position: static;   /* so the count is placed against the section, not the cards */
+  }
+  .my-mind-overview .photobook-bar {
+    position: absolute;
+    top: var(--grid-gap);
+    right: var(--gutter);
+    margin: 0;
+  }
+  .my-mind-overview > .my-mind-column:first-child .photobook-bar {
+    top: 0;   /* the first section has no padding above its title */
+  }
+  .my-mind-overview .photobook-count {
+    font-weight: var(--font-light);
+    color: var(--muted);   /* like the date beside a Photography title */
+    text-align: right;     /* flush with the card's right edge */
+  }
+  .my-mind-overview .carousel-prev,
+  .my-mind-overview .carousel-next {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 

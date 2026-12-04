@@ -16,7 +16,7 @@ import { hashFor, setUrl } from './urls.js';
 // links to `mention` (opened from a Consume page: see scrollToMention).
 export function showReader(label, wide = false, top = 0, heading = null, mention = null) {
   const fromOverview = isOpen() && !reader.classList.contains('is-open');
-  readerType.textContent = `[ ${label} ]`;
+  readerType.textContent = '[ MY MIND ]';
   readerContent.classList.toggle('is-wide', wide);
   const show = () => showOnly([overview, reader], reader);
   if (isOpen()) show(); else instant(show);          // the layer is hidden (opened from Consume): it only fades in
