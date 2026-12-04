@@ -1208,8 +1208,9 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 
 body[data-mode="create"] .project-grid .grid-item,
 body[data-mode="consume"] .board .board-col > *,
-body.my-mind-open :is(#myMindQuestions, #myMindEssays, #myMindExperiments) > *,
-.consume-detail.is-open .consume-detail-board > *,
+body.my-mind-open :is(#myMindQuestions, #myMindEssays, #myMindExperiments) > :not(.carousel),
+body.my-mind-open :is(#myMindQuestions, #myMindEssays, #myMindExperiments) > .carousel > .carousel-stage,
+.consume-detail.is-open .consume-detail-board > :not(.back-to-top),
 .project.is-open .photo-board > *,
 .project.is-open .case-study-grid > *,
 .my-mind-reader.is-open .response-board > * {
@@ -2026,6 +2027,20 @@ body.my-mind-open :is(#myMindQuestions, #myMindEssays, #myMindExperiments) > *,
   align-self: stretch;
   aspect-ratio: var(--ratio, auto);   /* box shape comes from your data, not the file */
   object-fit: contain;                /* shown whole: wide images (screenshots) are letterboxed, not cropped */
+}
+
+/* While the Knowledge view is closed its carousel slides can't be clicked: an active slide sets visibility: visible itself, which would
+   otherwise show through the closed view and open an article from a tap on the page behind (same as the lightbox rule below). */
+.my-mind-view:not(.is-open) .carousel-slide {
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--motion-view) var(--ease-out),
+              visibility 0s linear var(--motion-view);
+}
+
+/* Nothing inside the Knowledge view can be clicked while it is closed (some pieces set pointer-events or visibility themselves, which beats what they inherit) */
+.my-mind-view:not(.is-open) * {
+  pointer-events: none;
 }
 
 /* While a modal is closed its slides can't be clicked (so the page behind can scroll), and they stay
