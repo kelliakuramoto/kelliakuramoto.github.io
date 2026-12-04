@@ -100,23 +100,6 @@ export function flashCard({ front, back, ...options }) {
   return wrap(card, { className: 'media-flash', ...options });
 }
 
-// Wraps ANY card so hovering or focusing it fades in "Peek into my mind" button(s).
-// `links` come from peekLinks() in js/content/kinds.js: [{ ref: 'essay:no-advice', label: 'PEEK INTO MY MIND' }].
-// The overlay is placed inside the card's first .media-frame, so it covers only the image / quote / cover
-// and never the title and text underneath. No links = the card comes back untouched.
-// Each button opens its item through [data-ref] (that handler calls preventDefault,
-// so on a card that is a link the click doesn't also follow the link).
-export const peekFrame = (card, links = []) => {
-  if (!links.length) return card;
-  const template = document.createElement('template');
-  template.innerHTML = card;
-  const media = template.content.querySelector('.media-frame');
-  if (!media) return card;
-  const buttons = links.map(({ ref, label }) => `<button type="button" data-ref="${esc(ref)}">[ ${esc(label)} ]</button>`).join('');
-  media.insertAdjacentHTML('beforeend', `<div class="media-peek">${buttons}</div>`);
-  return `<div class="media-peek-frame">${template.innerHTML}</div>`;
-};
-
 const between = (random, min, max) => min + random() * (max - min);
 const NOTE_EDGES = ['top', 'right', 'left'];
 

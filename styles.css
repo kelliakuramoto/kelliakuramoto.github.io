@@ -76,7 +76,6 @@ Breakpoints override tokens (see section 10) instead of overriding rules.
   --text-deck: clamp(1.25rem, 2vw, 1.5rem);          /* essay subtitle */
   --text-essay: clamp(1rem, 1.25vw, 1.25rem);  /* essay body */
   --text-essay-heading: 1.5em;                   /* essay h2 (em: scales with essay body) */
-  --text-essay-subheading: 1.25em;                /* essay h3 (em) */
   --text-essay-quote: 1.25em;                     /* essay pull quote (em) */
   --text-display: clamp(2rem, 3vw, 3rem);         /* essay title */
 
@@ -976,42 +975,6 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   background: var(--accent);
 }
 
-/* Peek (peekFrame in cards.js): the same fade-in overlay as the case study tiles.
-  The overlay ignores clicks, so the card underneath stays clickable; only its button is live. */
-.media-peek-frame {
-  position: relative;
-  break-inside: avoid;
-}
-
-.media-peek {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding: var(--space-m);
-  color: var(--white);
-  background: var(--caption-overlay);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity var(--motion-view) var(--ease-out),
-              visibility 0s linear var(--motion-view);
-}
-
-.media-peek-frame:is(:hover, :focus-within) .media-peek {
-  opacity: 1;
-  visibility: visible;
-  transition: opacity var(--motion-view) var(--ease-out);
-}
-
-.media-peek button {
-  pointer-events: auto;
-  letter-spacing: var(--tracking-ui);
-  white-space: nowrap;
-}
-
 /* Thought (thoughtCard in blocks.js): a quote-card-shaped block with the same grey background as a quote, written in Mido Light */
 .media-thought {
   padding: var(--space-l);
@@ -1235,6 +1198,72 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 .bottom-bar-btn[aria-pressed="true"] .br {
   visibility: visible;
 }
+
+/* Tiles settle in: each home tile, Consume card and My Mind card starts a little lower and fades up softly, one after another.
+   Replays every time the view switches (the animation starts when the body selector begins to match). */
+@keyframes settle {
+  from { opacity: 0; transform: translateY(var(--space-m)); }
+  to   { opacity: 1; transform: none; }
+}
+
+body[data-mode="create"] .project-grid .grid-item,
+body[data-mode="consume"] .board .board-col > *,
+body.my-mind-open :is(#myMindQuestions, #myMindEssays, #myMindExperiments) > *,
+.consume-detail.is-open .consume-detail-board > *,
+.project.is-open .photo-board > *,
+.project.is-open .case-study-grid > *,
+.my-mind-reader.is-open .response-board > * {
+  animation: settle calc(var(--motion-view) * 1.4) cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc((var(--c, 0) * 3 + var(--i, 0)) * var(--motion-view) * 0.1 + var(--motion-view) * 0.15);
+}
+
+.board-col > :nth-child(2),
+:is(#myMindQuestions, #myMindEssays, #myMindExperiments) > :nth-child(2),
+.consume-detail.is-open .consume-detail-board > :nth-child(2),
+.project.is-open .photo-board > :nth-child(2),
+.project.is-open .case-study-grid > :nth-child(2),
+.my-mind-reader.is-open .response-board > :nth-child(2) { --i: 1; }
+.board-col > :nth-child(3),
+:is(#myMindQuestions, #myMindEssays, #myMindExperiments) > :nth-child(3),
+.consume-detail.is-open .consume-detail-board > :nth-child(3),
+.project.is-open .photo-board > :nth-child(3),
+.project.is-open .case-study-grid > :nth-child(3),
+.my-mind-reader.is-open .response-board > :nth-child(3) { --i: 2; }
+.board-col > :nth-child(4),
+:is(#myMindQuestions, #myMindEssays, #myMindExperiments) > :nth-child(4),
+.consume-detail.is-open .consume-detail-board > :nth-child(4),
+.project.is-open .photo-board > :nth-child(4),
+.project.is-open .case-study-grid > :nth-child(4),
+.my-mind-reader.is-open .response-board > :nth-child(4) { --i: 3; }
+.board-col > :nth-child(5),
+:is(#myMindQuestions, #myMindEssays, #myMindExperiments) > :nth-child(5),
+.consume-detail.is-open .consume-detail-board > :nth-child(5),
+.project.is-open .photo-board > :nth-child(5),
+.project.is-open .case-study-grid > :nth-child(5),
+.my-mind-reader.is-open .response-board > :nth-child(5) { --i: 4; }
+.board-col > :nth-child(6),
+:is(#myMindQuestions, #myMindEssays, #myMindExperiments) > :nth-child(6),
+.consume-detail.is-open .consume-detail-board > :nth-child(6),
+.project.is-open .photo-board > :nth-child(6),
+.project.is-open .case-study-grid > :nth-child(6),
+.my-mind-reader.is-open .response-board > :nth-child(6) { --i: 5; }
+.board-col > :nth-child(n+7),
+:is(#myMindQuestions, #myMindEssays, #myMindExperiments) > :nth-child(n+7),
+.consume-detail.is-open .consume-detail-board > :nth-child(n+7),
+.project.is-open .photo-board > :nth-child(n+7),
+.project.is-open .case-study-grid > :nth-child(n+7),
+.my-mind-reader.is-open .response-board > :nth-child(n+7) { --i: 6; }
+
+/* Column by column: the delay is the column first, then the tile's place inside it */
+.project-grid .grid-item:nth-child(even) { --c: 1; }
+.project-grid .grid-item:nth-child(n+3):nth-child(-n+4) { --i: 1; }
+.project-grid .grid-item:nth-child(n+5):nth-child(-n+6) { --i: 2; }
+.project-grid .grid-item:nth-child(n+7) { --i: 3; }
+.board-col:nth-child(2) { --c: 1; }
+.board-col:nth-child(3) { --c: 2; }
+.board-col:nth-child(n+4) { --c: 3; }
+#myMindEssays { --c: 1; }
+#myMindExperiments { --c: 2; }
 
 /* The logo is a button that opens Knowledge */
 .bottom-bar-logo-button {
@@ -1524,10 +1553,6 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   max-width: var(--screen-max);
 }
 
-.definitions-related {
-  margin: 0 0 var(--space-m);
-}
-
 /* Definitions: word list, card, origin, example. Same columns as the Consume board (.board: `columns: 4 14rem`):
    up to four equal columns, none narrower than 14rem, so they drop to three, two and one as the window narrows */
 .definitions {
@@ -1595,18 +1620,18 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 }
 
 /* Textarea on its own row; button and status message share the row below it */
-:is(.question-form, .response-form) {
+.response-form {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--space-s) var(--space-m);
 }
 
-:is(.question-form, .response-form) textarea {
+.response-form textarea {
   flex: 1 0 100%;
 }
 
-:is(.question-form, .response-form) textarea {
+.response-form textarea {
   width: 100%;
   min-height: 5rem;
   padding: var(--space-s);
@@ -1618,7 +1643,7 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   resize: vertical;
 }
 
-:is(.question-form, .response-form) textarea::placeholder {
+.response-form textarea::placeholder {
   color: var(--muted);
 }
 

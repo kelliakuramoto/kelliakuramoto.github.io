@@ -9,7 +9,7 @@ const CLICKABLE = [
   'a[href]',
   'button:not(:disabled)',
   '[role="button"]',
-  '[data-ref]',                // every link to content: inline links, Knowledge cards, "Peek into my mind"
+  '[data-ref]',                // every link to content: inline links, Knowledge cards
   '.is-zoomable',              // images that enlarge (js/lightbox.js)
   '.photobook-book',                  // the photobook: click the left or right half to turn the page
   'label',

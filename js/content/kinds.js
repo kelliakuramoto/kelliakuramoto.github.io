@@ -147,21 +147,6 @@ export function connectionsHTML(item, { kinds } = {}) {
   }).join('');
 }
 
-// ---- "Peek into my mind" ------------------------------------------------
-// Button labels by kind, used when a media item connects to more than one page.
-const PEEK_LABELS = { essay: 'ESSAY', definition: 'CONCEPT', experiment: 'EXPERIMENT', question: 'QUESTION' };
-
-// The buttons for the "Peek into my mind" overlay on a Consume card: one per page it connects to.
-//   peekLinks(book) -> [{ ref: 'essay:no-advice', label: 'PEEK INTO MY MIND' }]
-// An item with no connections returns [], so it gets no overlay at all.
-export function peekLinks(item) {
-  const links = connections(item, { kinds: Object.keys(PEEK_LABELS) });
-  return links.map(other => ({
-    ref: refKey(other.kind, other.id),
-    label: links.length === 1 ? 'PEEK INTO MY MIND' : PEEK_LABELS[other.kind],
-  }));
-}
-
 // ---- Consume detail page ------------------------------------------------
 // A book, podcast or poem with things attached to it opens a detail page (js/detail.js).
 // What is attached comes from the graph: quotes (media of type 'quote'), definitions, thoughts and questions that link to it,

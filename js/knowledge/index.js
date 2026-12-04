@@ -77,7 +77,7 @@ function openFromOutside(open, focus) {
   focus();
 }
 
-// ONE handler for everything that points at content: inline links, Knowledge cards, "Peek into my mind".
+// ONE handler for everything that points at content: inline links, Knowledge cards.
 // Media links are ordinary external links, so they are left alone. Everything else opens its page:
 // straight away inside Knowledge, or from the Consume board.
 on(document, 'click', event => {
