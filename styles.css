@@ -1247,6 +1247,26 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   width: auto;
 }
 
+/* Opening My Mind turns the logo half way round its centre, one letter after the next (A, then K, then K).
+   The state is the toggle's aria-pressed, which js/knowledge/index.js already sets; timing comes from --motion-view. */
+.bottom-bar-logo {
+  overflow: visible;
+}
+
+.bottom-bar-logo .gh {
+  transform-box: view-box;
+  transform-origin: 22.5px 22.5px;
+  transition: transform calc(var(--motion-view) * 1.5) cubic-bezier(0.34, 1.25, 0.64, 1) var(--logo-delay, 0s);
+}
+
+.bottom-bar-logo .l-k1 { --logo-delay: calc(var(--motion-view) * 0.15); }
+.bottom-bar-logo .l-k2 { --logo-delay: calc(var(--motion-view) * 0.3); }
+
+#myMindToggle[aria-pressed="true"] .bottom-bar-logo .gh {
+  transform: rotate(180deg);
+}
+
+
 /* =====================================================
     8. PHOTOBOOK + CAROUSEL
     js/photobook.js reads --motion-book for its flip timing.
