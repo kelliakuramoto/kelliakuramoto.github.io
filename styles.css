@@ -1002,7 +1002,7 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 /* A transcript line (type: 'transcript'): Geist Mono, "Name:" in its own column with the words beside it, so wrapped lines hang under the words */
 .media-thought .media-thought-transcript {
   font-family: var(--font-mono);
-  font-size: var(--text-body);
+  font-size: var(--text-caption);   /* the mono face is wider than the body face: this size makes the two look alike */
   line-height: 1.5;
   overflow-wrap: anywhere;
   display: grid;
@@ -1014,6 +1014,13 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 .media-thought .media-thought-transcript:not(:first-child),
 .media-thought :is(blockquote, .media-thought-link, p) + .media-thought-transcript {
   margin-top: var(--space-m);
+}
+
+/* On mobile the speaker's name sits on its own line with their words under it, instead of in a column beside them */
+@media (max-width: 800px) {
+  .media-thought .media-thought-transcript {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* A paragraph after the conversation: a gap, like a quote after a paragraph */
