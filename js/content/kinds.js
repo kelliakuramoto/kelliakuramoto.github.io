@@ -56,7 +56,7 @@ export const KIND_LABELS = {
 const CARDS = {
   media: item => MEDIA_CARDS[item.type](item),
   essay: (item, open, preview) => essayCard({
-    title: item.title, sub: item.subheader, date: item.date,
+    title: item.title, sub: item.subheader, date: item.date, locked: item.locked,
     dateLabel: item.date && formatDate(item.date, 'short'),
     attrs: open ? refAttrs(item) : '',
     ...(preview && { label: KIND_LABELS.essay, className: 'media-card--preview' }),   // previews are squares with a label on top

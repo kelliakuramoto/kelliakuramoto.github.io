@@ -1619,8 +1619,29 @@ body.the-lab-open :is(#theLabQuestions, #theLabEssays, #theLabExperiments) > .ca
   white-space: pre-line;
 }
 
-.the-lab-essay-header h1 {
+/* A title with PRIVATE at the right end of the same line when the page is locked (locked: true in essays.js / experiments.js):
+   on the reading page's header and on its card in the Knowledge lists */
+.the-lab-title-row,
+.media-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-m);
+}
+
+.the-lab-title-row {
   margin: 0 0 var(--header-gap);
+}
+
+.private-label {
+  flex-shrink: 0;
+  font-size: var(--text-caption);
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.the-lab-essay-header h1 {
+  margin: 0;
   font-size: var(--text-display);
   font-weight: var(--font-regular);
   letter-spacing: var(--tracking-tight);

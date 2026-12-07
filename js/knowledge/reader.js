@@ -1,5 +1,6 @@
 import { esc, formatDate, showOnly } from '../dom.js';
 import { pageBlocks } from '../blocks.js';
+import { privateLabel } from '../cards.js';
 import { animateScrollTo, backToTop } from '../scroll.js';
 import { get } from '../content/index.js';
 import { richText } from '../content/richtext.js';
@@ -61,7 +62,10 @@ function openReader(kind, id, trigger, back = null, heading = null, mention = nu
 
     const header = `
       <header class="the-lab-essay-header">
-        <h1>${esc(item.title || item.text)}</h1>
+        <div class="the-lab-title-row">
+          <h1>${esc(item.title || item.text)}</h1>
+          ${item.locked ? privateLabel() : ''}
+        </div>
         <p class="the-lab-deck">${esc(item.subheader || item.byline || '')}</p>
         ${byline}
       </header>`;

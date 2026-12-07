@@ -79,12 +79,17 @@ export function imageCard({ src, alt, ratio, title, sub, ...options }) {
   return wrap(`<div class="media-frame"${style}>${picture}</div>${title || sub ? meta(title, sub) : ''}`, options);
 }
 
+// The small PRIVATE label at the right end of a title line, for a page with `locked: true`: the Knowledge lists (below) and the page's own header (js/knowledge/reader.js).
+export const privateLabel = () => '<span class="private-label">Private</span>';
+
 // { title, sub?, date? (ISO, for the datetime attribute), dateLabel? (text shown), label? (small muted line above the title, e.g. 'WHAT I THINK I KNOW') }
 // A card with a label is a square preview (see .media-card--preview in styles.css), so pass className: 'media-card--preview' with it.
-export function essayCard({ title, sub, date, dateLabel, label, ...options }) {
+export function essayCard({ title, sub, date, dateLabel, label, locked, ...options }) {
   const time = date ? `<time datetime="${esc(date)}">${esc(dateLabel || date)}</time>` : '';
   const tag = label ? `<span class="media-label">${esc(label)}</span>` : '';
-  const copy = `<div class="media-essay-copy">${tag}<h3 class="media-title">${esc(title)}</h3>${sub ? `<p class="media-sub">${esc(sub)}</p>` : ''}${time}</div>`;
+  const heading = `<h3 class="media-title">${esc(title)}</h3>`;
+  const titleLine = locked ? `<div class="media-title-row">${heading}${privateLabel()}</div>` : heading;   // a locked page says PRIVATE at the right end of its title line
+  const copy = `<div class="media-essay-copy">${tag}${titleLine}${sub ? `<p class="media-sub">${esc(sub)}</p>` : ''}${time}</div>`;
   return wrap(`<div class="media-essay">${copy}</div>`, options);
 }
 
