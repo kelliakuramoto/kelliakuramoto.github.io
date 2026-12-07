@@ -8,6 +8,7 @@ import './knowledge.js';
 import './lightbox.js';
 import './cursor.js';
 import './scroll-progress.js';
+import './toggle-brackets.js';
 import { initVideos, initCarousels } from './media.js';
 
 initVideos();

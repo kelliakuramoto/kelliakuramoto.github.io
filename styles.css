@@ -133,6 +133,9 @@ Breakpoints override tokens (see section 10) instead of overriding rules.
   --motion-view: 0.8s;
   --motion-book: 900ms;
   --motion-scroll: 1.8s;                             /* every scroll animation (js/scroll.js): slower than the fades, and eased at both ends */
+  --motion-turn: calc(var(--motion-view) * 1.5);     /* the logo's turn and the toggle's brackets: one length, ... */
+  --stagger: calc(var(--motion-view) * 0.15);        /* ... one gap between the first mover and the next (the logo's letters, the two brackets), ... */
+  --ease-spring: cubic-bezier(0.34, 1.25, 0.64, 1);  /* ... and one curve that overshoots a little and settles */
   --ease-out: ease-out;
   --ease-scroll: cubic-bezier(0.65, 0, 0.35, 1);    /* starts gently, glides, and settles gently */
   --ease-book: cubic-bezier(0.5, 0, 0.25, 1);
@@ -1199,6 +1202,33 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
   visibility: visible;
 }
 
+/* The brackets slide between the buttons (js/toggle-brackets.js): the buttons' own brackets only keep the space, the two .toggle-br are what shows. */
+.bottom-bar-toggle.has-sliding-brackets .bottom-bar-btn .br {
+  visibility: hidden;
+}
+
+.toggle-br {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  white-space: pre;
+  pointer-events: none;
+  color: var(--hover);
+  font-weight: var(--font-medium);
+  opacity: 0;
+  transition: transform var(--motion-turn) var(--ease-spring), opacity var(--motion-view) var(--ease-out);   /* the logo's turn: same length and curve */
+}
+
+.has-brackets .toggle-br {
+  opacity: 1;
+}
+
+.no-glide .toggle-br {
+  transition: none;
+}
+
 /* A page that another page opens over fades out while the new one dissolves in, so the two cross-fade like CREATE and CONSUME do, instead of the new
    page fading in over a page that stays fully visible. `inert` marks a covered page (js/detail.js). The page keeps its background, so nothing beneath it shows through. */
 .consume > *,
@@ -1303,11 +1333,11 @@ body.the-lab-open :is(#theLabQuestions, #theLabEssays, #theLabExperiments) > .ca
 .bottom-bar-logo .gh {
   transform-box: view-box;
   transform-origin: 22.5px 22.5px;
-  transition: transform calc(var(--motion-view) * 1.5) cubic-bezier(0.34, 1.25, 0.64, 1) var(--logo-delay, 0s);
+  transition: transform var(--motion-turn) var(--ease-spring) var(--logo-delay, 0s);
 }
 
-.bottom-bar-logo .l-k1 { --logo-delay: calc(var(--motion-view) * 0.15); }
-.bottom-bar-logo .l-k2 { --logo-delay: calc(var(--motion-view) * 0.3); }
+.bottom-bar-logo .l-k1 { --logo-delay: var(--stagger); }
+.bottom-bar-logo .l-k2 { --logo-delay: calc(var(--stagger) * 2); }
 
 #theLabToggle[aria-pressed="true"] .bottom-bar-logo .gh {
   transform: rotate(180deg);
