@@ -202,8 +202,8 @@ a[href^="mailto:"] {
 
 /* Small muted supporting text: dates, bylines, captions */
 .media-essay-copy time,
-.my-mind-byline,
-.my-mind-inline-image figcaption {
+.the-lab-byline,
+.the-lab-inline-image figcaption {
   font-size: var(--text-caption);
   color: var(--muted);
 }
@@ -269,9 +269,9 @@ button:disabled {
 .consume-detail,
 .project,
 .project-grid,
-.my-mind-view,
-.my-mind-overview,
-.my-mind-reader, .modal {
+.the-lab-view,
+.the-lab-overview,
+.the-lab-reader, .modal {
   --fade: var(--motion-view);
   opacity: 0;
   visibility: hidden;
@@ -287,7 +287,7 @@ body[data-mode="consume"] .consume,
 .project.is-open,
 .project-grid.is-open,
 .consume-detail.is-open,
-.my-mind-view.is-open, .modal.is-open {
+.the-lab-view.is-open, .modal.is-open {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
@@ -295,10 +295,10 @@ body[data-mode="consume"] .consume,
               transform var(--fade) var(--ease-out);
 }
 
-/* Knowledge overview / reader live inside .my-mind-view, so they must inherit its
+/* Knowledge overview / reader live inside .the-lab-view, so they must inherit its
     visibility and pointer-events. */
-.my-mind-overview.is-open,
-.my-mind-reader.is-open {
+.the-lab-overview.is-open,
+.the-lab-reader.is-open {
   opacity: 1;
   visibility: inherit;
   pointer-events: inherit;
@@ -321,14 +321,14 @@ body[data-mode="consume"] .consume,
 /* CONSUME and KNOWLEDGE: full-screen panels between the top inset and the toggle bar */
 .consume,
 .consume-detail,
-.my-mind-view {
+.the-lab-view {
   position: fixed;
   inset: var(--safe-top) 0 var(--toggle-h);
   padding: var(--gutter);
   overflow: auto;
 }
 
-.my-mind-view {
+.the-lab-view {
   z-index: var(--z-overlay);
   background: var(--bg);
 }
@@ -340,7 +340,7 @@ body[data-mode="consume"] .consume,
 }
 
 /* Opened from a link inside an essay: the detail page goes on top of the Knowledge layer */
-.consume-detail.is-over-my-mind {
+.consume-detail.is-over-the-lab {
   z-index: calc(var(--z-overlay) + 10 + var(--layer, 0));
 }
 
@@ -357,13 +357,13 @@ body[data-mode="consume"].consume-detail-open {
 
 /* No page scroll behind a full-screen panel, and nothing behind it can be clicked */
 body[data-mode="consume"],
-body.my-mind-open {
+body.the-lab-open {
   overflow: hidden;
 }
 
 /* The page underneath stays put while Knowledge fades in over it (like a case study over the grid),
    and only switches off once the fade has finished. */
-body.my-mind-open :is(.layout, .consume) {
+body.the-lab-open :is(.layout, .consume) {
   visibility: hidden;
   pointer-events: none;
   transition: visibility 0s linear var(--motion-view);
@@ -533,8 +533,8 @@ body.my-mind-open :is(.layout, .consume) {
 /* Closed projects, the grid and the Knowledge overview / reader stack on top of each other and collapse after the fade */
 .project,
 .project-grid,
-.my-mind-overview,
-.my-mind-reader {
+.the-lab-overview,
+.the-lab-reader {
   position: absolute;
   inset: var(--gutter) var(--gutter) auto;
   max-height: 0;
@@ -543,8 +543,8 @@ body.my-mind-open :is(.layout, .consume) {
 
 .project.is-open,
 .project-grid.is-open,
-.my-mind-overview.is-open,
-.my-mind-reader.is-open {
+.the-lab-overview.is-open,
+.the-lab-reader.is-open {
   position: relative;
   inset: auto;
   max-height: 100000px;         /* a length, not "none", or the delayed collapse won't work */
@@ -562,7 +562,7 @@ body.my-mind-open :is(.layout, .consume) {
 
 /* [ CONSUME ] and the Knowledge section name sit in an h2 but look like [ CLOSE ] */
 [data-detail-home],
-#myMindReaderType {
+#theLabReaderType {
   font-weight: var(--font-light);
 }
 
@@ -583,7 +583,7 @@ body.my-mind-open :is(.layout, .consume) {
 .project-grid,
 .case-study-grid,
 .case-study-row,
-.my-mind-overview,
+.the-lab-overview,
 .definitions,
 .essay {
   display: grid;
@@ -1207,7 +1207,7 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 }
 
 .consume[inert] > *,
-.my-mind-view[inert] > *,
+.the-lab-view[inert] > *,
 .consume-detail.is-open[inert] > * {
   opacity: 0;
 }
@@ -1221,54 +1221,54 @@ a[href*="instagram.com/saturated_sights"]:is(:hover, :focus-visible) {
 
 body[data-mode="create"] .project-grid .grid-item,
 body[data-mode="consume"] .board .board-col > *,
-body.my-mind-open :is(#myMindQuestions, #myMindEssays, #myMindExperiments) > :not(.carousel),
-body.my-mind-open :is(#myMindQuestions, #myMindEssays, #myMindExperiments) > .carousel > .carousel-stage,
-.my-mind-reader.is-open .my-mind-reader-content > :not(.back-to-top),
+body.the-lab-open :is(#theLabQuestions, #theLabEssays, #theLabExperiments) > :not(.carousel),
+body.the-lab-open :is(#theLabQuestions, #theLabEssays, #theLabExperiments) > .carousel > .carousel-stage,
+.the-lab-reader.is-open .the-lab-reader-content > :not(.back-to-top),
 .consume-detail.is-open :is(.consume-detail-columns-card, .consume-detail-columns-ref),
 .consume-detail.is-open .consume-detail-board > :not(.back-to-top),
 .project.is-open .photo-board > *,
 .project.is-open .case-study-grid > *,
-.my-mind-reader.is-open .response-board > * {
+.the-lab-reader.is-open .response-board > * {
   animation: settle calc(var(--motion-view) * 1.4) cubic-bezier(0.22, 1, 0.36, 1) backwards;
   animation-delay: calc((var(--c, 0) * 3 + var(--i, 0)) * var(--motion-view) * 0.1 + var(--motion-view) * 0.15);
 }
 
 .board-col > :nth-child(2),
-:is(#myMindQuestions, #myMindEssays, #myMindExperiments) > :nth-child(2),
+:is(#theLabQuestions, #theLabEssays, #theLabExperiments) > :nth-child(2),
 .consume-detail.is-open .consume-detail-board > :nth-child(2),
 .project.is-open .photo-board > :nth-child(2),
 .project.is-open .case-study-grid > :nth-child(2),
-.my-mind-reader.is-open .response-board > :nth-child(2) { --i: 1; }
+.the-lab-reader.is-open .response-board > :nth-child(2) { --i: 1; }
 .board-col > :nth-child(3),
-:is(#myMindQuestions, #myMindEssays, #myMindExperiments) > :nth-child(3),
+:is(#theLabQuestions, #theLabEssays, #theLabExperiments) > :nth-child(3),
 .consume-detail.is-open .consume-detail-board > :nth-child(3),
 .project.is-open .photo-board > :nth-child(3),
 .project.is-open .case-study-grid > :nth-child(3),
-.my-mind-reader.is-open .response-board > :nth-child(3) { --i: 2; }
+.the-lab-reader.is-open .response-board > :nth-child(3) { --i: 2; }
 .board-col > :nth-child(4),
-:is(#myMindQuestions, #myMindEssays, #myMindExperiments) > :nth-child(4),
+:is(#theLabQuestions, #theLabEssays, #theLabExperiments) > :nth-child(4),
 .consume-detail.is-open .consume-detail-board > :nth-child(4),
 .project.is-open .photo-board > :nth-child(4),
 .project.is-open .case-study-grid > :nth-child(4),
-.my-mind-reader.is-open .response-board > :nth-child(4) { --i: 3; }
+.the-lab-reader.is-open .response-board > :nth-child(4) { --i: 3; }
 .board-col > :nth-child(5),
-:is(#myMindQuestions, #myMindEssays, #myMindExperiments) > :nth-child(5),
+:is(#theLabQuestions, #theLabEssays, #theLabExperiments) > :nth-child(5),
 .consume-detail.is-open .consume-detail-board > :nth-child(5),
 .project.is-open .photo-board > :nth-child(5),
 .project.is-open .case-study-grid > :nth-child(5),
-.my-mind-reader.is-open .response-board > :nth-child(5) { --i: 4; }
+.the-lab-reader.is-open .response-board > :nth-child(5) { --i: 4; }
 .board-col > :nth-child(6),
-:is(#myMindQuestions, #myMindEssays, #myMindExperiments) > :nth-child(6),
+:is(#theLabQuestions, #theLabEssays, #theLabExperiments) > :nth-child(6),
 .consume-detail.is-open .consume-detail-board > :nth-child(6),
 .project.is-open .photo-board > :nth-child(6),
 .project.is-open .case-study-grid > :nth-child(6),
-.my-mind-reader.is-open .response-board > :nth-child(6) { --i: 5; }
+.the-lab-reader.is-open .response-board > :nth-child(6) { --i: 5; }
 .board-col > :nth-child(n+7),
-:is(#myMindQuestions, #myMindEssays, #myMindExperiments) > :nth-child(n+7),
+:is(#theLabQuestions, #theLabEssays, #theLabExperiments) > :nth-child(n+7),
 .consume-detail.is-open .consume-detail-board > :nth-child(n+7),
 .project.is-open .photo-board > :nth-child(n+7),
 .project.is-open .case-study-grid > :nth-child(n+7),
-.my-mind-reader.is-open .response-board > :nth-child(n+7) { --i: 6; }
+.the-lab-reader.is-open .response-board > :nth-child(n+7) { --i: 6; }
 
 /* Column by column: the delay is the column first, then the tile's place inside it */
 .project-grid .grid-item:nth-child(even) { --c: 1; }
@@ -1278,8 +1278,8 @@ body.my-mind-open :is(#myMindQuestions, #myMindEssays, #myMindExperiments) > .ca
 .board-col:nth-child(2) { --c: 1; }
 .board-col:nth-child(3) { --c: 2; }
 .board-col:nth-child(n+4) { --c: 3; }
-#myMindEssays { --c: 1; }
-#myMindExperiments { --c: 2; }
+#theLabEssays { --c: 1; }
+#theLabExperiments { --c: 2; }
 .consume-detail-columns-links { --c: 1; }
 .consume-detail-columns-ref { --c: 2; }
 
@@ -1309,7 +1309,7 @@ body.my-mind-open :is(#myMindQuestions, #myMindEssays, #myMindExperiments) > .ca
 .bottom-bar-logo .l-k1 { --logo-delay: calc(var(--motion-view) * 0.15); }
 .bottom-bar-logo .l-k2 { --logo-delay: calc(var(--motion-view) * 0.3); }
 
-#myMindToggle[aria-pressed="true"] .bottom-bar-logo .gh {
+#theLabToggle[aria-pressed="true"] .bottom-bar-logo .gh {
   transform: rotate(180deg);
 }
 
@@ -1517,38 +1517,38 @@ body.my-mind-open :is(#myMindQuestions, #myMindEssays, #myMindExperiments) > .ca
     Only the overview columns and the reader are Knowledge-specific.
     ===================================================== */
 /* The middle column is as wide as two Consume board columns plus the gap between them, (page - gap) / 2, so the side columns match a Consume column too */
-.my-mind-overview, .definitions, .essay {
+.the-lab-overview, .definitions, .essay {
   grid-template-columns: minmax(0, 1fr) calc((100% - var(--grid-gap)) / 2) minmax(0, 1fr);
   align-items: start;
   max-width: var(--screen-max);
   margin: 0 auto;
 }
 
-.my-mind-column {
+.the-lab-column {
   min-width: 0;
 }
 
-.my-mind-column-title {
+.the-lab-column-title {
   margin: 0 0 var(--header-gap);
   text-transform: uppercase;
 }
 
 /* Reader */
-.my-mind-reader.is-open {
+.the-lab-reader.is-open {
   min-height: 100%;
 }
 
-.my-mind-reader-header, .my-mind-essay-header {
+.the-lab-reader-header, .the-lab-essay-header {
   margin-bottom: var(--space-l);
 }
 
-/* .my-mind-reader-content {
+/* .the-lab-reader-content {
   width: min(72%, 50rem);
   margin: 0 auto;
   padding: 0 0 var(--section-gap);
 } */
 
-.my-mind-reader-content {
+.the-lab-reader-content {
   width: 100%;
   width: calc((min(100%, var(--screen-max)) - var(--grid-gap)) / 2);   /* two Consume columns + the gap */
   margin: 0 auto;
@@ -1566,7 +1566,7 @@ body.my-mind-open :is(#myMindQuestions, #myMindEssays, #myMindExperiments) > .ca
 }
 
 /* Definitions: three columns, the same width as the Knowledge overview */
-.my-mind-reader-content.is-wide {
+.the-lab-reader-content.is-wide {
   width: 100%;
   max-width: var(--screen-max);
 }
@@ -1582,34 +1582,34 @@ body.my-mind-open :is(#myMindQuestions, #myMindEssays, #myMindExperiments) > .ca
   white-space: pre-line;
 }
 
-.my-mind-essay-header h1 {
+.the-lab-essay-header h1 {
   margin: 0 0 var(--header-gap);
   font-size: var(--text-display);
   font-weight: var(--font-regular);
   letter-spacing: var(--tracking-tight);
 }
 
-.my-mind-deck {
+.the-lab-deck {
   margin: 0 0 var(--header-gap);
   font-size: var(--text-deck);
   color: var(--muted);
 }
 
-.my-mind-byline {
+.the-lab-byline {
   margin-bottom: var(--space-l);
 }
 
-.my-mind-inline-image {
+.the-lab-inline-image {
   margin: var(--space-l) 0;
 }
 
-.my-mind-inline-image img {
+.the-lab-inline-image img {
   display: block;
   width: 100%;
   height: auto;
 }
 
-.my-mind-inline-image figcaption {
+.the-lab-inline-image figcaption {
   margin-top: var(--label-gap);
 }
 
@@ -1666,25 +1666,25 @@ body.my-mind-open :is(#myMindQuestions, #myMindEssays, #myMindExperiments) > .ca
 }
 
 /* Essay body: sizes in em so headings and quotes scale with the prose size */
-.my-mind-prose {
+.the-lab-prose {
   font-size: var(--text-essay);
 }
 
-.my-mind-prose p, .my-mind-prose :is(ul, ol) {
+.the-lab-prose p, .the-lab-prose :is(ul, ol) {
   margin: 0 0 var(--space-l);
 }
 
 /* A thought card inside the reader (a response, or a thought block in an essay) keeps its own spacing, not the paragraph margin above */
-.my-mind-prose .media-thought p {
+.the-lab-prose .media-thought p {
   margin-bottom: 0;
 }
 
-.my-mind-prose h2 {
+.the-lab-prose h2 {
   margin: var(--space-l) 0 var(--header-gap);
   font-size: var(--text-essay-heading);
 }
 
-.my-mind-quote {
+.the-lab-quote {
   margin: var(--space-l) 0;
   padding: var(--space-xs) 0 var(--space-xs) var(--space-m);
   border-left: 0.2em solid var(--accent);
@@ -1692,7 +1692,7 @@ body.my-mind-open :is(#myMindQuestions, #myMindEssays, #myMindExperiments) > .ca
   font-weight: var(--font-light);
 }
 
-.my-mind-underline {
+.the-lab-underline {
   text-decoration: underline solid var(--accent) 0.12em;
   text-underline-offset: 0.18em;
 }
@@ -1705,13 +1705,13 @@ body.my-mind-open :is(#myMindQuestions, #myMindEssays, #myMindExperiments) > .ca
 
 /* Images in an essay are one Consume column wide (width: 'half', the default), centered in the text; width: 'full' fills the text. The text is two columns plus the gap,
     so one column is (text width - gap) / 2. At one column they fill the text (see the mobile rules below). Thoughts always fill the text. */
-.my-mind-prose > .my-mind-inline-image:not(.is-full, .is-three-quarters) {
+.the-lab-prose > .the-lab-inline-image:not(.is-full, .is-three-quarters) {
   max-width: calc((100% - var(--grid-gap)) / 2);
   margin-inline: auto;
 }
 
 /* width: 'three-quarters' sits between: three quarters of the text, centered */
-.my-mind-prose > .my-mind-inline-image.is-three-quarters {
+.the-lab-prose > .the-lab-inline-image.is-three-quarters {
   max-width: 75%;
   margin-inline: auto;
 }
@@ -1756,12 +1756,12 @@ body.my-mind-open :is(#myMindQuestions, #myMindEssays, #myMindExperiments) > .ca
 
 /* Tablet: the Knowledge reader's text column gets wider */
 @media (max-width: 1000px) {
-  .my-mind-reader-content {
+  .the-lab-reader-content {
     width: min(64%, 48rem);
   }
 
   /* Six columns: the overview is three sections of two columns */
-  .my-mind-overview {
+  .the-lab-overview {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
@@ -1784,7 +1784,7 @@ body.my-mind-open :is(#myMindQuestions, #myMindEssays, #myMindExperiments) > .ca
 
 /* Six columns, before it stacks: an essay or experiment is four columns wide */
 @media (min-width: 801px) and (max-width: 1000px) {
-  .my-mind-reader-content {
+  .the-lab-reader-content {
     width: 100%;
     max-width: var(--screen-max);
   }
@@ -1804,33 +1804,33 @@ body.my-mind-open :is(#myMindQuestions, #myMindEssays, #myMindExperiments) > .ca
 
 /* Mobile: Knowledge stacks into one column; the preview is anchored to its link, as at six columns */
 @media (max-width: 800px) {
-  .my-mind-overview, .essay {
+  .the-lab-overview, .essay {
     grid-template-columns: minmax(0, 1fr);
   }
 
   /* The three sections stay stacked; the essays and experiments in them sit two across (the cards bring their own space below) */
-  #myMindEssays, #myMindExperiments {
+  #theLabEssays, #theLabExperiments {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: var(--grid-gap);
     align-items: stretch;   /* the cards in a row are as tall as the tallest, and the line under each sits at the bottom of the row, so every gap between rows is the same */
   }
 
-  #myMindEssays > .media-card {
+  #theLabEssays > .media-card {
     display: flex;
     flex-direction: column;
   }
 
-  #myMindEssays > .media-card > .media-essay {
+  #theLabEssays > .media-card > .media-essay {
     flex: 1;
   }
 
-  .my-mind-reader-content {
+  .the-lab-reader-content {
     width: 100%;
   }
 
-  .my-mind-prose > .my-mind-inline-image:not(.is-full),
-  .my-mind-prose > .my-mind-inline-image.is-three-quarters {
+  .the-lab-prose > .the-lab-inline-image:not(.is-full),
+  .the-lab-prose > .the-lab-inline-image.is-three-quarters {
     max-width: none;
   }
 
@@ -1845,18 +1845,18 @@ body.my-mind-open :is(#myMindQuestions, #myMindEssays, #myMindExperiments) > .ca
 
 /* One column (--bp-small, a phone): the essays and experiments take the whole width */
 @media (max-width: 500px) {
-  #myMindEssays, #myMindExperiments {
+  #theLabEssays, #theLabExperiments {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 /* One column (--bp-small, a phone): the three sections are split by full-width red lines like the home page, each as tall as its content, with its items in a carousel */
 @media (max-width: 500px) {
-  .my-mind-overview {
+  .the-lab-overview {
     row-gap: 0;   /* the sections' own padding is the space round the red lines */
   }
 
-  .my-mind-overview > .my-mind-column {
+  .the-lab-overview > .the-lab-column {
     display: flex;
     flex-direction: column;
     margin-inline: calc(var(--gutter) * -1);
@@ -1864,45 +1864,45 @@ body.my-mind-open :is(#myMindQuestions, #myMindEssays, #myMindExperiments) > .ca
     border-bottom: var(--rule);
   }
 
-  .my-mind-overview > .my-mind-column:last-child {
+  .the-lab-overview > .the-lab-column:last-child {
     border-bottom: 0;
   }
 
   /* The first section has no red line above it, so its title starts where the About text starts on the home page */
-  .my-mind-overview > .my-mind-column:first-child {
+  .the-lab-overview > .the-lab-column:first-child {
     padding-top: 0;
   }
 
   /* A list with several items is a carousel (js/knowledge/collections.js): one item at a time, the width of one column, BACK / NEXT or a swipe */
-  .my-mind-overview .carousel {
+  .the-lab-overview .carousel {
     margin: 0;
   }
 
   /* The questions and essays are outlined cards, with 1rem between the border and what's inside */
-  #myMindQuestions .media-question,
-  #myMindEssays .media-essay {
+  #theLabQuestions .media-question,
+  #theLabEssays .media-essay {
     padding: var(--space-m);
     border: var(--line-width) solid var(--border);
   }
 
   /* The card's own space below would add to the 1rem above BACK / NEXT */
-  .my-mind-overview .carousel-slide > .media-card {
+  .the-lab-overview .carousel-slide > .media-card {
     margin-bottom: 0;
   }
 
   /* Every card is as tall as the tallest in its list, with its text centred up and down (still left-aligned) */
-  .my-mind-overview .carousel-slide {
+  .the-lab-overview .carousel-slide {
     align-self: stretch;
   }
 
   /* A card swiping out and in (js/media.js) slides through the page's side margin and off the screen edge, without making the page scroll sideways */
-  .my-mind-view {
+  .the-lab-view {
     overflow-x: hidden;
   }
-  .my-mind-overview .carousel-slide > .media-card {
+  .the-lab-overview .carousel-slide > .media-card {
     height: 100%;
   }
-  .my-mind-overview .carousel-slide > .media-card > :is(.media-essay, .media-question) {
+  .the-lab-overview .carousel-slide > .media-card > :is(.media-essay, .media-question) {
     box-sizing: border-box;
     height: 100%;
     display: flex;
@@ -1912,28 +1912,28 @@ body.my-mind-open :is(#myMindQuestions, #myMindEssays, #myMindExperiments) > .ca
 
   /* The count (1 / 8) sits on the section's title line at the right edge; BACK / NEXT stay in the page for the keyboard and screen readers, out of sight.
      Swipe, drag and the arrow keys move the cards. */
-  .my-mind-overview > .my-mind-column {
+  .the-lab-overview > .the-lab-column {
     position: relative;
   }
-  .my-mind-overview .carousel {
+  .the-lab-overview .carousel {
     position: static;   /* so the count is placed against the section, not the cards */
   }
-  .my-mind-overview .photobook-bar {
+  .the-lab-overview .photobook-bar {
     position: absolute;
     top: var(--grid-gap);
     right: var(--gutter);
     margin: 0;
   }
-  .my-mind-overview > .my-mind-column:first-child .photobook-bar {
+  .the-lab-overview > .the-lab-column:first-child .photobook-bar {
     top: 0;   /* the first section has no padding above its title */
   }
-  .my-mind-overview .photobook-count {
+  .the-lab-overview .photobook-count {
     font-weight: var(--font-light);
     color: var(--muted);   /* like the date beside a Photography title */
     text-align: right;     /* flush with the card's right edge */
   }
-  .my-mind-overview .carousel-prev,
-  .my-mind-overview .carousel-next {
+  .the-lab-overview .carousel-prev,
+  .the-lab-overview .carousel-next {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -1950,7 +1950,7 @@ body.my-mind-open :is(#myMindQuestions, #myMindEssays, #myMindExperiments) > .ca
   background: var(--white);
 }
 
-.my-mind-divider {
+.the-lab-divider {
   margin: var(--space-l) 0;
   border: 0;
   border-top: var(--line-width) solid var(--border);
@@ -1990,8 +1990,8 @@ body.my-mind-open :is(#myMindQuestions, #myMindEssays, #myMindExperiments) > .ca
   margin: 0 0 var(--grid-gap);
 }
 
-#myMindResponses .media-quote blockquote,
-#myMindResponses .media-thought p {
+#theLabResponses .media-quote blockquote,
+#theLabResponses .media-thought p {
   white-space: pre-line;   /* keeps line breaks visitors type */
   overflow-wrap: anywhere;
 }
@@ -2053,7 +2053,7 @@ body.my-mind-open :is(#myMindQuestions, #myMindEssays, #myMindExperiments) > .ca
 
 /* While the Knowledge view is closed its carousel slides can't be clicked: an active slide sets visibility: visible itself, which would
    otherwise show through the closed view and open an article from a tap on the page behind (same as the lightbox rule below). */
-.my-mind-view:not(.is-open) .carousel-slide {
+.the-lab-view:not(.is-open) .carousel-slide {
   visibility: hidden;
   pointer-events: none;
   transition: opacity var(--motion-view) var(--ease-out),
@@ -2061,7 +2061,7 @@ body.my-mind-open :is(#myMindQuestions, #myMindEssays, #myMindExperiments) > .ca
 }
 
 /* Nothing inside the Knowledge view can be clicked while it is closed (some pieces set pointer-events or visibility themselves, which beats what they inherit) */
-.my-mind-view:not(.is-open) * {
+.the-lab-view:not(.is-open) * {
   pointer-events: none;
 }
 
@@ -2081,7 +2081,7 @@ body.my-mind-open :is(#myMindQuestions, #myMindEssays, #myMindExperiments) > .ca
 }
 
 /* In the Knowledge view there is no sidebar to keep visible, so the lightbox spans the full width */
-body.my-mind-open .modal--photo {
+body.the-lab-open .modal--photo {
   left: 0;
 }
 
@@ -2282,8 +2282,8 @@ body.is-scrollable .bottom-bar-toggle::before { opacity: 1; transform: scaleX(va
 body.is-scrollable.is-scrolled .bottom-bar-toggle { border-top-color: var(--border); }
 
 /* No browser scrollbars anywhere: that line is the scroll bar (js/scroll-progress.js) */
-html, .content, .consume, .my-mind-view, .consume-detail, .consume-detail-columns-links { scrollbar-width: none; }
-:is(html, .content, .consume, .my-mind-view, .consume-detail, .consume-detail-columns-links)::-webkit-scrollbar { display: none; }
+html, .content, .consume, .the-lab-view, .consume-detail, .consume-detail-columns-links { scrollbar-width: none; }
+:is(html, .content, .consume, .the-lab-view, .consume-detail, .consume-detail-columns-links)::-webkit-scrollbar { display: none; }
 .bottom-bar-toggle { transition: border-color var(--motion-view) var(--ease-out); }
 
 /* =====================================================

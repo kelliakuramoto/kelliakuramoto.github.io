@@ -1,5 +1,5 @@
 // =====================================================
-// ESSAYS  (kind: 'essay'; the URL is #mymind/essay/<id>)
+// ESSAYS  (kind: 'essay'; the URL is #thelab/essay/<id>)
 // Add an essay: copy an entry, give it a unique `id`, write blocks. That is all.
 //   id, title, subheader, date (YYYY-MM-DD)
 //   links?: ['definition:x', 'book:y', ...]  explicit connections (optional)

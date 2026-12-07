@@ -1,6 +1,6 @@
 // Run after editing the case studies or the layout:   node scripts/check-site.mjs
 // 1. Every project in js/project-data.js has a <section class="project" id="..."> in index.html with the same title, and the other way round.
-// 2. No project id starts with a prefix another part of the site routes on (#consume, #mymind).
+// 2. No project id starts with a prefix another part of the site routes on (#consume, #thelab).
 // 3. Every media-query width (CSS, index.html `sizes`, JS) is one of the --bp-* breakpoints declared in styles.css, so a number can't drift.
 // Exits with an error code when something is wrong.
 import { readFileSync, readdirSync } from 'node:fs';
@@ -25,7 +25,7 @@ for (const section of sections) {
 
 // ---- 2. addresses: a project id is the whole hash, so it can't look like the Consume or Knowledge ones ----
 for (const project of PROJECTS) {
-  if (/^(consume|mymind)/.test(project.id)) problems.push(`"${project.id}": a project id can't start with "consume" or "mymind", those addresses belong to Consume and Knowledge (js/dom.js)`);
+  if (/^(consume|thelab)/.test(project.id)) problems.push(`"${project.id}": a project id can't start with "consume" or "thelab", those addresses belong to Consume and Knowledge (js/dom.js)`);
 }
 
 // ---- 3. breakpoints ----

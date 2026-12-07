@@ -24,24 +24,24 @@ const LABEL = 'WHAT I HAVE DEFINED';
 const EXAMPLE_KINDS = ['essay', 'experiment', 'question', 'thought', 'definition'];   // everything except media, which is where the word came from
 const columnHTML = (title, text, connected) => {
   const body = text ? `<p class="definitions-text">${richText(text)}</p>` : '';
-  return `<h2 class="my-mind-column-title">${title}</h2>${body}${connected}`;   // the title is always there, even when the column is empty
+  return `<h2 class="the-lab-column-title">${title}</h2>${body}${connected}`;   // the title is always there, even when the column is empty
 };
 const originHTML = term => columnHTML('Origin', term.origin, connectionsHTML(term, { kinds: ['media'] }));
 const exampleHTML = term => columnHTML('Used in a sentence', term.example, connectionsHTML(term, { kinds: EXAMPLE_KINDS }));
 
-// Four equal .my-mind-column sections, the same grid as the Consume board.
+// Four equal .the-lab-column sections, the same grid as the Consume board.
 //   left   every term as a Consume quote card; clicking one moves the carousel
 //   middle the flash card carousel
 //   origin   the term's origin text, plus any media it came from (filled in by the carousel:change handler below)
 //   example  the term's example text, plus the essays and experiments that use it
 const definitionsPage = start => `
   <div class="definitions">
-    <nav class="my-mind-column definitions-nav" aria-label="Terms">
-      <h2 class="my-mind-column-title">Words</h2>
+    <nav class="the-lab-column definitions-nav" aria-label="Terms">
+      <h2 class="the-lab-column-title">Words</h2>
       ${DEFINITIONS().map((term, i) => `<a href="#${esc(term.id)}" data-term-index="${i}">${esc(term.word)}</a>`).join('')}
     </nav>
-    <section class="my-mind-column" aria-label="Definition">
-      <h2 class="my-mind-column-title">Definition</h2>
+    <section class="the-lab-column" aria-label="Definition">
+      <h2 class="the-lab-column-title">Definition</h2>
       ${carouselHTML({
         label: 'Definitions',
         start,
@@ -51,10 +51,10 @@ const definitionsPage = start => `
         })),
       })}
     </section>
-    <aside class="my-mind-column" aria-label="Origin">
+    <aside class="the-lab-column" aria-label="Origin">
       <div data-origin></div>
     </aside>
-    <aside class="my-mind-column" aria-label="Example">
+    <aside class="the-lab-column" aria-label="Example">
       <div data-example></div>
     </aside>
   </div>`;

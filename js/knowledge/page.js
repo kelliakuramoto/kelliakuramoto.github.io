@@ -45,7 +45,7 @@ const scrollToHeading = anchor =>
 // The page opens at the top, and once it has faded in it scrolls down to that place (on every screen size). Touching, wheeling or pressing a key
 // first lets the reader take over. Returns false when there is no such link.
 const scrollToMention = ref => {
-  const target = $$('.my-mind-prose .ref-link[data-ref]', readerContent).find(el => el.dataset.ref === ref);
+  const target = $$('.the-lab-prose .ref-link[data-ref]', readerContent).find(el => el.dataset.ref === ref);
   if (!target) return false;
   const gap = view.clientHeight / 3;
   const taken = ['wheel', 'touchstart', 'keydown'];

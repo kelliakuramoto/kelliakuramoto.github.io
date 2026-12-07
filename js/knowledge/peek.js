@@ -46,7 +46,7 @@ function placeBeside(target, size, bounds, gap) {
 }
 
 function showPeek(link, event) {
-  if (isPhone.matches && link.closest('#myMindReaderContent')) return;   // phones: no preview on an essay or experiment, a tap just follows the link
+  if (isPhone.matches && link.closest('#theLabReaderContent')) return;   // phones: no preview on an essay or experiment, a tap just follows the link
   const peek = peekColumn(link);
   const card = peek && peekCard(link);
   if (!card) return;                                       // not an essay page, or an unknown id
@@ -83,7 +83,7 @@ function showPeek(link, event) {
 const hidePeek = () => document.querySelectorAll('.consume-peek').forEach(peek => peek.classList.remove('is-visible'));
 
 // One listener each, for the Knowledge reader and for every Consume detail page (there can be several, one on top of another)
-const inPeekArea = link => link && !link.closest('.consume-detail-columns') && link.closest('#myMindReaderContent, .consume-detail');   // the four-column page shows its own reference
+const inPeekArea = link => link && !link.closest('.consume-detail-columns') && link.closest('#theLabReaderContent, .consume-detail');   // the four-column page shows its own reference
 on(document, 'mouseover', event => { const link = event.target.closest(PEEK_LINKS); if (inPeekArea(link)) showPeek(link, event); });
 on(document, 'mouseout', event => { if (inPeekArea(event.target.closest(PEEK_LINKS))) hidePeek(); });
 on(document, 'focusin', event => { const link = event.target.closest(PEEK_LINKS); if (inPeekArea(link)) showPeek(link, event); });

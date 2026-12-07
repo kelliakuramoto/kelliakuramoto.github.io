@@ -7,13 +7,13 @@ import { $, $$ } from '../dom.js';
 //   `hooks` things one part asks another to do, so parts never import each other in a circle
 // =====================================================
 
-export const view = $('#myMindView');
-export const overview = $('#myMindOverview');
-export const reader = $('#myMindReader');
-export const readerContent = $('#myMindReaderContent');
-export const readerType = $('#myMindReaderType');
-export const closeButton = $('#myMindClose');
-export const myMindToggle = $('#myMindToggle');
+export const view = $('#theLabView');
+export const overview = $('#theLabOverview');
+export const reader = $('#theLabReader');
+export const readerContent = $('#theLabReaderContent');
+export const readerType = $('#theLabReaderType');
+export const closeButton = $('#theLabClose');
+export const theLabToggle = $('#theLabToggle');
 export const modeButtons = $$('.bottom-bar-btn');
 
 // Kinds that have a page of their own in the reader (media just opens its url)

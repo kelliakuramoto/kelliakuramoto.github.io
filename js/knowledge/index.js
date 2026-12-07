@@ -1,7 +1,7 @@
 import { $, on, showOnly, setOverlay } from '../dom.js';
 import { onEscape, isTyping } from '../escape.js';
 import { get } from '../content/index.js';
-import { closeButton, hooks, isOpen, myMindToggle, modeButtons, nav, OPENABLE, overview, reader, readerContent, readerType, view } from './state.js';
+import { closeButton, hooks, isOpen, theLabToggle, modeButtons, nav, OPENABLE, overview, reader, readerContent, readerType, view } from './state.js';
 import { renderCollections } from './collections.js';
 import { questionsReady } from './questions.js';
 import { LAYER_MS, instant } from './motion.js';
@@ -51,14 +51,14 @@ function setKnowledge(open) {
   if (!open) resetAfterClose();
 
   setOverlay(view, open);
-  document.body.classList.toggle('my-mind-open', open);
-  myMindToggle.setAttribute('aria-pressed', String(open));
-  myMindToggle.setAttribute('aria-label', open ? 'Close Knowledge view' : 'Open Knowledge view');
+  document.body.classList.toggle('the-lab-open', open);
+  theLabToggle.setAttribute('aria-pressed', String(open));
+  theLabToggle.setAttribute('aria-label', open ? 'Close Knowledge view' : 'Open Knowledge view');
     syncModeButtons();
 
   // Opening shows the current page (or the overview); closing restores the hash from before
   if (open) setUrl(hashFor(nav.current));
-  else if (location.hash.startsWith('#mymind')) setUrl(nav.hashBefore);
+  else if (location.hash.startsWith('#thelab')) setUrl(nav.hashBefore);
 }
 
 // Logo click: opens or closes the layer
@@ -116,7 +116,7 @@ onEscape(2, isOpen, event => {
   if (reader.classList.contains('is-open')) goBack();
 });
 on(readerType, 'click', closeReader);   // the section name at the top left goes straight back to the Knowledge overview
-on(myMindToggle, 'click', requestKnowledge);
+on(theLabToggle, 'click', requestKnowledge);
 
 // Picking CREATE or CONSUME (click or arrow keys) closes Knowledge and shows that view
 on(document, 'mode:changed', () => setKnowledge(false));
@@ -130,13 +130,13 @@ on(document, 'knowledge:return', async ({ detail: { hash, scroll } }) => {
   await questionsReady;
   nav.current = null;
   nav.trail = [];
-  if (!(kind && openPage(kind, id, null, { kind, id, scroll, heading: rawHeading ? decodeURIComponent(rawHeading) : null }))) setUrl('#mymind', { replace: true });
+  if (!(kind && openPage(kind, id, null, { kind, id, scroll, heading: rawHeading ? decodeURIComponent(rawHeading) : null }))) setUrl('#thelab', { replace: true });
   setKnowledge(true);
 });
 
 // ---- Deep links ---------------------------------------------------
 // Runs on page load (a pasted link) and on Back / Forward.
-const KNOWLEDGE_HASH = /^#mymind(?:\/(essay|experiment|question|definition)\/([^/]+)(?:\/([^/]+))?)?$/;   // #mymind, #mymind/<kind>/<id>, #mymind/<kind>/<id>/<heading>
+const KNOWLEDGE_HASH = /^#thelab(?:\/(essay|experiment|question|definition)\/([^/]+)(?:\/([^/]+))?)?$/;   // #thelab, #thelab/<kind>/<id>, #thelab/<kind>/<id>/<heading>
 
 async function routeFromHash() {
   const match = KNOWLEDGE_HASH.exec(location.hash);
@@ -159,7 +159,7 @@ async function routeFromHash() {
 
   if (!allowed) {
     if (reader.classList.contains('is-open')) closeReader();
-    setUrl('#mymind', { replace: true });
+    setUrl('#thelab', { replace: true });
     setKnowledge(true);
     return;
   }

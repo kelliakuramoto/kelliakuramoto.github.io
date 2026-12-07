@@ -19,7 +19,7 @@ import { alignTo } from './scroll.js';
 
 const base = $('#consumeDetail');
 const board = $('#consumeView');
-const knowledge = $('#myMindView');
+const knowledge = $('#theLabView');
 
 // The open pages, bottom to top. The first is the markup in index.html; a page opened from another one is a copy of it on top,
 // so it fades in over the page it came from, and closing it fades back to that page exactly as it was (scroll position and all).
@@ -41,7 +41,7 @@ function newLayerElement() {
   const el = base.cloneNode(true);
   el.removeAttribute('id');
   el.querySelectorAll('[id]').forEach(child => child.removeAttribute('id'));
-  el.classList.remove('is-open', 'is-over-my-mind');
+  el.classList.remove('is-open', 'is-over-the-lab');
   el.style.setProperty('--layer', layers.length);   // stacks above the page beneath it (see .consume-detail in styles.css)
   base.after(el);
   return el;
@@ -66,7 +66,7 @@ function open(ref, trigger, { updateUrl = true, over = false, focus = null } = {
   const item = get(ref);
   if (!item || !hasDetail(item)) return false;
   if (top()?.ref === ref) {   // already the page on top: it just comes to the front
-    top().el.classList.toggle('is-over-my-mind', over);
+    top().el.classList.toggle('is-over-the-lab', over);
     top().over = over;
     knowledge.inert = over;
     scrollToItem(top().el, focus);
@@ -83,7 +83,7 @@ function open(ref, trigger, { updateUrl = true, over = false, focus = null } = {
   layers.forEach(other => { other.el.inert = true; });   // only the page on top can be tabbed to or clicked
   layers.push(layer);
   el.inert = false;
-  el.classList.toggle('is-over-my-mind', over);
+  el.classList.toggle('is-over-the-lab', over);
   el.setAttribute('aria-hidden', 'false');
   document.body.classList.add('consume-detail-open');
   board.inert = true;   // nothing behind the page can be tabbed to or clicked while it is open
@@ -119,7 +119,7 @@ function closeTop({ updateUrl = true } = {}) {
   // once it has faded out: a copy is thrown away; the page in index.html is just put back as it was
   setTimeout(() => {
     if (el !== base) el.remove();
-    else if (!layers.includes(layer) && !el.classList.contains('is-open')) el.classList.remove('is-over-my-mind');
+    else if (!layers.includes(layer) && !el.classList.contains('is-open')) el.classList.remove('is-over-the-lab');
   }, (parseFloat(getComputedStyle(el).transitionDuration) || 0) * 1000 + 50);
   layer.returnFocus?.focus?.({ preventScroll: true });
 }
@@ -132,7 +132,7 @@ function closeAll({ updateUrl = true } = {}) {
 
 on(document, 'click', event => {
   const card = event.target.closest('[data-detail]');
-  if (card && !event.target.closest('[data-ref]')) open(card.dataset.detail, card, { over: document.body.classList.contains('my-mind-open'), focus: card.dataset.focus });   // a link inside the card does its own thing
+  if (card && !event.target.closest('[data-ref]')) open(card.dataset.detail, card, { over: document.body.classList.contains('the-lab-open'), focus: card.dataset.focus });   // a link inside the card does its own thing
 });
 // A link to a book, podcast or poem that has a page on Consume opens that page and nothing else: its web address is taken off the link
 // just before it can be clicked, so nothing can follow it (some viewers open an address even after the click was cancelled).
@@ -153,14 +153,14 @@ on(document, 'click', event => {
   if (!target || event.button || event.metaKey || event.ctrlKey || event.shiftKey) return;
   event.preventDefault();   // do not follow the link: the page opens instead
   const child = target !== item && refKey(item.kind, item.id);   // a link to something on the page (a thought, a quote): scroll to it
-  open(refKey(target.kind, target.id), link, { over: document.body.classList.contains('my-mind-open'), focus: child });
+  open(refKey(target.kind, target.id), link, { over: document.body.classList.contains('the-lab-open'), focus: child });
 });
 // Cards are article[role=button]: Enter / Space open them too
 on(document, 'keydown', event => {
   const card = event.target.closest?.('[data-detail], .consume-detail [data-ref], .consume-link[data-ref]:not([href])');   // cards on the board, cards on the page that open Knowledge, and essay links with no web address
   if (card === event.target && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); card.click(); }
 });
-onEscape(3, () => isOpen() && (top().over || !document.body.classList.contains('my-mind-open')), () => closeTop());
+onEscape(3, () => isOpen() && (top().over || !document.body.classList.contains('the-lab-open')), () => closeTop());
 on(document, 'click', event => { if (event.target.closest('[data-detail-close]')) closeTop(); });
 // [ CONSUME ] goes straight to the board: the same as picking CONSUME in the toggle, which also closes every page and Knowledge
 on(document, 'click', event => { if (event.target.closest('[data-detail-home]')) $('.bottom-bar-btn[data-mode="consume"]').click(); });
@@ -171,11 +171,11 @@ on(document, 'mode:changed', () => closeAll());
 function routeFromHash() {
   const match = DETAIL_HASH.exec(location.hash);
   if (!match) {
-    // Knowledge (#mymind/...) opens on top of this page, so the page stays while it is open.
+    // Knowledge (#thelab/...) opens on top of this page, so the page stays while it is open.
     // A page that is itself on top of Knowledge closes when Back returns to the essay.
     if (!isOpen()) return;
     if (top().over) closeTop({ updateUrl: false });
-    else if (!location.hash.startsWith('#mymind')) closeAll({ updateUrl: false });
+    else if (!location.hash.startsWith('#thelab')) closeAll({ updateUrl: false });
     return;
   }
   const ref = `media:${decodeURIComponent(match[1])}`;

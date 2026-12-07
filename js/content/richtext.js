@@ -55,7 +55,7 @@ export const wordsFor = item => (DEFAULT_WORDS[item.kind] || (i => i.id))(item);
 // Destination by kind:
 //   media    its external url, in a new tab (or a plain span if it has no url, like a quote)
 //   thought  a plain span, like a quote: a click opens the detail page of the media it belongs to; `block` (a quote's id inside it) limits the preview to that quote
-//   others   #mymind/<kind>/<id>, which the Knowledge reader opens in place (with /<heading> added when the link names a heading)
+//   others   #thelab/<kind>/<id>, which the Knowledge reader opens in place (with /<heading> added when the link names a heading)
 //   heading  the heading the link scrolls to, as written (essays and experiments only)
 export function refAnchor(item, words = esc(wordsFor(item)), heading = '', block = '') {
   const ref = refKey(item.kind, item.id);
@@ -66,7 +66,7 @@ export function refAnchor(item, words = esc(wordsFor(item)), heading = '', block
       : `<span class="${cls}" data-ref="${ref}"${block ? ` data-block="${esc(block)}"` : ''} tabindex="0">${words}</span>`;
   }
   const anchor = heading && anchorOf(heading);
-  return `<a href="#mymind/${item.kind}/${encodeURIComponent(item.id)}${anchor ? `/${encodeURIComponent(anchor)}` : ''}" class="${cls}" data-ref="${ref}"${anchor ? ` data-heading="${esc(anchor)}"` : ''}>${words}</a>`;
+  return `<a href="#thelab/${item.kind}/${encodeURIComponent(item.id)}${anchor ? `/${encodeURIComponent(anchor)}` : ''}" class="${cls}" data-ref="${ref}"${anchor ? ` data-heading="${esc(anchor)}"` : ''}>${words}</a>`;
 }
 
 // [[url:https://example.com|words]]. The text is escaped before this runs, so `href` and `label` are safe to use as is.

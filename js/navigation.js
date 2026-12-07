@@ -82,8 +82,8 @@ on(document, 'click', event => {
   const link = event.target.closest('[data-project]');
   if (!link) return;
   event.preventDefault();
-  cameFrom = location.hash.startsWith('#mymind')
-    ? { hash: location.hash, scroll: $('#myMindView').scrollTop, mode: document.body.dataset.mode }
+  cameFrom = location.hash.startsWith('#thelab')
+    ? { hash: location.hash, scroll: $('#theLabView').scrollTop, mode: document.body.dataset.mode }
     : null;
   setMode('create');
   showDetail(link.dataset.project);

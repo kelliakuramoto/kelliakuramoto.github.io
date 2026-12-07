@@ -49,7 +49,7 @@ export function initCarousels(root = document) {
       const previousIndex = index;
       index = (nextIndex + slides.length) % slides.length;
       slides.forEach((slide, slideIndex) => slide.classList.toggle('active', slideIndex === index));
-      if (ready && index !== previousIndex && car.closest('.my-mind-overview')) slidesAcross(slides[previousIndex], slides[index], nextIndex > previousIndex ? 1 : -1);
+      if (ready && index !== previousIndex && car.closest('.the-lab-overview')) slidesAcross(slides[previousIndex], slides[index], nextIndex > previousIndex ? 1 : -1);
       count.textContent = `${index + 1} / ${slides.length}`;
       car.dataset.index = index;   // so a list that is rebuilt (the phone breakpoint) can reopen on the same slide
 
@@ -76,7 +76,7 @@ export function initCarousels(root = document) {
     car.addEventListener('touchend', event => swipe(event.changedTouches[0].clientX - startX, event.changedTouches[0].clientY - startY), { passive: true });
 
     // In My Mind a swipe that goes sideways only moves the cards: once it is clearly horizontal the page can't scroll up or down under the finger
-    if (car.closest('.my-mind-overview')) {
+    if (car.closest('.the-lab-overview')) {
       let axis = '';
       car.addEventListener('touchstart', () => { axis = ''; }, { passive: true });
       car.addEventListener('touchmove', event => {

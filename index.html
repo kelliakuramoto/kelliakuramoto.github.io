@@ -617,50 +617,50 @@
 
   <!-- ========== CONSUME DETAIL: opens over the board when you click a card with things attached. Built by js/detail.js. ========== -->
   <section class="consume-detail" id="consumeDetail" aria-hidden="true" aria-label="Notes on this item">
-    <header class="project-header my-mind-reader-header">
+    <header class="project-header the-lab-reader-header">
       <h2><button type="button" class="close-btn" id="consumeDetailHome" data-detail-home>[ CONSUME ]</button></h2>
       <button type="button" class="close-btn" id="consumeDetailClose" data-detail-close>[ CLOSE ]</button>
     </header>
-    <div class="my-mind-reader-content consume-detail-content is-wide" id="consumeDetailContent"></div>
+    <div class="the-lab-reader-content consume-detail-content is-wide" id="consumeDetailContent"></div>
   </section>
 
   <!-- ========== KNOWLEDGE VIEW: questions, essays, experiments ========== -->
-  <section class="my-mind-view" id="myMindView" aria-label="Knowledge" aria-hidden="true">
-    <div class="my-mind-overview is-open" id="myMindOverview">
+  <section class="the-lab-view" id="theLabView" aria-label="Knowledge" aria-hidden="true">
+    <div class="the-lab-overview is-open" id="theLabOverview">
 
-      <section class="my-mind-column" aria-labelledby="questionsHeading">
+      <section class="the-lab-column" aria-labelledby="questionsHeading">
         <div class="project-header" id="what-i-dont-know">
-          <h2 class="my-mind-column-title" id="questionsHeading">What I don't know</h2>
+          <h2 class="the-lab-column-title" id="questionsHeading">What I don't know</h2>
         </div>
-        <div id="myMindQuestions"></div>
+        <div id="theLabQuestions"></div>
       </section>
 
-      <div class="my-mind-column">
-        <section class="my-mind-column" aria-labelledby="essaysHeading">
-          <h2 class="my-mind-column-title" id="essaysHeading">What I think I know</h2>
-          <div id="myMindEssays"></div>
+      <div class="the-lab-column">
+        <section class="the-lab-column" aria-labelledby="essaysHeading">
+          <h2 class="the-lab-column-title" id="essaysHeading">What I think I know</h2>
+          <div id="theLabEssays"></div>
         </section>
       </div>
 
-      <section class="my-mind-column" aria-labelledby="experimentsHeading">
-        <h2 class="my-mind-column-title" id="experimentsHeading">What I want to know</h2>
-        <div id="myMindExperiments"></div>
+      <section class="the-lab-column" aria-labelledby="experimentsHeading">
+        <h2 class="the-lab-column-title" id="experimentsHeading">What I want to know</h2>
+        <div id="theLabExperiments"></div>
       </section>
     </div>
 
-    <article class="my-mind-reader" id="myMindReader" aria-live="polite">
-      <header class="project-header my-mind-reader-header">
-        <h2><button type="button" class="close-btn" id="myMindReaderType">[ THE LAB ]</button></h2>
-        <button type="button" class="close-btn" id="myMindClose">[ CLOSE ]</button>
+    <article class="the-lab-reader" id="theLabReader" aria-live="polite">
+      <header class="project-header the-lab-reader-header">
+        <h2><button type="button" class="close-btn" id="theLabReaderType">[ THE LAB ]</button></h2>
+        <button type="button" class="close-btn" id="theLabClose">[ CLOSE ]</button>
       </header>
-      <div class="my-mind-reader-content" id="myMindReaderContent"></div>
+      <div class="the-lab-reader-content" id="theLabReaderContent"></div>
     </article>
   </section>
 
   <!-- ========== Global toggle, fixed to the bottom of every page (switches body[data-mode]) ========== -->
   <div class="bottom-bar-toggle" role="group" aria-label="View">
     <button type="button" class="bottom-bar-btn" data-mode="create" aria-pressed="true"><span class="br" aria-hidden="true">[ </span>CREATE<span class="br" aria-hidden="true"> ]</span></button>
-    <button type="button" class="bottom-bar-logo-button" id="myMindToggle" aria-label="Open Knowledge view" aria-pressed="false">
+    <button type="button" class="bottom-bar-logo-button" id="theLabToggle" aria-label="Open Knowledge view" aria-pressed="false">
       <svg class="bottom-bar-logo" viewBox="0 0 45 45" width="45" height="45" aria-hidden="true" focusable="false">
         <g class="gh l-k1"><path fill="#41A10E" d="M10.8561 32.5095L4.15247 14.0915L6.5205 13.2296L9.65204 21.8335L14.6507 10.2705L17.6239 9.18832L13.1273 19.6747L24.5117 27.5393L21.6174 28.5927L12.0754 22.0241L10.7725 24.9119L13.2241 31.6476L10.8561 32.5095Z"/></g>
         <g class="gh l-a"><path fill="#EF5656" d="M19.8191 22.3361L25.6582 2.27991L28.3397 2.09241L36.9133 21.1407L34.2598 21.3263L26.5478 3.76147L27.665 3.68334L22.4726 22.1505L19.8191 22.3361ZM22.8232 17.1298L23.3809 15.0699L32.3749 14.441L33.2138 16.4033L22.8232 17.1298Z"/></g>

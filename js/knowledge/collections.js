@@ -26,7 +26,7 @@ const lists = new Map();
 
 function paint(root) {
   const items = lists.get(root);
-  const label = root.closest('section')?.querySelector('.my-mind-column-title')?.textContent || '';
+  const label = root.closest('section')?.querySelector('.the-lab-column-title')?.textContent || '';
   const start = Number(root.querySelector('.carousel')?.dataset.index) || 0;   // the slide on screen, kept when the list is rebuilt
   root.innerHTML = isSmall.matches && items.length > 1 ? carouselHTML({ slides: items, label, start: Math.min(start, items.length - 1) }) : items.join('');
   initCarousels(root);
@@ -49,7 +49,7 @@ const newestFirst = (a, b) => (b.date || '').localeCompare(a.date || '');
 
 export function renderCollections() {
   const essays = all('essay').sort(newestFirst).map(item => cardFor(item));
-  const root = $('#myMindEssays');
+  const root = $('#theLabEssays');
   if (root) renderList(root, [definitionsRow(), ...essays]);   // definitions always sit on top
-  renderInto('#myMindExperiments', all('experiment'), cardFor);
+  renderInto('#theLabExperiments', all('experiment'), cardFor);
 }

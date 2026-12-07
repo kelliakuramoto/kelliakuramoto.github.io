@@ -49,10 +49,10 @@ const BLOCKS = {
   // data-heading is what a [[essay:id#heading]] link scrolls to (js/knowledge/reader.js)
   heading: { page: (block, text) => `<h2 data-heading="${anchorOf(block.text || '')}">${text(block.text || '')}</h2>` },
   subheading: { page: (block, text) => `<h3 data-heading="${anchorOf(block.text || '')}">${text(block.text || '')}</h3>` },
-  underline: { page: (block, text) => `<p><span class="my-mind-underline">${text(block.text || '')}</span></p>` },
-  divider: { page: () => '<hr class="my-mind-divider">' },
+  underline: { page: (block, text) => `<p><span class="the-lab-underline">${text(block.text || '')}</span></p>` },
+  divider: { page: () => '<hr class="the-lab-divider">' },
   image: {
-    page: block => `<figure class="my-mind-inline-image${fullWidth(block)}"><img src="${esc(block.src || '')}" alt="${esc(block.alt || '')}">${block.caption ? `<figcaption>${esc(block.caption)}</figcaption>` : ''}</figure>`,
+    page: block => `<figure class="the-lab-inline-image${fullWidth(block)}"><img src="${esc(block.src || '')}" alt="${esc(block.alt || '')}">${block.caption ? `<figcaption>${esc(block.caption)}</figcaption>` : ''}</figure>`,
   },
   list: { page: pageList('ul'), card: cardList('ul') },
   'numbered-list': { page: pageList('ol'), card: cardList('ol') },
@@ -60,7 +60,7 @@ const BLOCKS = {
   // On the page: a quote block. On a thought card: the quote card's type, with its `highlight` words marked.
   // A quote with a `url` (http or https) opens that page in a new tab when clicked.
   quote: {
-    page: (block, text) => `<blockquote class="my-mind-quote">${text(block.text || '')}</blockquote>`,
+    page: (block, text) => `<blockquote class="the-lab-quote">${text(block.text || '')}</blockquote>`,
     card: ({ text: raw = '', highlight: phrase, url = '' }, text) => {
       const words = raw.trim();
       if (!words) return '';

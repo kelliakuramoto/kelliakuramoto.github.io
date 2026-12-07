@@ -18,9 +18,9 @@ export const formatDate = (iso, month) =>
 
 // The address bar is shared by four routers, each reading its own kind of hash on popstate:
 //   #<project-id>   a case study (js/navigation.js)      #consume, #consume/media/<id>   the Consume board and its pages (js/mode.js, js/detail.js)
-//   #mymind/...     Knowledge (js/knowledge/index.js)    (no hash)                       the Create overview
-// So a project id can't start with "consume" or "mymind" (scripts/check-site.mjs checks this).
-// Puts `next` (like '#mymind/essay/x') in the address bar as a new history entry, or replaces the current one.
+//   #thelab/...     Knowledge (js/knowledge/index.js)    (no hash)                       the Create overview
+// So a project id can't start with "consume" or "thelab" (scripts/check-site.mjs checks this).
+// Puts `next` (like '#thelab/essay/x') in the address bar as a new history entry, or replaces the current one.
 // Does nothing when it is already there (e.g. we arrived via Back / a pasted link). Returns whether it changed.
 export function setHash(next, { replace = false } = {}) {
   if (location.hash === next) return false;

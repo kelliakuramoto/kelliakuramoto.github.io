@@ -20,7 +20,7 @@ export async function loadQuestions() {
   // Questions join the content graph, so essays and definitions can [[link]] to them by id
   // (an optional `links` text[] column on the table lets a question point at others too).
   register('question', QUESTIONS, { texts: q => [q.text], idOf: q => q.text });
-  renderInto('#myMindQuestions', QUESTIONS, cardFor);
+  renderInto('#theLabQuestions', QUESTIONS, cardFor);
   drawBoard();   // cards a question links to now have something attached
 }
 // Starts loading right away; routeFromHash awaits this promise so a pasted question link waits for its data (and so do the essays and Consume pages that link

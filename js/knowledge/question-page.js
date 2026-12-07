@@ -31,10 +31,10 @@ export async function openQuestion(item, trigger, back = null) {
   enter({ kind: 'question', id: item.id }, trigger, back);
   nav.currentQuestionId = item.id;
   const linked = connections(item).map(linkedCard).join('');   // Consume items, essays, definitions and thoughts the question links to
-  const page = board => `<div class="essay"><div class="my-mind-column">
-      <header class="my-mind-essay-header"><h1>${esc(item.text)}</h1></header>
+  const page = board => `<div class="essay"><div class="the-lab-column">
+      <header class="the-lab-essay-header"><h1>${esc(item.text)}</h1></header>
       ${responsesSection(item, board)}
-      ${linked ? `<h2 class="my-mind-column-title questions-related">Related</h2><div class="response-board">${linked}</div>` : ''}
+      ${linked ? `<h2 class="the-lab-column-title questions-related">Related</h2><div class="response-board">${linked}</div>` : ''}
     </div></div>`;
 
   // Opened from outside Knowledge (a link on a Consume page): the layer is closed, so the question page is drawn at once and the layer fades in
@@ -43,7 +43,7 @@ export async function openQuestion(item, trigger, back = null) {
     readerContent.innerHTML = page();
     showReader(KIND_LABELS.question, true, back?.scroll);
     const board = await responsesBoard(item.id);
-    const target = nav.currentQuestionId === item.id && $('#myMindResponses', readerContent);
+    const target = nav.currentQuestionId === item.id && $('#theLabResponses', readerContent);
     if (target) {
       target.innerHTML = board;
       target.animate([{ opacity: 0 }, { opacity: 1 }], { duration: VIEW_MS, easing: 'ease-out' });

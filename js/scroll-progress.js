@@ -6,7 +6,7 @@ const scrollable = el => el && visible(el) && /auto|scroll/.test(getComputedStyl
 function scroller() {
   const detail = [...document.querySelectorAll('.consume-detail.is-open')].pop();
   const links = detail?.querySelector('.consume-detail-columns-links');
-  const candidates = [detail && (scrollable(links) ? links : detail), ...['#myMindView', '#consumeView', '#scrollArea'].map(id => document.querySelector(id))];
+  const candidates = [detail && (scrollable(links) ? links : detail), ...['#theLabView', '#consumeView', '#scrollArea'].map(id => document.querySelector(id))];
   return candidates.find(scrollable) || (document.scrollingElement.scrollHeight > innerHeight + 1 ? document.scrollingElement : null);
 }
 function progress() {

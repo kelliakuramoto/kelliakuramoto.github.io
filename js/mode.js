@@ -10,9 +10,9 @@ export function setMode(mode, { url = true } = {}) {
   document.body.dataset.mode = mode;
   modeBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
   document.dispatchEvent(new CustomEvent('mode:changed'));   // js/knowledge/index.js closes itself on this
-  // The Consume board has its own address, #consume, to copy and share (a Consume page is #consume/media/<id>, Knowledge is #mymind/...)
+  // The Consume board has its own address, #consume, to copy and share (a Consume page is #consume/media/<id>, Knowledge is #thelab/...)
   if (!url) return;
-  if (mode === 'consume' && !/^#(consume|mymind)/.test(location.hash)) setHash('#consume');
+  if (mode === 'consume' && !/^#(consume|thelab)/.test(location.hash)) setHash('#consume');
   else if (mode === 'create' && location.hash === '#consume') setHash('');
 }
 

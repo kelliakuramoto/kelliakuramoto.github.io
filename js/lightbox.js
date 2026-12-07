@@ -15,7 +15,7 @@ import { isMobile } from './breakpoints.js';
 //   carousels, cards (.media-card: Consume, Knowledge, Photography), modals,
 //   images inside links or buttons, and anything marked class="no-zoom".
 // =====================================================
-const ROOTS = '#scrollArea, #myMindView';
+const ROOTS = '#scrollArea, #theLabView';
 const EXCLUDE = '.carousel, .media-card, .modal, a, button, .no-zoom';
 
 const isZoomable = el =>

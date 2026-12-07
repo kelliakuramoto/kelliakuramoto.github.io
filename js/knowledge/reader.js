@@ -56,20 +56,20 @@ function openReader(kind, id, trigger, back = null, heading = null, mention = nu
 
     // Essays and questions have a date; experiments get no byline
     const byline = item.date
-    ? `<div class="my-mind-byline"><time datetime="${esc(item.date)}">${formatDate(item.date, 'long')}</time></div>`
+    ? `<div class="the-lab-byline"><time datetime="${esc(item.date)}">${formatDate(item.date, 'long')}</time></div>`
     : '';
 
     const header = `
-      <header class="my-mind-essay-header">
+      <header class="the-lab-essay-header">
         <h1>${esc(item.title || item.text)}</h1>
-        <p class="my-mind-deck">${esc(item.subheader || item.byline || '')}</p>
+        <p class="the-lab-deck">${esc(item.subheader || item.byline || '')}</p>
         ${byline}
       </header>`;
-    const prose = `<div class="my-mind-prose">${pageBlocks(item.blocks || [], { text: linked })}</div>`;
+    const prose = `<div class="the-lab-prose">${pageBlocks(item.blocks || [], { text: linked })}</div>`;
 
     readerContent.innerHTML = `<div class="essay">
-          <div class="my-mind-column">${header}${prose}</div>
-          <aside class="my-mind-column essay-aside" aria-hidden="true"><div class="consume-peek"></div></aside>
+          <div class="the-lab-column">${header}${prose}</div>
+          <aside class="the-lab-column essay-aside" aria-hidden="true"><div class="consume-peek"></div></aside>
         </div>`;
 
     backToTop(view, readerContent);   // [ BACK TO THE TOP ] when the page is taller than the screen
@@ -82,7 +82,7 @@ export function closeReader() {
   if (!reader.classList.contains('is-open')) return;
   nav.current = null;
   nav.trail = [];
-  setUrl('#mymind');
+  setUrl('#thelab');
   showOnly([overview, reader], overview);
   animateScrollTo(view, 0);
   nav.returnFocus?.focus?.({ preventScroll: true });
